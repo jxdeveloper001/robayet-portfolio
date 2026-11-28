@@ -1,24 +1,152 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { ArrowRight, Mail } from "lucide-react";
 import { HERO_IMAGES } from "@/data/site";
 import { CircuitSpread, Reveal, StaggerWords } from "./decor";
 
-/** Hero V6 — the user's new reference image, built in code:
+/** Hero V6 — the user's circuit-spread reference, built in code:
  *  soft halo ellipse above a huge centred headline (word rotator kept —
  *  the reference shows "Robots." in the cyan pill), then the wide
  *  horizontal circuit spread with Robayet's photo in the centre ring,
- *  then the intro paragraph and the two buttons. One photo in the ring
- *  (hero-1); the fact cards, robot chips, meta line, scroll cue and
- *  glitch slideshow from V3–V5 are gone — the reference has none of them.
- *  The dialog still opens from the Projects cards. */
+ *  then the intro paragraph and the two buttons.
+ *  V7: the ring holds a 3-photo slideshow (his 3 photos, one at a
+ *  time, 5s apart) with a Spider-Verse glitch on the image AND the
+ *  round container together, and a gentle float on the container. */
 const ROTATE_WORDS = [
   { word: "Possibilities.", pill: "bg-royal text-white shadow-[0_14px_30px_rgba(7,59,189,0.35)]" },
   { word: "Robots.", pill: "bg-cyan-bright text-navy shadow-[0_14px_30px_rgba(22,188,235,0.4)]" },
   { word: "Ideas.", pill: "bg-navy text-white shadow-[0_14px_30px_rgba(7,28,73,0.4)]" },
 ] as const;
+
+const INTERVAL_MS = 5000; // one photo at a time, change every 5 seconds
+const GLITCH_SWAP_MS = 230; // image swaps mid-glitch, when the frame is torn
+const GLITCH_TOTAL_MS = 580;
+
+/** The three hero photos in the centre ring. No cross-dissolve: the
+ *  whole round container GLITCHES — shake, slices, RGB-split ghosts —
+ *  and the new photo lands mid-glitch, then the frame settles smooth.
+ *  Reuses the V3 glitch CSS (.glitching / .glitch-target / ghosts /
+ *  .hero-slide). Floats gently in its normal state (anim-hero-float).
+ *  Auto-advance pauses on hover and when the section leaves the
+ *  viewport. Reduced motion: instant swap, no auto-advance, no glitch. */
+function RingSlideshow() {
+  const [index, setIndex] = useState(0);
+  const [ghostSrc, setGhostSrc] = useState<string | null>(null);
+  const [glitching, setGlitching] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const indexRef = useRef(0);
+  const timers = useRef<number[]>([]);
+
+  useEffect(() => {
+    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    return () => {
+      timers.current.forEach((t) => window.clearTimeout(t));
+    };
+  }, []);
+
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.1 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const advance = useCallback(() => {
+    if (glitching) return;
+    const next = (indexRef.current + 1) % HERO_IMAGES.length;
+    if (reducedMotion) {
+      indexRef.current = next;
+      setIndex(next);
+      return;
+    }
+    // start the glitch on the outgoing photo
+    setGhostSrc(HERO_IMAGES[indexRef.current].src);
+    setGlitching(true);
+    timers.current.push(
+      window.setTimeout(() => {
+        indexRef.current = next;
+        setIndex(next);
+      }, GLITCH_SWAP_MS),
+      window.setTimeout(() => {
+        setGlitching(false);
+        setGhostSrc(null);
+      }, GLITCH_TOTAL_MS),
+    );
+  }, [glitching, reducedMotion]);
+
+  useEffect(() => {
+    if (paused || !inView || reducedMotion) return;
+    const t = window.setInterval(advance, INTERVAL_MS);
+    return () => window.clearInterval(t);
+  }, [paused, inView, reducedMotion, advance]);
+
+  return (
+    <div
+      ref={frameRef}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Photos of Md. Robayet Hossain at a robotics championship"
+      className={`absolute top-1/2 left-1/2 aspect-square w-[25%] -translate-x-1/2 -translate-y-1/2 ${glitching ? "glitching" : ""}`}
+    >
+      {/* gentle float in the normal state */}
+      <div className="anim-hero-float h-full w-full">
+        {/* the round container — glitches together with the photo */}
+        <div className="glitch-target relative h-full w-full overflow-hidden rounded-full border-[5px] border-white shadow-[0_20px_50px_rgba(7,28,73,0.28)]">
+          {HERO_IMAGES.map((img, i) => (
+            <div
+              key={img.src}
+              className={`hero-slide absolute inset-0 ${i === index ? "is-active" : ""}`}
+              aria-hidden={i !== index}
+            >
+              <Image
+                src={img.src}
+                alt={i === index ? img.alt : ""}
+                fill
+                sizes="300px"
+                className="object-cover object-top"
+                priority={i === 0}
+              />
+            </div>
+          ))}
+
+          {/* RGB-split ghosts of the outgoing photo, visible only mid-glitch */}
+          {ghostSrc && (
+            <>
+              <div aria-hidden="true" className="glitch-ghost-a pointer-events-none absolute inset-0 mix-blend-screen">
+                <Image
+                  src={ghostSrc}
+                  alt=""
+                  fill
+                  sizes="300px"
+                  className="object-cover object-top"
+                  style={{ filter: "sepia(1) saturate(4) hue-rotate(-45deg)" }}
+                />
+              </div>
+              <div aria-hidden="true" className="glitch-ghost-b pointer-events-none absolute inset-0 mix-blend-screen">
+                <Image
+                  src={ghostSrc}
+                  alt=""
+                  fill
+                  sizes="300px"
+                  className="object-cover object-top"
+                  style={{ filter: "sepia(1) saturate(4) hue-rotate(140deg)" }}
+                />
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Hero() {
   const [wordIdx, setWordIdx] = useState(0);
@@ -58,21 +186,12 @@ export default function Hero() {
           </Reveal>
         </div>
 
-        {/* circuit spread with the photo in the centre ring */}
+        {/* circuit spread with the photo slideshow in the centre ring */}
         <Reveal delay={150} from="scale">
           <div className="relative mx-auto mt-10 max-w-6xl overflow-hidden sm:overflow-visible lg:mt-12">
             <div className="relative left-1/2 w-[720px] -translate-x-1/2 sm:left-auto sm:w-full sm:translate-x-0">
-              <CircuitSpread className="h-auto w-full" />
-              <div className="absolute top-1/2 left-1/2 aspect-square w-[25%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-[5px] border-white shadow-[0_20px_50px_rgba(7,28,73,0.28)]">
-                <Image
-                  src={HERO_IMAGES[0].src}
-                  alt={HERO_IMAGES[0].alt}
-                  fill
-                  sizes="300px"
-                  className="object-cover"
-                  priority
-                />
-              </div>
+              <CircuitSpread className="circuit-glow h-auto w-full" />
+              <RingSlideshow />
             </div>
           </div>
         </Reveal>

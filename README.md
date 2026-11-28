@@ -234,3 +234,29 @@ inside the mechanism pattern, and change the pattern design slightly.
 - Mobile: the pattern container is 720px wide inside an overflow-hidden
   wrapper, so the ring + photo stay centred and the outer traces crop
   (photo 180px on a 390px screen).
+
+## V7 — hero ring slideshow + thicker glowing pattern (2026-11-29)
+
+User order: 3 photos in the middle ring, one at a time, changing every
+5s with a Spider-Verse glitch on the image AND the round container
+together; gentle float on the container normally; pattern slightly
+thicker + glow; the moving dots in the pattern shown clearly.
+
+- RingSlideshow (inside Hero.tsx): his 3 photos (verified identical
+  to the existing public/hero/hero-1..3.jpg — same md5, no upload
+  needed), 5s interval, no cross-dissolve. Reuses the V3 glitch CSS
+  (.glitching / .glitch-target / ghosts / .hero-slide): shake, slices,
+  hue/contrast shifts + RGB-split ghosts, image swaps at 230ms into
+  the 580ms glitch. The .glitching class sits on the ring's outer div
+  so the whole round container tears together with the photo; the
+  float (anim-hero-float, 7s) is on a separate middle wrapper, so the
+  two transforms never fight. Pauses on hover and off-viewport;
+  reduced motion = instant swap, no auto-advance, no glitch.
+- Pattern (CircuitSpread): traces +0.5 stroke (3→3.5, 2.5→3, 3.5→4),
+  ring 5→6, chips/resistors/pads/fan traces +0.5. Glow: .circuit-glow
+  drop-shadows (cyan 10px + royal 3px) on the whole pattern SVG.
+  Moving dots: pulse stroke 1.8→2.6, dash 0.5/22 → 4/18 (bigger
+  dots), opacity 1, trace-flow keyframes re-based to the 22px period.
+- HeroSlideshow.tsx (V3, big standalone frame) stays in the repo
+  unused — the V7 ring is a slimmer inline version built for the V6
+  layout.

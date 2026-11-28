@@ -758,11 +758,11 @@ function busPath(side: "l" | "r", y: number, jogX: number, jogDy: number): strin
 function Chip({ x, y, tone }: { x: number; y: number; tone: string }) {
   return (
     <g>
-      <rect x={x - 26} y={y - 13} width="52" height="26" rx="4" fill="#ffffff" stroke={tone} strokeWidth="2" />
+      <rect x={x - 26} y={y - 13} width="52" height="26" rx="4" fill="#ffffff" stroke={tone} strokeWidth="2.5" />
       {[-18, -6, 6, 18].map((dx) => (
         <g key={dx}>
-          <line x1={x + dx} y1={y - 13} x2={x + dx} y2={y - 20} stroke={tone} strokeWidth="1.6" />
-          <line x1={x + dx} y1={y + 13} x2={x + dx} y2={y + 20} stroke={tone} strokeWidth="1.6" />
+          <line x1={x + dx} y1={y - 13} x2={x + dx} y2={y - 20} stroke={tone} strokeWidth="2" />
+          <line x1={x + dx} y1={y + 13} x2={x + dx} y2={y + 20} stroke={tone} strokeWidth="2" />
         </g>
       ))}
       <circle cx={x - 19} cy={y - 7} r="2.4" fill={tone} />
@@ -771,19 +771,19 @@ function Chip({ x, y, tone }: { x: number; y: number; tone: string }) {
 }
 
 const SPREAD_LEFT = [
-  { y: 82, jogX: 300, jogDy: -24, tone: "#073BBD", w: 3 },
-  { y: 140, jogX: 340, jogDy: 18, tone: "#16BCEB", w: 2.5 },
-  { y: 210, jogX: 0, jogDy: 0, tone: "#073BBD", w: 3.5 },
-  { y: 280, jogX: 320, jogDy: -20, tone: "#16BCEB", w: 2.5 },
-  { y: 338, jogX: 280, jogDy: 22, tone: "#073BBD", w: 3 },
+  { y: 82, jogX: 300, jogDy: -24, tone: "#073BBD", w: 3.5 },
+  { y: 140, jogX: 340, jogDy: 18, tone: "#16BCEB", w: 3 },
+  { y: 210, jogX: 0, jogDy: 0, tone: "#073BBD", w: 4 },
+  { y: 280, jogX: 320, jogDy: -20, tone: "#16BCEB", w: 3 },
+  { y: 338, jogX: 280, jogDy: 22, tone: "#073BBD", w: 3.5 },
 ] as const;
 
 const SPREAD_RIGHT = [
-  { y: 82, jogX: 900, jogDy: 20, tone: "#16BCEB", w: 3 },
-  { y: 140, jogX: 0, jogDy: 0, tone: "#073BBD", w: 2.5 },
-  { y: 210, jogX: 860, jogDy: -18, tone: "#073BBD", w: 3.5 },
-  { y: 280, jogX: 880, jogDy: 22, tone: "#16BCEB", w: 2.5 },
-  { y: 338, jogX: 920, jogDy: -24, tone: "#073BBD", w: 3 },
+  { y: 82, jogX: 900, jogDy: 20, tone: "#16BCEB", w: 3.5 },
+  { y: 140, jogX: 0, jogDy: 0, tone: "#073BBD", w: 3 },
+  { y: 210, jogX: 860, jogDy: -18, tone: "#073BBD", w: 4 },
+  { y: 280, jogX: 880, jogDy: 22, tone: "#16BCEB", w: 3 },
+  { y: 338, jogX: 920, jogDy: -24, tone: "#073BBD", w: 3.5 },
 ] as const;
 
 export function CircuitSpread({ className = "" }: { className?: string }) {
@@ -823,7 +823,7 @@ export function CircuitSpread({ className = "" }: { className?: string }) {
         return (
           <g key={`l${i}`}>
             <path d={d} stroke={b.tone} strokeWidth={b.w} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
-            <path d={d} stroke="#16BCEB" strokeWidth="1.8" strokeLinecap="round" className="trace-pulse" opacity="0.85" style={{ animationDelay: `${i * 0.35}s` } as CSSProperties} />
+            <path d={d} stroke="#16BCEB" strokeWidth="2.6" strokeLinecap="round" className="trace-pulse" opacity="1" style={{ animationDelay: `${i * 0.35}s` } as CSSProperties} />
             <circle cx="40" cy={endY} r={i % 2 === 0 ? 15 : 11} fill={i % 2 === 0 ? "#073BBD" : "#16BCEB"} className="node-pulse" style={{ animationDelay: `${i * 0.5}s` } as CSSProperties} />
             <circle cx="40" cy={endY} r="4" fill="#ffffff" />
           </g>
@@ -835,7 +835,7 @@ export function CircuitSpread({ className = "" }: { className?: string }) {
         return (
           <g key={`r${i}`}>
             <path d={d} stroke={b.tone} strokeWidth={b.w} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
-            <path d={d} stroke="#16BCEB" strokeWidth="1.8" strokeLinecap="round" className="trace-pulse" opacity="0.85" style={{ animationDelay: `${(i + 2) * 0.35}s` } as CSSProperties} />
+            <path d={d} stroke="#16BCEB" strokeWidth="2.6" strokeLinecap="round" className="trace-pulse" opacity="1" style={{ animationDelay: `${(i + 2) * 0.35}s` } as CSSProperties} />
             <circle cx="1160" cy={endY} r={i % 2 === 0 ? 15 : 11} fill={i % 2 === 0 ? "#073BBD" : "#16BCEB"} className="node-pulse" style={{ animationDelay: `${(i + 1) * 0.5}s` } as CSSProperties} />
             <circle cx="1160" cy={endY} r="4" fill="#ffffff" />
           </g>
@@ -843,8 +843,8 @@ export function CircuitSpread({ className = "" }: { className?: string }) {
       })}
       {/* extra short bus, right side only (the "slight change") */}
       <g>
-        <path d="M755 168 L960 168" stroke="#16BCEB" strokeWidth="2" strokeLinecap="round" />
-        <path d="M755 168 L960 168" stroke="#073BBD" strokeWidth="1.6" strokeLinecap="round" className="trace-pulse" />
+        <path d="M755 168 L960 168" stroke="#16BCEB" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M755 168 L960 168" stroke="#073BBD" strokeWidth="2.6" strokeLinecap="round" className="trace-pulse" />
         <rect x="952" y="160" width="16" height="16" rx="2" fill="#ffffff" stroke="#073BBD" strokeWidth="2" />
       </g>
 
@@ -856,7 +856,7 @@ export function CircuitSpread({ className = "" }: { className?: string }) {
         "M644 362 L700 396 L744 396",
       ].map((d, i) => (
         <g key={i}>
-          <path d={d} stroke={i % 2 === 0 ? "#073BBD" : "#16BCEB"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />
+          <path d={d} stroke={i % 2 === 0 ? "#073BBD" : "#16BCEB"} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />
           <circle cx={i % 2 === 0 ? 456 : 744} cy={i < 2 ? 24 : 396} r="7" fill="#073BBD" className="node-pulse" />
         </g>
       ))}
@@ -868,14 +868,14 @@ export function CircuitSpread({ className = "" }: { className?: string }) {
       <Chip x={1000} y={192} tone="#16BCEB" />
 
       {/* resistors — zigzag on two buses */}
-      <polyline points="170,58 178,49 186,67 194,49 202,67 210,58" stroke="#073BBD" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <polyline points="990,314 998,305 1006,323 1014,305 1022,323 1030,314" stroke="#16BCEB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <polyline points="170,58 178,49 186,67 194,49 202,67 210,58" stroke="#073BBD" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <polyline points="990,314 998,305 1006,323 1014,305 1022,323 1030,314" stroke="#16BCEB" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
 
       {/* solder pads — squares and diamonds */}
       {[
         [150, 100], [90, 250], [200, 380], [1050, 100], [1100, 250], [980, 380],
       ].map(([x, y], i) => (
-        <rect key={i} x={x - 4.5} y={y - 4.5} width="9" height="9" fill="none" stroke={i % 2 === 0 ? "#073BBD" : "#16BCEB"} strokeWidth="1.6" />
+        <rect key={i} x={x - 4.5} y={y - 4.5} width="9" height="9" fill="none" stroke={i % 2 === 0 ? "#073BBD" : "#16BCEB"} strokeWidth="2" />
       ))}
       {[
         [120, 180], [1080, 180],
@@ -896,14 +896,14 @@ export function CircuitSpread({ className = "" }: { className?: string }) {
       </g>
 
       {/* the photo ring — ticks, double ring, spinning dashed arc */}
-      <circle cx="600" cy="210" r="166" stroke="#16BCEB" strokeWidth="1.5" strokeDasharray="2 8" opacity="0.5" />
+      <circle cx="600" cy="210" r="166" stroke="#16BCEB" strokeWidth="2" strokeDasharray="2 8" opacity="0.5" />
       {ticks.map((t, i) => (
         <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke="#073BBD" strokeWidth={t.w} strokeLinecap="round" opacity="0.75" />
       ))}
-      <circle cx="600" cy="210" r="150" stroke={`url(#${gradId})`} strokeWidth="5" />
-      <circle cx="600" cy="210" r="136" stroke="#073BBD" strokeWidth="1.5" opacity="0.55" />
+      <circle cx="600" cy="210" r="150" stroke={`url(#${gradId})`} strokeWidth="6" />
+      <circle cx="600" cy="210" r="136" stroke="#073BBD" strokeWidth="2" opacity="0.55" />
       <g className="svg-spin-med" style={{ transformOrigin: "600px 210px" }}>
-        <circle cx="600" cy="210" r="158" stroke="#16BCEB" strokeWidth="3" strokeDasharray="4 16" strokeLinecap="round" />
+        <circle cx="600" cy="210" r="158" stroke="#16BCEB" strokeWidth="3.5" strokeDasharray="4 16" strokeLinecap="round" />
         <circle cx="600" cy="52" r="6" fill="#073BBD" />
       </g>
       {ringNodes.map((n, i) => (
