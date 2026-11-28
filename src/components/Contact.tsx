@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2, Mail, Phone, Send } from "lucide-react";
 import { SITE } from "@/data/site";
 import { Blob, BotDoodle, CircuitRing, Dots, EyebrowPill, Gear, Parallax, Reveal, Sparkle } from "./decor";
+import DecryptHeading from "./DecryptHeading";
+import SonarGrid from "./SonarGrid";
 
 type Status = "idle" | "loading" | "success" | "error";
 
@@ -51,6 +53,9 @@ export default function Contact() {
 
   return (
     <section id="contact" className="relative scroll-mt-20 overflow-hidden bg-white py-20 lg:py-28">
+      {/* V9 — sonar grid background (21st.dev Sonar Grid language):
+          pointer/tap sends rings out, dots light up as a ring passes. */}
+      <SonarGrid className="pointer-events-none absolute inset-0 h-full w-full opacity-60" />
       {/* circuit-ring artwork, drawn in code, floating + glowing beside the form — V4: lighter */}
       <Parallax speed={-0.06} className="absolute -left-16 top-24 hidden w-[260px] opacity-60 lg:block">
         <CircuitRing className="h-auto w-full" />
@@ -64,9 +69,13 @@ export default function Contact() {
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <EyebrowPill tone="cyan">Contact</EyebrowPill>
-          <h2 className="mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
-            Let&apos;s Connect &amp; Create Something <span className="text-royal">Meaningful.</span>
-          </h2>
+          <DecryptHeading
+            className="mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl"
+            segments={[
+              { text: "Let's Connect & Create Something " },
+              { text: "Meaningful.", cls: "text-royal" },
+            ]}
+          />
           <p className="mt-5 max-w-2xl text-[16.5px] leading-relaxed text-slate-text">
             Have an interesting idea, robotics-related opportunity, or a technology-focused
             project? I&apos;d be happy to connect.

@@ -288,3 +288,64 @@ bigger than before.
   only during the 0.58s glitch.
 - Size: ring + photo 25% → 28% of the pattern width (desktop photo
   ~278px → ~310px, mobile ~170px → ~200px).
+
+## V9 SAMPLE — Particle Hero redesign direction (2026-11-29, LOCAL ONLY, not pushed)
+
+User order: rebuild the whole site with animation templates from
+21st.dev / threeui.com / tasteskill.dev / gsap.com — more unique and
+better, components beautiful + animated; direction left to Muse
+("tumi decide koro"). No accounts created (owner-only); GSAP 3.15.1
+installed (100% free); Taste Skill cloned to
+~/workspace/taste-skill-tmp; 21st.dev + threeui.com explored by the
+browser (top picks: Cymatic Particle Hero, Circuit Board, Lamp,
+Particle Title, Decrypt Text, Hero Parallax, Aurora Background, Blur
+Fade; ThreeUI: Semantic Bloom, CRT Terminal, Constellation Field).
+Taste Skill applied (its rules: one effect in the hero, no copied
+reference code — effects rebuilt in our own code, reduced motion
+rests, no tilt/parallax-on-text/scroll-fade-ins).
+
+DECISION: Particle Hero direction. V8 hero core stays (ring slideshow
++ glitch + rotator + circuit pattern + his 3 photos). Sample adds:
+- Aurora wash (blue/cyan blobs, CSS drift) behind the hero.
+- ConstellationField canvas (drifting connected dots, pointer-repel,
+  pauses off-view/hidden tab, static frame under reduced motion).
+- DecryptWord in the rotating pill (letters scramble, then lock).
+- GSAP draws the 10 circuit traces in once on load (dashoffset,
+  stagger 0.06, 1.5s); reduced motion renders them whole.
+Full rebuild (after his yes on the sample): Blur Fade-style GSAP
+section entrances, Hero Parallax for Projects, Decrypt headings,
+Sonar Grid accent, Lamp navy band where it fits.
+
+## V9 FULL REBUILD — Particle Hero direction (2026-11-29, user said yes
+## to the sample ~04:27, LOCAL ONLY until verified + pushed)
+
+User: "Hya, ei direction-e pura site rebuild koro". Everything from the
+V9 sample (aurora, ConstellationField, DecryptWord pill, GSAP trace
+draw-in) stays; the full rebuild adds:
+- Reveal rewritten to GSAP + ScrollTrigger (same API: delay/from).
+  The .reveal CSS transition was REMOVED (it would lag GSAP's per-frame
+  writes); .is-visible is still added on enter because the stagger-word
+  and connector-line CSS hooks key off it. Reduced motion: final state.
+- DecryptHeading (new): all 9 section headings (About, Experience,
+  Skills, Projects, Achievements, Education, FAQ, Contact, footer CTA)
+  decrypt in once on scroll into view; segments keep their royal/cyan
+  emphasis spans; real text shows before the animation starts (SEO /
+  screen readers). Reduced motion: final text.
+- Projects Hero Parallax: the 3 cards drift at different speeds +
+  slight scale via ScrollTrigger scrub, md+ only; the parallax div sits
+  INSIDE the Reveal wrapper so the enter tween and the scrub never
+  write the same element. Reduced motion: skipped.
+- SonarGrid (new canvas): dot grid + expanding sonar rings on
+  pointer/tap, dots light up as a ring passes — background of the
+  Contact section, low-key. Pauses off-view/hidden tab; reduced
+  motion = one static grid.
+- Lamp (footer CTA): a cyan light cone drops from the top of the navy
+  footer onto the "Let's build something" headline (GSAP once, scaleY
+  from top); no new section — the footer already had this CTA, the
+  Lamp just lights it. The cone uses left/right + mx-auto centring,
+  never -translate-x-1/2, so GSAP's scaleY transform can't clash.
+- Taste Skill rules kept: effects rebuilt in our own code (no copied
+  reference code), one hero effect, reduced motion rests everywhere.
+- NOTE (pre-existing, not changed): the Experience DashedPath connector
+  line never draws — its CSS needs an ancestor .reveal.is-visible and
+  it has none. Out of this rebuild's scope.

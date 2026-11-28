@@ -29,16 +29,16 @@ body {
 }
 
 /* ============================================================
-   SCROLL REVEAL — IntersectionObserver adds .is-visible.
+   SCROLL REVEAL — V9: GSAP + ScrollTrigger drives the entrance
+   (see Reveal in decor.tsx). The CSS below is only the pre-JS
+   hidden state + the .is-visible hooks the stagger-words and the
+   connector line key off. No transition here — GSAP owns the motion,
+   or the CSS transition would lag every frame it writes.
    Variants: up (default), left, right, scale, tilt.
    ============================================================ */
 .reveal {
   opacity: 0;
   transform: translateY(28px);
-  transition:
-    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
 .reveal-left {
@@ -689,6 +689,27 @@ body {
   filter: drop-shadow(0 0 10px rgba(22, 188, 235, 0.45)) drop-shadow(0 0 3px rgba(7, 59, 189, 0.4));
 }
 
+/* V9 sample — aurora wash (21st.dev Aurora Background language):
+   slow-drifting blurred colour blobs behind the hero, blue/cyan only. */
+@keyframes aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(4%, -3%, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-4%, 2%, 0) scale(0.95);
+  }
+}
+.anim-aurora {
+  animation: aurora-drift 18s ease-in-out infinite;
+}
+.anim-aurora-slow {
+  animation: aurora-drift 26s ease-in-out infinite reverse;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -721,6 +742,8 @@ body {
   .anim-blob,
   .anim-pan,
   .anim-hero-float,
+  .anim-aurora,
+  .anim-aurora-slow,
   .hex-cell,
   .glitching .glitch-target,
   .glitching .glitch-ghost-a,

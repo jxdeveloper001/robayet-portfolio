@@ -8,6 +8,7 @@ import {
   Reveal,
   Sparkle,
 } from "./decor";
+import DecryptHeading from "./DecryptHeading";
 
 /** What I Do — Creatiwise "What we do": a dark band (navy, our color)
  *  with a 3×2 grid of skill cards. Six cards, one line each, honest
@@ -70,9 +71,13 @@ export default function Skills() {
           <div className="relative">
             <Reveal>
               <EyebrowPill tone="cyan">What I Do</EyebrowPill>
-              <h2 className="mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight sm:text-5xl">
-                Skills that power <span className="text-cyan-bright">my robots.</span>
-              </h2>
+              <DecryptHeading
+                className="mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight sm:text-5xl"
+                segments={[
+                  { text: "Skills that power " },
+                  { text: "my robots.", cls: "text-cyan-bright" },
+                ]}
+              />
               <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-white/70">
                 What I work with today — stated plainly, with no percentage bars or
                 invented proficiency scores.

@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 /* ============================================================================
    decor.tsx — V3
@@ -9,8 +13,20 @@ import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "re
    animated vector artwork — nothing is pasted in as an image.
    ========================================================================== */
 
-/** Scroll-reveal wrapper: fades/slides content in once when it enters view.
- *  `from` picks the entrance direction — up (default), left, right, scale, tilt. */
+/** Scroll-reveal wrapper, V9 — GSAP + ScrollTrigger owns the entrance
+ *  (the V9 rebuild: every section entrance is GSAP now, same API as
+ *  before — `from` picks the entrance direction, `delay` the stagger).
+ *  The `.is-visible` class is still added on enter, because the CSS
+ *  hooks for stagger-words and the connector line key off it. Reduced
+ *  motion: everything renders in its final state, no ScrollTrigger. */
+const REVEAL_FROM: Record<"up" | "left" | "right" | "scale" | "tilt", gsap.TweenVars> = {
+  up: { y: 28 },
+  left: { x: -36 },
+  right: { x: 36 },
+  scale: { scale: 0.94, y: 16 },
+  tilt: { y: 28, rotation: 2.5 },
+};
+
 export function Reveal({
   children,
   delay = 0,
@@ -31,20 +47,27 @@ export function Reveal({
       el.classList.add("is-visible");
       return;
     }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            e.target.classList.add("is-visible");
-            io.unobserve(e.target);
-          }
-        }
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+    const ctx = gsap.context(() => {
+      gsap.set(el, { opacity: 0, ...REVEAL_FROM[from] });
+      gsap.to(el, {
+        opacity: 1,
+        x: 0,
+        y: 0,
+        scale: 1,
+        rotation: 0,
+        duration: 0.9,
+        ease: "power3.out",
+        delay: delay / 1000,
+        scrollTrigger: {
+          trigger: el,
+          start: "top 88%",
+          once: true,
+          onEnter: () => el.classList.add("is-visible"),
+        },
+      });
+    });
+    return () => ctx.revert();
+  }, [delay, from]);
 
   const variant =
     from === "left"
@@ -58,11 +81,7 @@ export function Reveal({
             : "";
 
   return (
-    <div
-      ref={ref}
-      className={`reveal ${variant} ${className}`}
-      style={{ "--reveal-delay": `${delay}ms` } as CSSProperties}
-    >
+    <div ref={ref} className={`reveal ${variant} ${className}`}>
       {children}
     </div>
   );
@@ -851,7 +870,7 @@ export function CircuitSpread({ className = "" }: { className?: string }) {
         const endY = b.y + b.jogDy;
         return (
           <g key={`l${i}`}>
-            <path d={d} stroke={b.tone} strokeWidth={b.w} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
+            <path d={d} stroke={b.tone} strokeWidth={b.w} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" className="circuit-trace" />
             <path d={d} stroke="#16BCEB" strokeWidth="2.6" strokeLinecap="round" className="trace-pulse" opacity="1" style={{ animationDelay: `${i * 0.35}s` } as CSSProperties} />
             <circle cx="40" cy={endY} r={i % 2 === 0 ? 15 : 11} fill={i % 2 === 0 ? "#073BBD" : "#16BCEB"} className="node-pulse" style={{ animationDelay: `${i * 0.5}s` } as CSSProperties} />
             <circle cx="40" cy={endY} r="4" fill="#ffffff" />
@@ -863,7 +882,7 @@ export function CircuitSpread({ className = "" }: { className?: string }) {
         const endY = b.y + b.jogDy;
         return (
           <g key={`r${i}`}>
-            <path d={d} stroke={b.tone} strokeWidth={b.w} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
+            <path d={d} stroke={b.tone} strokeWidth={b.w} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" className="circuit-trace" />
             <path d={d} stroke="#16BCEB" strokeWidth="2.6" strokeLinecap="round" className="trace-pulse" opacity="1" style={{ animationDelay: `${(i + 2) * 0.35}s` } as CSSProperties} />
             <circle cx="1160" cy={endY} r={i % 2 === 0 ? 15 : 11} fill={i % 2 === 0 ? "#073BBD" : "#16BCEB"} className="node-pulse" style={{ animationDelay: `${(i + 1) * 0.5}s` } as CSSProperties} />
             <circle cx="1160" cy={endY} r="4" fill="#ffffff" />

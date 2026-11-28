@@ -8,6 +8,7 @@ import {
   Sparkle,
   WavyLines,
 } from "./decor";
+import DecryptHeading from "./DecryptHeading";
 
 /** About — Creatiwise "About us" structure, our content and colors:
  *  pill + big heading + one tight paragraph on the left; Robayet's own
@@ -30,11 +31,14 @@ export default function About() {
           <div>
             <Reveal>
               <EyebrowPill tone="cyan">About Me</EyebrowPill>
-              <h2 className="mt-6 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
-                Meet Robayet:
-                <br />
-                Your <span className="text-royal">Robotics Partner.</span>
-              </h2>
+              <DecryptHeading
+                className="mt-6 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl"
+                segments={[
+                  { text: "Meet Robayet:", br: true },
+                  { text: "Your " },
+                  { text: "Robotics Partner.", cls: "text-royal" },
+                ]}
+              />
             </Reveal>
             <Reveal delay={100}>
               <p className="mt-6 max-w-xl text-[16.5px] leading-relaxed text-slate-text">

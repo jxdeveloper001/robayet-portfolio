@@ -1,5 +1,6 @@
 import { Crown, Megaphone, Trophy, Users } from "lucide-react";
 import { DashedPath, EyebrowPill, Reveal, Sparkle } from "./decor";
+import DecryptHeading from "./DecryptHeading";
 
 /** My Journey — Creatiwise "How we work": four numbered cards, tilted and
  *  linked by a dotted serpentine path, ending in a handwritten note.
@@ -51,9 +52,13 @@ export default function Experience() {
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <EyebrowPill tone="cyan">My Journey</EyebrowPill>
-          <h2 className="mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
-            How I grew from a <span className="text-royal">member to a leader.</span>
-          </h2>
+          <DecryptHeading
+            className="mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl"
+            segments={[
+              { text: "How I grew from a " },
+              { text: "member to a leader.", cls: "text-royal" },
+            ]}
+          />
           <p className="mt-5 max-w-xl text-[16.5px] leading-relaxed text-slate-text">
             Four steps at the Gazipur Cantonment College Robotics Club — from joining
             the club to helping run it.

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { EyebrowPill, Gear, Reveal, Sparkle, StaggerWords, WavyLines } from "./decor";
+import { EyebrowPill, Gear, Reveal, Sparkle, WavyLines } from "./decor";
+import DecryptHeading from "./DecryptHeading";
 
 /** FAQ — Alchemy's two-column accordion. Every answer is a fact already
  *  on the site (CV / site.ts); nothing is invented. One item starts open,
@@ -45,11 +46,14 @@ export default function Faq() {
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="text-center">
           <EyebrowPill tone="cyan">FAQ</EyebrowPill>
-          <h2 className="mx-auto mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
-            <StaggerWords text="Have more questions" base={0} />
-            <br />
-            about <span className="text-royal">Robayet?</span>
-          </h2>
+          <DecryptHeading
+            className="mx-auto mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl"
+            segments={[
+              { text: "Have more questions", br: true },
+              { text: "about " },
+              { text: "Robayet?", cls: "text-royal" },
+            ]}
+          />
           <p className="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-slate-text">
             Answers about his work, competitions, and studies — everything below is
             taken from his CV and the facts on this site.

@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, X } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PROJECTS } from "@/data/site";
 import { EyebrowPill, GearCluster, Parallax, Reveal, Sparkle } from "./decor";
+import DecryptHeading from "./DecryptHeading";
+
+gsap.registerPlugin(ScrollTrigger);
 
 /** Projects — Creatiwise "Explore our most successful projects": a clean
  *  white 3-card row (no carousel, no gradient panel — details trimmed).
@@ -13,6 +18,34 @@ import { EyebrowPill, GearCluster, Parallax, Reveal, Sparkle } from "./decor";
 export default function Projects() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const active = PROJECTS.find((p) => p.id === activeId) ?? null;
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  // V9 — Hero Parallax (21st.dev Hero Parallax language): as the grid
+  // scrolls through, the three cards drift at different speeds and
+  // settle at slightly different scales — the outer cards fall back a
+  // little, the middle one leads. Desktop/tablet only; reduced motion
+  // skips it entirely.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 768px)", () => {
+      const ctx = gsap.context(() => {
+        gsap.to(".project-parallax", {
+          y: (i) => (i - 1) * 28,
+          scale: (i) => 1 - Math.abs(i - 1) * 0.015,
+          ease: "none",
+          scrollTrigger: {
+            trigger: gridRef.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.6,
+          },
+        });
+      }, gridRef);
+      return () => ctx.revert();
+    });
+    return () => mm.revert();
+  }, []);
 
   // Hero robot chips dispatch "open-project" — open that project's dialog
   // with the morph animation (Roman's icon → detail view).
@@ -42,18 +75,23 @@ export default function Projects() {
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <EyebrowPill tone="cyan">Projects</EyebrowPill>
-          <h2 className="mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
-            Explore my most <span className="text-royal">successful projects.</span>
-          </h2>
+          <DecryptHeading
+            className="mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl"
+            segments={[
+              { text: "Explore my most " },
+              { text: "successful projects.", cls: "text-royal" },
+            ]}
+          />
           <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-slate-text">
             Robotics experience showcases — competition participation and hands-on
             exposure, not claims of independently completed engineering projects.
           </p>
         </Reveal>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
+        <div ref={gridRef} className="mt-12 grid gap-6 md:grid-cols-3">
           {PROJECTS.map((p, i) => (
             <Reveal key={p.id} delay={i * 110} from="up" className="h-full">
+              <div className="project-parallax h-full">
               <article className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-navy/10 bg-white transition-all duration-500 hover:-translate-y-2 hover:border-royal/30 hover:shadow-[0_24px_50px_rgba(7,28,73,0.13)]">
                 <div className="relative aspect-[3/2] overflow-hidden bg-offwhite">
                   <Image
@@ -87,6 +125,7 @@ export default function Projects() {
                   </button>
                 </div>
               </article>
+              </div>
             </Reveal>
           ))}
         </div>

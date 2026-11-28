@@ -3,8 +3,11 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { ArrowRight, Mail } from "lucide-react";
+import gsap from "gsap";
 import { HERO_IMAGES } from "@/data/site";
 import { CircuitSpread, PhotoRing, Reveal, StaggerWords } from "./decor";
+import ConstellationField from "./ConstellationField";
+import DecryptWord from "./DecryptWord";
 
 /** Hero V6 — the user's circuit-spread reference, built in code:
  *  soft halo ellipse above a huge centred headline (word rotator kept —
@@ -17,7 +20,16 @@ import { CircuitSpread, PhotoRing, Reveal, StaggerWords } from "./decor";
  *  V8: the ring IS the photo's border (PhotoRing) — it floats and
  *  glitches with the image, side traces stay separate; the glitch is
  *  restyled to his video/image reference in blue / navy / black;
- *  photo + container + border slightly bigger (28% of the pattern). */
+ *  photo + container + border slightly bigger (28% of the pattern).
+ *  V9 SAMPLE (local only, not pushed yet): the redesign direction
+ *  the user left to me — Particle Hero. The V8 hero core stays
+ *  (ring slideshow + glitch + rotator + circuit pattern + his 3
+ *  photos); around it: an aurora wash (21st.dev Aurora language),
+ *  a constellation particle canvas (ThreeUI Constellation Field
+ *  language, our own code), the rotating pill word decrypts in
+ *  (21st.dev Decrypt Text language), and GSAP draws the circuit
+ *  traces in once on load. Taste Skill rules applied: one effect in
+ *  the hero, everything else quiet; reduced motion rests. */
 const ROTATE_WORDS = [
   { word: "Possibilities.", pill: "bg-royal text-white shadow-[0_14px_30px_rgba(7,59,189,0.35)]" },
   { word: "Robots.", pill: "bg-cyan-bright text-navy shadow-[0_14px_30px_rgba(22,188,235,0.4)]" },
@@ -200,6 +212,7 @@ function RingSlideshow() {
 
 export default function Hero() {
   const [wordIdx, setWordIdx] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
 
   // Headline word rotator — pauses under reduced motion (static first word).
   useEffect(() => {
@@ -208,8 +221,41 @@ export default function Hero() {
     return () => window.clearInterval(id);
   }, []);
 
+  // V9 sample — GSAP draws the circuit traces in once on load
+  // (stroke-dashoffset, staggered). Reduced motion: traces render whole.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      const traces = gsap.utils.toArray<SVGPathElement>(".circuit-trace");
+      traces.forEach((p) => {
+        const len = p.getTotalLength();
+        p.style.strokeDasharray = `${len}`;
+        p.style.strokeDashoffset = `${len}`;
+      });
+      gsap.to(traces, {
+        strokeDashoffset: 0,
+        duration: 1.5,
+        ease: "power2.inOut",
+        stagger: 0.06,
+        delay: 0.15,
+        clearProps: "strokeDasharray,strokeDashoffset",
+      });
+    }, sectionRef);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="home" className="relative overflow-hidden bg-white pt-[104px]">
+    <section id="home" ref={sectionRef} className="relative overflow-hidden bg-white pt-[104px]">
+      {/* V9 sample — aurora wash + constellation particle field behind
+          the pattern. Both quiet, both blue/cyan, both rest under
+          reduced motion. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="anim-aurora absolute -top-32 left-[8%] h-[420px] w-[520px] rounded-full bg-cyan-bright/25 blur-[110px]" />
+        <div className="anim-aurora-slow absolute top-40 right-[6%] h-[380px] w-[460px] rounded-full bg-royal/20 blur-[120px]" />
+        <div className="anim-aurora absolute top-[420px] left-[38%] h-[300px] w-[380px] rounded-full bg-navy/10 blur-[100px]" />
+      </div>
+      <ConstellationField className="pointer-events-none absolute inset-0 h-full w-full opacity-70" />
+
       <div className="relative mx-auto max-w-7xl px-5 pt-10 pb-16 sm:px-8 lg:pt-14 lg:pb-20">
         {/* soft halo ellipse above the headline, like the reference */}
         <div
@@ -230,7 +276,7 @@ export default function Hero() {
                 key={wordIdx}
                 className={`word-roll inline-block -rotate-[1.5deg] rounded-2xl px-4 py-1 whitespace-nowrap ${ROTATE_WORDS[wordIdx].pill}`}
               >
-                {ROTATE_WORDS[wordIdx].word}
+                <DecryptWord word={ROTATE_WORDS[wordIdx].word} />
               </span>
             </h1>
           </Reveal>

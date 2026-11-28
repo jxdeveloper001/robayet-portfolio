@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowRight, Award, CalendarDays, MapPin, ShieldAlert } from "lucide-react";
 import { ACHIEVEMENTS, HERO_IMAGES, PROJECTS } from "@/data/site";
 import { CircuitRing, Dots, EyebrowPill, Gear, Parallax, Reveal, Sparkle, WavyLines } from "./decor";
+import DecryptHeading from "./DecryptHeading";
 
 /** Testimonials-image layout: a white rounded panel with Robayet's own
  *  photos scattered across the top (hero shots + project images), a small
@@ -62,11 +63,13 @@ export default function Achievements() {
 
             <div className="relative">
               <EyebrowPill tone="cyan">Achievements</EyebrowPill>
-              <h2 className="mx-auto mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-[44px]">
-                Learning Through
-                <br />
-                <span className="text-slate-text/60">Competition.</span>
-              </h2>
+              <DecryptHeading
+                className="mx-auto mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-[44px]"
+                segments={[
+                  { text: "Learning Through", br: true },
+                  { text: "Competition.", cls: "text-slate-text/60" },
+                ]}
+              />
               <p className="mx-auto mt-5 max-w-md text-[16px] leading-relaxed text-slate-text">
                 National robotics competitions, taken part in as a member of Team GCCRC.
               </p>
