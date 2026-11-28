@@ -583,6 +583,31 @@ body {
   transform: translateY(0) scale(0.97);
 }
 
+/* ============================================================
+   V5 — Creatiwise language: sparkle bob + marching dotted path
+   ============================================================ */
+@keyframes sparkle-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translateY(-7px) rotate(14deg) scale(1.08);
+  }
+}
+.sparkle-float {
+  animation: sparkle-float 4.5s ease-in-out infinite;
+}
+
+@keyframes dash-march {
+  to {
+    stroke-dashoffset: -24.5;
+  }
+}
+.dash-march {
+  animation: dash-march 1.4s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -623,7 +648,9 @@ body {
   .word-roll,
   .dialog-pop,
   .backdrop-fade,
-  .collage-bob {
+  .collage-bob,
+  .sparkle-float,
+  .dash-march {
     animation: none;
   }
   .stagger-word {

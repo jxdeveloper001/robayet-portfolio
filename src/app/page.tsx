@@ -22,9 +22,9 @@ export default function Home() {
         <StatsStrip />
         <About />
         <Experience />
+        <Skills />
         <Projects />
         <Achievements />
-        <Skills />
         <Education />
         <Faq />
         <Contact />

@@ -1,6 +1,6 @@
 import { GraduationCap } from "lucide-react";
 import { EDUCATION, LANGUAGES } from "@/data/site";
-import { CircuitCorner, EyebrowPill, Parallax, Reveal } from "./decor";
+import { CircuitCorner, EyebrowPill, Gear, Parallax, Reveal, Sparkle } from "./decor";
 
 export default function Education() {
   return (
@@ -8,6 +8,8 @@ export default function Education() {
       <Parallax speed={0.06} className="absolute -right-16 -top-8 hidden w-[260px] opacity-60 lg:block">
         <CircuitCorner className="h-auto w-full" />
       </Parallax>
+      <Sparkle float className="absolute top-14 left-[6%] hidden h-6 w-6 lg:block" />
+      <Gear className="pointer-events-none absolute -left-10 bottom-16 hidden h-28 w-28 opacity-40 lg:block" spin="rev" />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
@@ -32,6 +34,12 @@ export default function Education() {
                   aria-hidden="true"
                   className="absolute -top-2 -right-2 h-24 w-24 bg-royal/10 transition-transform duration-500 group-hover:scale-125 [clip-path:polygon(100%_0,0_0,100%_100%)]"
                 />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-5 bottom-4 font-display text-[72px] leading-none font-black text-royal/10 select-none"
+                >
+                  0{i + 1}
+                </span>
                 <div className="relative flex items-start justify-between gap-4">
                   <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-royal shadow-[0_8px_18px_rgba(7,59,189,0.3)]">
                     <GraduationCap className="h-6 w-6 text-white" aria-hidden="true" />

@@ -170,3 +170,39 @@ change, stagger words settle, 6 collage tiles visible on desktop,
 steps switch + progress bar fills, FAQ opens 1 item at a time, chip →
 dialog morph opens, 56/56 reveals after a full scroll-through, 0
 console errors, 0 horizontal overflow at 1440 and 390.
+
+## V5 — Creatiwise structure from About down (2026-11-29)
+
+User order: everything from About Me onward rebuilt like his new
+Creatiwise reference image — same structure and theme, but OUR content
+and OUR colors (navy/royal/cyan instead of the reference's black).
+Hero and everything above About stays exactly as V4. Fewer details:
+only the main things stay.
+
+- About: pill + "Meet Robayet: Your Robotics Partner." + one tight
+  paragraph + "— Robayet" signature; his own photos on the right
+  (big + small tilted overlap + "Team GCCRC" chip); below, a navy
+  banner with the real headline stat "Top 20 · Robo Soccer · NRC
+  2026, IUBAT" and skill pills. The 4 interest cards and the navy
+  "At a glance" panel are removed (facts live in Skills/Education).
+- Experience: Creatiwise "How we work" — 4 tilted cards on a dotted
+  serpentine path (01 Join GCCRC, 02 Media Secretary, 03 Compete,
+  04 Organizing Secretary), handwritten "Ready for the next challenge!"
+  note. The Alchemy auto-advancing steps panel is replaced.
+- Skills: moved before Projects (reference flow) — a navy "What I Do"
+  band with a 3×2 grid of dark cards: Python, HTML, Arduino, ESP32,
+  Prompt Engineering, Media & Organization, each with an honest level
+  pill. Circuit-board traces + gear cluster inside the band.
+- Projects: clean white 3-card row (no carousel, no gradient panel),
+  heading "Explore my most successful projects." The V4 morph dialog
+  and hero-chip `open-project` event still work.
+- Achievements: collage panel kept (it IS the testimonials structure),
+  plus wavy lines, sparkle, gear; disclaimer paragraph removed.
+- Education: ghost numbers 01/02 on the cards, gear + sparkle decor.
+- FAQ / Contact / Footer: same content, restyled with sparkles, wavy
+  lines, gears and the robot doodle.
+- New code-built decor (decor.tsx): Sparkle (4-point star), WavyLines,
+  Gear (single generated gear), DashedPath (dotted journey path with
+  node dots), BotDoodle — all SVG/CSS, nothing pasted. Section order
+  is now About → Experience → Skills → Projects → Achievements →
+  Education → FAQ → Contact; NAV_LINKS reordered to match.

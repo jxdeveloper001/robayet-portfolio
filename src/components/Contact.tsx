@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2, Mail, Phone, Send } from "lucide-react";
 import { SITE } from "@/data/site";
-import { Blob, CircuitRing, Dots, EyebrowPill, Parallax, Reveal } from "./decor";
+import { Blob, BotDoodle, CircuitRing, Dots, EyebrowPill, Gear, Parallax, Reveal, Sparkle } from "./decor";
 
 type Status = "idle" | "loading" | "success" | "error";
 
@@ -57,6 +57,9 @@ export default function Contact() {
       </Parallax>
       <Blob className="absolute -right-20 -bottom-16 h-72 w-72 opacity-70" />
       <Dots className="absolute top-12 right-8 hidden h-24 w-32 lg:block" />
+      <Gear className="pointer-events-none absolute right-[38%] bottom-10 hidden h-24 w-24 opacity-40 lg:block" spin="rev" />
+      <Sparkle float className="absolute top-16 right-[30%] hidden h-6 w-6 lg:block" />
+      <BotDoodle className="pointer-events-none absolute top-28 right-8 hidden h-16 w-16 rotate-6 opacity-70 lg:block" />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>

@@ -592,3 +592,145 @@ export function CoordLabel({ text, className = "" }: { text: string; className?:
     </span>
   );
 }
+
+/* ============================================================================
+   V5 — Creatiwise language, built in code: the reference's sparkle stars,
+   wavy-line background, single gears, dotted journey path and robot doodles.
+   Our palette (navy / royal / cyan) replaces the reference's black.
+   ========================================================================== */
+
+/** Four-point sparkle star — the reference's signature doodle. */
+export function Sparkle({
+  className = "",
+  tone = "royal",
+  float = false,
+}: {
+  className?: string;
+  tone?: "royal" | "cyan" | "navy" | "white";
+  float?: boolean;
+}) {
+  const fill =
+    tone === "cyan" ? "#16BCEB" : tone === "navy" ? "#071C49" : tone === "white" ? "#ffffff" : "#073BBD";
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className={`${float ? "sparkle-float" : ""} ${className}`}
+    >
+      <path
+        d="M12 1.5 C 13.2 8.2, 15.8 10.8, 22.5 12 C 15.8 13.2, 13.2 15.8, 12 22.5 C 10.8 15.8, 8.2 13.2, 1.5 12 C 8.2 10.8, 10.8 8.2, 12 1.5 Z"
+        fill={fill}
+      />
+    </svg>
+  );
+}
+
+/** Parallel wavy lines — the reference's background motif, drawn in code. */
+export function WavyLines({
+  className = "",
+  tone = "#071C49",
+  lines = 5,
+}: {
+  className?: string;
+  tone?: string;
+  lines?: number;
+}) {
+  return (
+    <svg viewBox="0 0 400 220" fill="none" aria-hidden="true" className={className} preserveAspectRatio="none">
+      {Array.from({ length: lines }, (_, i) => {
+        const y = 18 + i * 40;
+        return (
+          <path
+            key={i}
+            d={`M-10 ${y} C 80 ${y - 26}, 160 ${y + 26}, 240 ${y} S 360 ${y - 22}, 410 ${y}`}
+            stroke={tone}
+            strokeWidth={i === 0 ? 2.2 : 1.4}
+            strokeLinecap="round"
+            opacity={0.55 - i * 0.07}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+/** One small gear — reuse of the generated gear shape, for scattering
+ *  mechanism decor across sections. `spin` picks the direction. */
+export function Gear({
+  className = "",
+  spin = "slow",
+}: {
+  className?: string;
+  spin?: "slow" | "rev" | "none";
+}) {
+  const gradId = useId();
+  const spinClass = spin === "rev" ? "svg-spin-slow-rev" : spin === "none" ? "" : "svg-spin-slow";
+  return (
+    <svg viewBox="0 0 200 200" fill="none" aria-hidden="true" className={className}>
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#16BCEB" />
+          <stop offset="55%" stopColor="#073BBD" />
+          <stop offset="100%" stopColor="#071C49" />
+        </linearGradient>
+      </defs>
+      <GearShape cx={100} cy={100} rTip={92} rRoot={76} teeth={10} gradId={gradId} spinClass={spinClass} />
+    </svg>
+  );
+}
+
+/** Dotted serpentine connector — the reference's dashed path that links
+ *  the four journey cards, with a node dot at each step. Drawn across
+ *  the journey grid on desktop only. */
+export function DashedPath({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 1200 420"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+      preserveAspectRatio="none"
+    >
+      <path
+        d="M150 30 C 300 10, 360 120, 450 110 S 660 50, 750 70 S 960 160, 1050 140"
+        stroke="#073BBD"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeDasharray="0.5 12"
+        opacity="0.45"
+        className="dash-march"
+      />
+      {[
+        [150, 30],
+        [450, 110],
+        [750, 70],
+        [1050, 140],
+      ].map(([x, y], i) => (
+        <g key={i}>
+          <circle cx={x} cy={y} r="9" fill="#ffffff" stroke="#073BBD" strokeWidth="2" />
+          <circle cx={x} cy={y} r="4" fill="#16BCEB" className="node-pulse" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** Hand-drawn robot doodle — stroke style, like the reference's sparkles
+ *  but ours: a little bot face with an antenna. */
+export function BotDoodle({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 120" fill="none" aria-hidden="true" className={className}>
+      <path d="M60 22 V8" stroke="#073BBD" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="60" cy="8" r="5" fill="#16BCEB" />
+      <rect x="22" y="26" width="76" height="56" rx="16" stroke="#071C49" strokeWidth="3" />
+      <circle cx="44" cy="50" r="7" fill="#073BBD" />
+      <circle cx="76" cy="50" r="7" fill="#073BBD" />
+      <circle cx="46.5" cy="47.5" r="2.2" fill="#ffffff" />
+      <circle cx="78.5" cy="47.5" r="2.2" fill="#ffffff" />
+      <path d="M48 66 H72" stroke="#071C49" strokeWidth="3" strokeLinecap="round" />
+      <path d="M22 44 H12 M22 62 H12 M98 44 H108 M98 62 H108" stroke="#16BCEB" strokeWidth="3" strokeLinecap="round" />
+      <path d="M46 82 V96 M74 82 V96" stroke="#073BBD" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}

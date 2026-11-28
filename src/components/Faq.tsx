@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { EyebrowPill, Reveal, StaggerWords } from "./decor";
+import { EyebrowPill, Gear, Reveal, Sparkle, StaggerWords, WavyLines } from "./decor";
 
 /** FAQ — Alchemy's two-column accordion. Every answer is a fact already
  *  on the site (CV / site.ts); nothing is invented. One item starts open,
@@ -38,8 +38,11 @@ export default function Faq() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="scroll-mt-20 bg-white py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+    <section id="faq" className="relative scroll-mt-20 overflow-hidden bg-white py-20 lg:py-28">
+      <WavyLines className="pointer-events-none absolute top-8 left-0 hidden w-[320px] opacity-[0.14] lg:block" />
+      <Sparkle float className="absolute top-20 right-[10%] hidden h-6 w-6 lg:block" />
+      <Gear className="pointer-events-none absolute -right-8 bottom-16 hidden h-28 w-28 opacity-40 lg:block" />
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="text-center">
           <EyebrowPill tone="cyan">FAQ</EyebrowPill>
           <h2 className="mx-auto mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUp, ArrowUpRight, Mail } from "lucide-react";
 import { NAV_LINKS, SITE } from "@/data/site";
-import { CircuitCorner, Dots, Reveal } from "./decor";
+import { CircuitCorner, Dots, Reveal, Sparkle, WavyLines } from "./decor";
 
 export default function Footer() {
   // Year is read on the client: Next 16 prerendering rejects `new Date()`
@@ -20,6 +20,9 @@ export default function Footer() {
       <Dots tone="white" className="absolute top-10 left-8 hidden h-24 w-32 opacity-60 lg:block" />
       <CircuitCorner className="pointer-events-none absolute -right-6 -bottom-8 w-44 opacity-25" />
       <CircuitCorner flip className="pointer-events-none absolute -top-4 -left-8 w-40 opacity-25" />
+      <WavyLines tone="#16BCEB" lines={4} className="pointer-events-none absolute top-16 right-0 hidden w-[380px] opacity-15 lg:block" />
+      <Sparkle float tone="white" className="absolute top-24 left-[16%] hidden h-5 w-5 lg:block" />
+      <Sparkle float tone="cyan" className="absolute right-[14%] bottom-64 hidden h-6 w-6 lg:block" />
 
       <div className="relative mx-auto max-w-7xl px-5 pt-20 pb-10 sm:px-8">
         {/* dark CTA — like the video's black footer block */}

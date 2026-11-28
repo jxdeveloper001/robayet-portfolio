@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import { ArrowRight, Award, CalendarDays, MapPin, ShieldAlert } from "lucide-react";
 import { ACHIEVEMENTS, HERO_IMAGES, PROJECTS } from "@/data/site";
-import { CircuitRing, Dots, EyebrowPill, Parallax, Reveal } from "./decor";
+import { CircuitRing, Dots, EyebrowPill, Gear, Parallax, Reveal, Sparkle, WavyLines } from "./decor";
 
 /** Testimonials-image layout: a white rounded panel with Robayet's own
  *  photos scattered across the top (hero shots + project images), a small
@@ -22,6 +22,9 @@ export default function Achievements() {
   return (
     <section id="achievements" className="relative scroll-mt-20 overflow-hidden bg-offwhite/60 py-20 lg:py-28">
       <Dots className="absolute top-10 left-6 hidden h-24 w-32 lg:block" />
+      <WavyLines className="pointer-events-none absolute top-6 right-0 hidden w-[340px] opacity-[0.14] lg:block" />
+      <Sparkle float className="absolute top-20 right-[12%] hidden h-6 w-6 lg:block" />
+      <Gear className="pointer-events-none absolute -left-8 bottom-40 hidden h-24 w-24 opacity-50 lg:block" spin="rev" />
       <Parallax speed={0.07} className="absolute -right-14 bottom-8 hidden w-[280px] opacity-60 lg:block">
         <CircuitRing className="h-auto w-full" />
       </Parallax>
@@ -119,7 +122,7 @@ export default function Achievements() {
                 </ul>
 
                 <p className="mt-6 border-t border-navy/10 pt-4 text-[12.5px] tracking-wide text-navy/50 uppercase">
-                  Certificate image placeholder — add certificate scans when available
+                  Certificate scan — add when available
                 </p>
 
                 {a.verificationNote && (
@@ -135,13 +138,6 @@ export default function Achievements() {
             </Reveal>
           ))}
         </div>
-
-        <Reveal delay={200}>
-          <p className="mt-10 text-[13px] leading-relaxed text-slate-text/80">
-            No award badges are shown here — only participation and results as stated in the CV
-            or as reported by the participant.
-          </p>
-        </Reveal>
       </div>
     </section>
   );
