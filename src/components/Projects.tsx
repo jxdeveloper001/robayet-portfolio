@@ -1,48 +1,131 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { PROJECTS } from "@/data/site";
-import { DecorImg, EyebrowPill, Parallax, Reveal } from "./decor";
+import { Dots, EyebrowPill, GearCluster, Parallax, Reveal } from "./decor";
 
+/** Projects — relab structure: a soft gradient panel with the heading
+ *  centered and the project photos floating tilted around it (like
+ *  "Creators For Every Brand"), then the cards in a snap carousel
+ *  with Prev / Next controls (like "Creator Solutions"). */
 export default function Projects() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const active = PROJECTS.find((p) => p.id === activeId) ?? null;
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  const scrollByCard = (dir: 1 | -1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const card = track.firstElementChild as HTMLElement | null;
+    const step = (card?.offsetWidth ?? 420) + 24;
+    track.scrollBy({ left: dir * step, behavior: "smooth" });
+  };
+
+  const photoTags = ["Fire Fighting", "Line Following", "Robo Soccer"];
 
   return (
     <section id="projects" className="relative scroll-mt-20 overflow-hidden bg-white py-20 lg:py-28">
-      {/* gears artwork: circular medallion, slowly rotating + glowing */}
+      {/* gear cluster, drawn in code: meshing gears turning inside circular medallions */}
       <Parallax speed={-0.06} className="absolute -top-16 -right-16 hidden w-[300px] lg:block">
-        <div className="anim-spin-slow overflow-hidden rounded-full">
-          <DecorImg src="/decor/gears.jpg" width={736} height={736} motion="anim-glow-royal" imgClassName="scale-110" />
+        <div className="overflow-hidden rounded-full">
+          <GearCluster className="h-auto w-full" />
         </div>
       </Parallax>
       <Parallax speed={0.08} className="absolute -bottom-20 -left-20 hidden w-[240px] lg:block">
-        <div className="anim-spin-slow-rev overflow-hidden rounded-full opacity-80">
-          <DecorImg src="/decor/gears.jpg" width={736} height={736} />
+        <div className="overflow-hidden rounded-full opacity-80">
+          <GearCluster className="h-auto w-full" />
         </div>
       </Parallax>
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+        {/* gradient panel — heading centered, photos floating tilted around it */}
         <Reveal>
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
+          <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-lightcyan via-[#EAF3FF] to-white px-6 py-14 text-center sm:px-10 lg:py-20">
+            <Dots className="absolute top-6 left-6 hidden h-20 w-28 opacity-70 lg:block" />
+            <Dots tone="royal" className="absolute right-6 bottom-6 hidden h-20 w-28 opacity-60 lg:block" />
+
+            {/* floating tilted photos around the heading */}
+            {PROJECTS.map((p, i) => (
+              <div
+                key={p.id}
+                aria-hidden="true"
+                className={`anim-float absolute hidden w-32 lg:block xl:w-40 ${
+                  i === 0
+                    ? "top-8 left-8 -rotate-6"
+                    : i === 1
+                      ? "top-6 right-8 rotate-5"
+                      : "bottom-8 left-14 rotate-3"
+                }`}
+                style={{ animationDelay: `${i * 0.9}s` }}
+              >
+                <div className="overflow-hidden rounded-2xl shadow-[0_18px_40px_rgba(7,28,73,0.18)]">
+                  <Image
+                    src={p.image}
+                    alt=""
+                    width={320}
+                    height={213}
+                    sizes="160px"
+                    className="aspect-[3/2] w-full object-cover"
+                  />
+                </div>
+                <span className="mt-2 inline-block rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold tracking-wide text-royal shadow-sm">
+                  #{photoTags[i]}
+                </span>
+              </div>
+            ))}
+
+            <div className="relative">
               <EyebrowPill tone="cyan">Selected Work</EyebrowPill>
-              <h2 className="mt-6 font-display text-4xl leading-[1.06] font-bold tracking-tight text-navy sm:text-5xl">
+              <h2 className="mx-auto mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
                 Things I&apos;ve <span className="text-royal">Explored &amp; Built.</span>
               </h2>
+              <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-slate-text">
+                Robotics experience showcases — competition participation and hands-on exposure,
+                not claims of independently completed engineering projects.
+              </p>
             </div>
-            <p className="max-w-sm text-[14px] leading-relaxed text-slate-text">
-              Robotics experience showcases — competition participation and hands-on exposure,
-              not claims of independently completed engineering projects.
-            </p>
           </div>
         </Reveal>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
+        {/* carousel controls — relab's Prev / Next */}
+        <div className="mt-10 flex items-center justify-between gap-4">
+          <p className="text-[13px] font-medium tracking-wide text-slate-text">
+            Swipe or use the arrows to explore the projects
+          </p>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => scrollByCard(-1)}
+              aria-label="Previous project"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-navy/15 bg-white text-navy transition-all hover:border-royal hover:bg-royal hover:text-white"
+            >
+              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollByCard(1)}
+              aria-label="Next project"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-navy/15 bg-white text-navy transition-all hover:border-royal hover:bg-royal hover:text-white"
+            >
+              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* snap carousel of project cards */}
+        <div
+          ref={trackRef}
+          className="no-scrollbar -mx-5 mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8"
+        >
           {PROJECTS.map((p, i) => (
-            <Reveal key={p.id} delay={i * 110} from="up" className="h-full">
+            <Reveal
+              key={p.id}
+              delay={i * 110}
+              from="up"
+              className="h-full min-w-[86%] snap-start sm:min-w-[420px] lg:min-w-[calc(33.333%-16px)]"
+            >
               <article className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-navy/8 bg-white transition-all duration-500 hover:-translate-y-2 hover:border-royal/30 hover:shadow-[0_24px_50px_rgba(7,28,73,0.13)]">
                 <div className="relative aspect-[3/2] overflow-hidden bg-offwhite">
                   <Image

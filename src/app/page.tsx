@@ -1,6 +1,7 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import TechStrip from "@/components/TechStrip";
+import StatsStrip from "@/components/StatsStrip";
 import About from "@/components/About";
 import Experience from "@/components/Experience";
 import Projects from "@/components/Projects";
@@ -17,6 +18,7 @@ export default function Home() {
       <main>
         <Hero />
         <TechStrip />
+        <StatsStrip />
         <About />
         <Experience />
         <Projects />

@@ -177,12 +177,152 @@ body {
   animation: pan-slow 18s ease-in-out infinite;
 }
 
+@keyframes hex-pulse {
+  0%,
+  100% {
+    opacity: var(--ho, 0.85);
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.hex-cell {
+  animation: hex-pulse 4.5s ease-in-out infinite;
+  animation-delay: var(--hd, 0s);
+}
+
+/* SVG rotation — transform-origin is set inline in px (view-box coords) */
+.svg-spin-slow {
+  animation: spin-slow 46s linear infinite;
+}
+.svg-spin-slow-rev {
+  animation: spin-slow-rev 60s linear infinite;
+}
+
 /* ============================================================
-   HERO SLIDESHOW — cross-dissolve
+   HERO CIRCLE — gentle float + sway, like the video's floating card
+   ============================================================ */
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(0.5deg);
+  }
+}
+.anim-hero-float {
+  animation: hero-float 7s ease-in-out infinite;
+}
+
+/* ============================================================
+   GLITCH TRANSITION — the whole round frame tears, shakes and
+   RGB-splits, then settles on the new photo. Applied while
+   .glitching is present on the slideshow frame.
+   ============================================================ */
+@keyframes glitch-jitter {
+  0% {
+    transform: translate(0, 0) skewX(0deg);
+    clip-path: inset(0 0 0 0);
+    filter: none;
+  }
+  14% {
+    transform: translate(-8px, 3px) skewX(2deg);
+    clip-path: inset(12% 0 62% 0);
+    filter: hue-rotate(50deg) contrast(1.5);
+  }
+  28% {
+    transform: translate(7px, -4px) skewX(-3deg);
+    clip-path: inset(58% 0 8% 0);
+    filter: hue-rotate(-40deg) contrast(1.7) saturate(1.8);
+  }
+  42% {
+    transform: translate(-5px, 2px) skewX(1deg);
+    clip-path: inset(28% 0 38% 0);
+    filter: contrast(1.4) saturate(1.6);
+  }
+  57% {
+    transform: translate(6px, -2px) skewX(-1.5deg);
+    clip-path: inset(74% 0 4% 0);
+    filter: hue-rotate(30deg) contrast(1.5);
+  }
+  71% {
+    transform: translate(-3px, 1px);
+    clip-path: inset(8% 0 78% 0);
+    filter: saturate(1.7);
+  }
+  86% {
+    transform: translate(2px, -1px) skewX(0.5deg);
+    clip-path: inset(44% 0 30% 0);
+    filter: none;
+  }
+  100% {
+    transform: translate(0, 0) skewX(0deg);
+    clip-path: inset(0 0 0 0);
+    filter: none;
+  }
+}
+@keyframes glitch-ghost-a {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+  20% {
+    opacity: 0.55;
+    transform: translate(-10px, 3px);
+    clip-path: inset(18% 0 55% 0);
+  }
+  50% {
+    opacity: 0.4;
+    transform: translate(9px, -4px);
+    clip-path: inset(60% 0 12% 0);
+  }
+  78% {
+    opacity: 0.5;
+    transform: translate(-5px, 2px);
+    clip-path: inset(36% 0 40% 0);
+  }
+}
+@keyframes glitch-ghost-b {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+  25% {
+    opacity: 0.5;
+    transform: translate(10px, -3px);
+    clip-path: inset(48% 0 28% 0);
+  }
+  55% {
+    opacity: 0.45;
+    transform: translate(-8px, 4px);
+    clip-path: inset(6% 0 70% 0);
+  }
+  80% {
+    opacity: 0.4;
+    transform: translate(5px, -2px);
+    clip-path: inset(68% 0 8% 0);
+  }
+}
+.glitching .glitch-target {
+  animation: glitch-jitter 0.58s linear both;
+}
+.glitching .glitch-ghost-a {
+  animation: glitch-ghost-a 0.58s linear both;
+}
+.glitching .glitch-ghost-b {
+  animation: glitch-ghost-b 0.58s linear both;
+}
+
+/* ============================================================
+   HERO SLIDESHOW — glitch transition (no cross-dissolve)
    ============================================================ */
 .hero-slide {
   opacity: 0;
-  transition: opacity 1.2s ease-in-out;
 }
 .hero-slide.is-active {
   opacity: 1;
@@ -266,12 +406,6 @@ body {
   background-size: 13px 13px;
 }
 
-/* decor JPGs have white backgrounds: multiply makes the white
-   disappear on light sections so only the blue artwork shows. */
-.decor-multiply {
-  mix-blend-mode: multiply;
-}
-
 /* soft video-style card shadow */
 .card-float {
   box-shadow:
@@ -282,6 +416,15 @@ body {
   box-shadow:
     0 10px 28px rgba(7, 28, 73, 0.09),
     0 2px 6px rgba(7, 28, 73, 0.05);
+}
+
+/* snap carousel track: scrollable, scrollbar hidden */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -309,10 +452,17 @@ body {
   .anim-drift,
   .anim-spin-slow,
   .anim-spin-slow-rev,
+  .svg-spin-slow,
+  .svg-spin-slow-rev,
   .anim-glow,
   .anim-glow-royal,
   .anim-blob,
-  .anim-pan {
+  .anim-pan,
+  .anim-hero-float,
+  .hex-cell,
+  .glitching .glitch-target,
+  .glitching .glitch-ghost-a,
+  .glitching .glitch-ghost-b {
     animation: none;
   }
 }

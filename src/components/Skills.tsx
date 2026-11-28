@@ -1,22 +1,22 @@
 import { Code2, Cpu, Megaphone, Sparkles } from "lucide-react";
 import { SKILL_GROUPS } from "@/data/site";
-import { DecorImg, EyebrowPill, Parallax, Reveal } from "./decor";
+import { EyebrowPill, HexGrid, Parallax, Reveal } from "./decor";
 
 const ICONS = { code: Code2, cpu: Cpu, megaphone: Megaphone, sparkles: Sparkles } as const;
 
 export default function Skills() {
   return (
     <section id="skills" className="relative scroll-mt-20 overflow-hidden bg-white py-20 lg:py-28">
-      {/* hexagon artwork drifting across the band */}
+      {/* hexagon artwork, drawn in code, drifting across the band */}
       <Parallax speed={-0.05} className="absolute -left-20 top-10 hidden w-[340px] opacity-60 lg:block">
-        <DecorImg src="/decor/hexagons.jpg" width={736} height={368} motion="anim-drift anim-glow" />
+        <HexGrid className="h-auto w-full" />
       </Parallax>
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <div className="text-center">
             <EyebrowPill>Skills</EyebrowPill>
-            <h2 className="mx-auto mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-bold tracking-tight text-navy sm:text-5xl">
+            <h2 className="mx-auto mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
               Tools, Technology <span className="text-royal">&amp; Exploration.</span>
             </h2>
             <p className="mx-auto mt-5 max-w-2xl text-[16.5px] leading-relaxed text-slate-text">

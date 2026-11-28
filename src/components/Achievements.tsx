@@ -1,6 +1,6 @@
 import { Award, CalendarDays, MapPin, ShieldAlert } from "lucide-react";
 import { ACHIEVEMENTS } from "@/data/site";
-import { CurvedLoop, DecorImg, Dots, EyebrowPill, Parallax, Reveal } from "./decor";
+import { CircuitRing, CurvedLoop, Dots, EyebrowPill, Parallax, Reveal } from "./decor";
 
 /** Video "testimonials" layout: tilted pastel cards on white,
  *  straightening + lifting on hover. */
@@ -9,7 +9,7 @@ export default function Achievements() {
     <section id="achievements" className="relative scroll-mt-20 overflow-hidden bg-offwhite/60 py-20 lg:py-28">
       <Dots className="absolute top-10 left-6 hidden h-24 w-32 lg:block" />
       <Parallax speed={0.07} className="absolute -right-14 bottom-8 hidden w-[280px] opacity-70 lg:block">
-        <DecorImg src="/decor/circuit-ring.jpg" width={736} height={736} motion="anim-sway anim-glow" />
+        <CircuitRing className="h-auto w-full" />
       </Parallax>
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
@@ -18,7 +18,7 @@ export default function Achievements() {
           <div>
             <Reveal from="left">
               <EyebrowPill tone="cyan">Achievements</EyebrowPill>
-              <h2 className="mt-6 font-display text-4xl leading-[1.06] font-bold tracking-tight text-navy sm:text-[44px]">
+              <h2 className="mt-6 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-[44px]">
                 Learning Through <span className="text-royal">Competition.</span>
               </h2>
             </Reveal>

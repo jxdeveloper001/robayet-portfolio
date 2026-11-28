@@ -1,15 +1,15 @@
 import { Bot, Cpu, GraduationCap, Sparkles } from "lucide-react";
 import { ABOUT_INTERESTS, INFO_PANEL } from "@/data/site";
-import { Blob, CurvedLoop, DecorImg, Dots, EyebrowPill, Parallax, Reveal } from "./decor";
+import { Blob, CurvedLoop, Dots, EyebrowPill, HexGrid, Parallax, Reveal } from "./decor";
 
 const ICONS = [GraduationCap, Bot, Cpu, Sparkles];
 
 export default function About() {
   return (
     <section id="about" className="relative scroll-mt-20 overflow-hidden bg-white py-20 lg:py-28">
-      {/* hexagon artwork drifting along the section edge */}
+      {/* hexagon artwork, drawn in code, drifting along the section edge */}
       <Parallax speed={0.06} className="absolute -right-24 top-16 hidden w-[420px] opacity-70 lg:block">
-        <DecorImg src="/decor/hexagons.jpg" width={736} height={368} motion="anim-drift anim-glow" />
+        <HexGrid className="h-auto w-full" />
       </Parallax>
 
       <div className="relative mx-auto grid max-w-7xl gap-16 px-5 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-14">
@@ -17,7 +17,7 @@ export default function About() {
         <div>
           <Reveal>
             <EyebrowPill tone="cyan">About Me</EyebrowPill>
-            <h2 className="mt-6 font-display text-4xl leading-[1.06] font-bold tracking-tight text-navy sm:text-5xl">
+            <h2 className="mt-6 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
               Curiosity Drives <span className="text-royal">Innovation.</span>
             </h2>
           </Reveal>

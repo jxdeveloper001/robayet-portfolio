@@ -3,16 +3,18 @@
 import { useCallback, useRef, useState, type CSSProperties } from "react";
 import { ArrowRight, Bot, GraduationCap, Mail, MapPin, Trophy, Users } from "lucide-react";
 import HeroSlideshow from "./HeroSlideshow";
-import { Blob, CoordLabel, CurvedLoop, DecorImg, Dots, EyebrowPill, Parallax, Reveal } from "./decor";
+import { Blob, CircuitBoard, CircuitRing, CoordLabel, CurvedLoop, DiagonalBars, Dots, EyebrowPill, Parallax, Reveal } from "./decor";
 import { SITE } from "@/data/site";
 
-/** Floating fact cards around the hero slideshow — every fact is from the CV. */
+/** Floating fact cards orbiting the round photo — every fact is from the CV.
+ *  On desktop they sit left/right of the circle (relab's orbiting shapes);
+ *  on mobile they stack in a 2-col grid under it. */
 const FLOAT_CARDS = [
   {
     icon: Bot,
     title: "Fire Fighting Bot",
     sub: "Team GCCRC · BUET Robo Carnival",
-    pos: "lg:-top-5 lg:-left-24",
+    pos: "lg:-top-1 lg:-left-72",
     depth: 14,
     anim: "anim-float",
     delay: "0s",
@@ -21,7 +23,7 @@ const FLOAT_CARDS = [
     icon: Trophy,
     title: "Top 20 · Robo Soccer",
     sub: "NRC 2026 · IUBAT",
-    pos: "lg:top-[38%] lg:-right-10",
+    pos: "lg:top-[26%] lg:-right-72",
     depth: 22,
     anim: "anim-float-soft",
     delay: "0.8s",
@@ -30,7 +32,7 @@ const FLOAT_CARDS = [
     icon: Users,
     title: "Organizing Secretary",
     sub: "GCCRC · Current",
-    pos: "lg:bottom-[9%] lg:-left-16",
+    pos: "lg:bottom-[20%] lg:-left-72",
     depth: 10,
     anim: "anim-float",
     delay: "1.6s",
@@ -39,11 +41,19 @@ const FLOAT_CARDS = [
     icon: GraduationCap,
     title: "SSC GPA 4.50 / 5.00",
     sub: "Bhawal Mirzapur Public School",
-    pos: "lg:top-[64%] lg:-right-8",
+    pos: "lg:-bottom-2 lg:-right-72",
     depth: 18,
     anim: "anim-float-soft",
     delay: "2.2s",
   },
+] as const;
+
+/** Robot chips under the circle — relab's creator chips, but Robayet's
+ *  three robots. All three are his actual projects from the CV. */
+const ROBOT_CHIPS = [
+  { icon: Bot, name: "Fire Fighting Robot", sub: "BUET Robo Carnival" },
+  { icon: Bot, name: "Line Following Robot", sub: "Team GCCRC" },
+  { icon: Trophy, name: "Robo Soccer Robot", sub: "NRC 2026 · Top 20" },
 ] as const;
 
 export default function Hero() {
@@ -72,27 +82,15 @@ export default function Hero() {
     <section
       id="home"
       onMouseMove={onMouseMove}
-      className="relative overflow-hidden bg-white pt-[72px]"
+      className="relative overflow-hidden bg-white pt-[104px]"
     >
-      {/* faint circuit-board texture drifting across the hero background */}
-      <DecorImg
-        src="/decor/circuit-board.jpg"
-        width={1472}
-        height={1472}
-        motion="anim-pan"
-        className="absolute -top-40 -right-40 w-[560px] opacity-[0.16] lg:w-[720px]"
-      />
-      <DecorImg
-        src="/decor/blue-geometry.jpg"
-        width={2048}
-        height={1448}
-        motion="anim-drift"
-        className="absolute -bottom-24 -left-32 w-[420px] opacity-25 lg:w-[560px]"
-      />
+      {/* circuit-board artwork, drawn in code, drifting across the hero background */}
+      <CircuitBoard className="absolute -top-32 -right-40 w-[560px] opacity-[0.12] lg:w-[720px]" />
+      <DiagonalBars className="absolute -bottom-24 -left-32 w-[420px] opacity-25 lg:w-[560px]" />
 
-      <div className="relative mx-auto grid max-w-7xl gap-16 px-5 pt-14 pb-10 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-8 lg:pt-20 lg:pb-16">
-        {/* Left — copy */}
-        <div>
+      <div className="relative mx-auto max-w-7xl px-5 pt-12 pb-10 sm:px-8 lg:pt-16 lg:pb-14">
+        {/* Centered headline block — relab hero structure */}
+        <div className="text-center">
           <Reveal>
             <EyebrowPill>
               <span className="mr-2 h-1.5 w-1.5 rounded-full bg-cyan-bright node-pulse" aria-hidden="true" />
@@ -101,22 +99,18 @@ export default function Hero() {
           </Reveal>
 
           <Reveal delay={90}>
-            <h1 className="mt-7 font-display text-[46px] leading-[1.02] font-bold tracking-tight text-navy sm:text-6xl lg:text-[68px]">
+            <h1 className="mx-auto mt-7 max-w-4xl font-display text-[46px] leading-[1.04] font-extrabold tracking-tight text-navy sm:text-6xl lg:text-[72px]">
               Exploring Technology.
               <br />
               Building{" "}
-              <span className="relative whitespace-nowrap text-royal">
+              <span className="inline-block -rotate-[1.5deg] rounded-2xl bg-royal px-4 py-1 whitespace-nowrap text-white shadow-[0_14px_30px_rgba(7,59,189,0.35)]">
                 Possibilities.
-                <span
-                  aria-hidden="true"
-                  className="absolute right-0 -bottom-1.5 left-0 h-[6px] rounded-full bg-cyan-bright/80"
-                />
               </span>
             </h1>
           </Reveal>
 
           <Reveal delay={180}>
-            <p className="mt-7 max-w-xl text-[17px] leading-relaxed text-slate-text">
+            <p className="mx-auto mt-7 max-w-2xl text-[17px] leading-relaxed text-slate-text">
               I&apos;m Md. Robayet Hossain, a student passionate about robotics, technology, and
               computer science. I enjoy exploring innovative ideas, participating in robotics
               competitions, and contributing to technology-driven communities.
@@ -124,7 +118,7 @@ export default function Hero() {
           </Reveal>
 
           <Reveal delay={260}>
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
               <a
                 href="#about"
                 className="group inline-flex items-center gap-2 rounded-full bg-royal px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(7,59,189,0.35)] transition-all hover:-translate-y-0.5 hover:bg-navy hover:shadow-[0_16px_32px_rgba(7,28,73,0.4)]"
@@ -143,7 +137,7 @@ export default function Hero() {
           </Reveal>
 
           <Reveal delay={340}>
-            <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
               <p className="flex items-center gap-2.5 text-[13px] font-medium text-navy">
                 <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-bright opacity-60" />
@@ -157,23 +151,23 @@ export default function Hero() {
               </p>
             </div>
           </Reveal>
-
-          <CoordLabel text="SYS.ROBOTICS // 23.87°N 90.41°E" className="mt-10 block" />
         </div>
 
-        {/* Right — slideshow + floating cards (video style) */}
-        <Reveal delay={200} from="scale" className="relative mx-auto w-full max-w-[520px]">
+        {/* Round photo with orbiting fact cards */}
+        <Reveal delay={200} from="scale" className="relative mx-auto mt-14 w-full max-w-[520px] lg:mt-16">
           <div className="relative">
-            {/* soft pastel blob behind the frame */}
+            {/* soft pastel blobs behind the circle */}
             <Blob className="absolute -top-8 -right-10 h-64 w-64 opacity-80" />
             <Blob className="absolute -bottom-10 -left-12 h-56 w-56 bg-[#EAF3FF] opacity-90" />
             {/* dotted grids */}
             <Dots className="absolute -top-6 -left-8 h-24 w-32" />
             <Dots tone="royal" className="absolute -right-4 -bottom-8 h-20 w-28 opacity-70" />
 
-            {/* circuit-ring artwork: floats + glows above the frame */}
+            {/* circuit-ring artwork, drawn in code: floats + glows above the circle */}
             <Parallax speed={-0.08} className="absolute -top-14 right-2 z-20 w-28 sm:w-36">
-              <DecorImg src="/decor/circuit-ring.jpg" width={736} height={736} motion="anim-sway anim-glow" />
+              <div className="anim-sway">
+                <CircuitRing className="h-auto w-full" />
+              </div>
             </Parallax>
 
             <HeroSlideshow />
@@ -182,7 +176,7 @@ export default function Hero() {
             <CurvedLoop className="absolute -bottom-16 -left-16 hidden w-44 opacity-80 lg:block" />
 
             {/* floating fact cards */}
-            <div className="mt-6 grid grid-cols-2 gap-3 lg:mt-0 lg:block">
+            <div className="mt-8 grid grid-cols-2 gap-3 lg:mt-0 lg:block">
               {FLOAT_CARDS.map((c) => {
                 const Icon = c.icon;
                 return (
@@ -216,9 +210,34 @@ export default function Hero() {
             </div>
           </div>
         </Reveal>
+
+        {/* Robot chips — relab's creator chips row */}
+        <Reveal delay={300}>
+          <ul className="mx-auto mt-12 flex max-w-3xl flex-wrap items-center justify-center gap-3 lg:mt-16">
+            {ROBOT_CHIPS.map((r) => {
+              const Icon = r.icon;
+              return (
+                <li
+                  key={r.name}
+                  className="flex items-center gap-3 rounded-full border border-navy/10 bg-white py-2 pr-5 pl-2 shadow-[0_8px_24px_rgba(7,28,73,0.07)] transition-all hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-[0_14px_30px_rgba(7,28,73,0.12)]"
+                >
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-royal">
+                    <Icon className="h-4.5 w-4.5 text-white" aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block text-[13.5px] leading-tight font-bold text-navy">{r.name}</span>
+                    <span className="block text-[12px] leading-tight text-slate-text">{r.sub}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </Reveal>
+
+        <CoordLabel text="SYS.ROBOTICS // 23.87°N 90.41°E" className="mt-12 block text-center" />
       </div>
 
-      <div className="relative mx-auto hidden max-w-7xl justify-center pt-4 pb-9 sm:flex">
+      <div className="relative mx-auto hidden max-w-7xl justify-center pt-2 pb-9 sm:flex">
         <a
           href="#about"
           aria-label="Scroll to About section"

@@ -42,6 +42,15 @@ export default function Navbar() {
           : "border-b border-transparent bg-white/60 backdrop-blur-sm"
       }`}
     >
+      {/* slim announcement strip — relab's top bar, with Robayet's own facts */}
+      <div className="flex h-8 items-center justify-center gap-2.5 bg-navy px-4 text-[10.5px] font-semibold tracking-[0.18em] text-white/80 uppercase">
+        <span className="h-1.5 w-1.5 rounded-full bg-cyan-bright node-pulse" aria-hidden="true" />
+        <span>Organizing Secretary · GCCRC</span>
+        <span className="hidden text-white/30 sm:inline" aria-hidden="true">|</span>
+        <span className="hidden sm:inline">Gazipur Cantonment College</span>
+        <span className="hidden text-white/30 md:inline" aria-hidden="true">|</span>
+        <span className="hidden md:inline">Robotics • Technology • Innovation</span>
+      </div>
       <nav
         className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8"
         aria-label="Main navigation"

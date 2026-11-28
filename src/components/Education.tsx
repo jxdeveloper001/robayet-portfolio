@@ -1,18 +1,18 @@
 import { GraduationCap } from "lucide-react";
 import { EDUCATION, LANGUAGES } from "@/data/site";
-import { DecorImg, EyebrowPill, Parallax, Reveal } from "./decor";
+import { CircuitCorner, EyebrowPill, Parallax, Reveal } from "./decor";
 
 export default function Education() {
   return (
     <section id="education" className="relative scroll-mt-20 overflow-hidden bg-offwhite/60 py-20 lg:py-28">
       <Parallax speed={0.06} className="absolute -right-16 -top-8 hidden w-[260px] opacity-60 lg:block">
-        <DecorImg src="/decor/circuit-corners.jpg" width={736} height={736} motion="anim-float-soft anim-glow" />
+        <CircuitCorner className="h-auto w-full" />
       </Parallax>
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <EyebrowPill tone="cyan">Education</EyebrowPill>
-          <h2 className="mt-6 font-display text-4xl leading-[1.06] font-bold tracking-tight text-navy sm:text-5xl">
+          <h2 className="mt-6 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
             My Academic <span className="text-royal">Journey.</span>
           </h2>
         </Reveal>

@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import Image from "next/image";
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
+
+/* ============================================================================
+   decor.tsx — V3
+   Every decoration here is BUILT IN CODE (SVG + CSS). The JPGs the user sent
+   are references only: their designs are recreated as crisp, on-palette,
+   animated vector artwork — nothing is pasted in as an image.
+   ========================================================================== */
 
 /** Scroll-reveal wrapper: fades/slides content in once when it enters view.
  *  `from` picks the entrance direction — up (default), left, right, scale, tilt. */
@@ -143,42 +149,351 @@ export function CurvedLoop({ className = "", flip = false }: { className?: strin
   );
 }
 
-/**
- * One of the user-supplied decor JPGs (circuit art, hexagons, gears…).
- * They are white-background JPGs, so `multiply` blending makes the white
- * disappear on light sections and only the blue artwork shows.
- * `motion` adds the idle animation: float / sway / drift / spin / glow.
- */
-export function DecorImg({
-  src,
-  alt = "",
-  className = "",
-  imgClassName = "",
-  motion = "",
-  width = 736,
-  height = 736,
-  priority = false,
-}: {
-  src: string;
-  alt?: string;
-  className?: string;
-  imgClassName?: string;
-  motion?: string;
-  width?: number;
-  height?: number;
-  priority?: boolean;
-}) {
+/* ------------------------------------------------------------------ */
+/*  Seeded random — deterministic so the artwork never shifts between  */
+/*  renders or between server and client.                              */
+/* ------------------------------------------------------------------ */
+function mulberry32(seed: number) {
+  let t = seed;
+  return () => {
+    t += 0x6d2b79f5;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/*  HEX GRID — the hexagon reference, rebuilt as code.                 */
+/*  Honeycomb of blue-outlined hexagons in mixed sizes: some stroked,   */
+/*  some filled pale cyan, a few solid royal, dots at the joints —     */
+/*  fading to pale toward the bottom, each cell gently pulsing.        */
+/* ------------------------------------------------------------------ */
+function hexPoints(cx: number, cy: number, r: number): string {
+  return Array.from({ length: 6 }, (_, k) => {
+    const a = (Math.PI / 3) * k;
+    return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+  }).join(" ");
+}
+
+export function HexGrid({ className = "" }: { className?: string }) {
+  const fadeId = useId();
+  const r = 42;
+  const stepX = 1.5 * r;
+  const stepY = Math.sqrt(3) * r;
+  const rand = mulberry32(7);
+  const cells: { pts: string; fill: string; stroke: string; sw: number; o: number; delay: number; dot: boolean }[] = [];
+  let col = 0;
+  for (let x = -r; x < 720 + r; x += stepX, col++) {
+    const yOff = col % 2 === 0 ? 0 : stepY / 2;
+    for (let y = -r + yOff; y < 360 + r; y += stepY) {
+      const roll = rand();
+      if (roll < 0.2) continue; // organic gaps
+      const big = rand() < 0.14;
+      const rr = big ? r * 1.28 : r;
+      const kind = rand();
+      cells.push({
+        pts: hexPoints(x, y, rr),
+        fill: kind < 0.14 ? "#073BBD" : kind < 0.34 ? "#DDF7FF" : "none",
+        stroke: kind < 0.14 ? "#073BBD" : "#073BBD",
+        sw: big ? 3.4 : 2.2,
+        o: 0.55 + rand() * 0.45,
+        delay: (cells.length % 7) * 0.55,
+        dot: rand() < 0.22,
+      });
+    }
+  }
   return (
-    <div aria-hidden={alt === ""} className={`pointer-events-none select-none ${className}`}>
-      <Image
-        src={src}
-        alt={alt}
-        width={width}
-        height={height}
-        priority={priority}
-        className={`decor-multiply h-auto w-full ${motion} ${imgClassName}`}
-      />
-    </div>
+    <svg viewBox="0 0 720 360" fill="none" aria-hidden="true" className={className}>
+      <defs>
+        <linearGradient id={fadeId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="72%" stopColor="#ffffff" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0.92" />
+        </linearGradient>
+      </defs>
+      {cells.map((c, i) => (
+        <g key={i}>
+          <polygon
+            points={c.pts}
+            fill={c.fill}
+            stroke={c.stroke}
+            strokeWidth={c.sw}
+            strokeLinejoin="round"
+            className="hex-cell"
+            style={{ "--ho": c.o, "--hd": `${c.delay}s` } as CSSProperties}
+          />
+          {c.dot && (
+            <circle
+              cx={c.pts.split(" ")[0].split(",")[0]}
+              cy={c.pts.split(" ")[0].split(",")[1]}
+              r="5"
+              fill="#16BCEB"
+              className="node-pulse"
+            />
+          )}
+        </g>
+      ))}
+      <rect width="720" height="360" fill={`url(#${fadeId})`} />
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  CIRCUIT RING — the circuit-ring reference, rebuilt as code.        */
+/*  Gradient ring with tick marks, a slowly rotating dashed arc, and   */
+/*  horizontal traces with 45° jogs ending in pulsing nodes, both      */
+/*  sides — glowing like a live board.                                 */
+/* ------------------------------------------------------------------ */
+function Trace({ d, tone = "#073BBD", w = 2 }: { d: string; tone?: string; w?: number }) {
+  return <path d={d} stroke={tone} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />;
+}
+
+export function CircuitRing({ className = "" }: { className?: string }) {
+  const gradId = useId();
+  return (
+    <svg viewBox="0 0 400 400" fill="none" aria-hidden="true" className={`anim-glow ${className}`}>
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#16BCEB" />
+          <stop offset="55%" stopColor="#073BBD" />
+          <stop offset="100%" stopColor="#16BCEB" />
+        </linearGradient>
+      </defs>
+
+      {/* rotating dashed orbit */}
+      <g className="svg-spin-slow" style={{ transformOrigin: "200px 200px" }}>
+        <circle cx="200" cy="200" r="128" stroke="#16BCEB" strokeWidth="2" strokeDasharray="3 12" strokeLinecap="round" opacity="0.7" />
+        <circle cx="200" cy="72" r="5" fill="#073BBD" />
+      </g>
+      <circle cx="200" cy="200" r="112" stroke="#073BBD" strokeWidth="1.4" strokeDasharray="1 7" strokeLinecap="round" opacity="0.35" />
+
+      {/* tick marks around the ring */}
+      {Array.from({ length: 24 }, (_, i) => {
+        const a = (i * Math.PI) / 12;
+        const x1 = 200 + 96 * Math.cos(a);
+        const y1 = 200 + 96 * Math.sin(a);
+        const x2 = 200 + (i % 6 === 0 ? 106 : 101) * Math.cos(a);
+        const y2 = 200 + (i % 6 === 0 ? 106 : 101) * Math.sin(a);
+        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#073BBD" strokeWidth={i % 6 === 0 ? 2.4 : 1.4} opacity="0.6" />;
+      })}
+
+      {/* the ring */}
+      <circle cx="200" cy="200" r="84" stroke={`url(#${gradId})`} strokeWidth="15" />
+      <circle cx="200" cy="200" r="70" stroke="#073BBD" strokeWidth="1.6" opacity="0.35" />
+      <circle cx="200" cy="200" r="98" stroke="#16BCEB" strokeWidth="1.2" opacity="0.4" />
+
+      {/* left traces */}
+      <Trace d="M116 158 H62 L40 136 H8" />
+      <Trace d="M114 186 H70 L52 204 H16" tone="#16BCEB" w={1.6} />
+      <Trace d="M116 216 H64 L44 236 H10" />
+      <Trace d="M118 244 H76 L58 262 H26" tone="#16BCEB" w={1.6} />
+      {/* right traces */}
+      <Trace d="M284 158 H338 L360 136 H392" />
+      <Trace d="M286 186 H330 L348 204 H384" tone="#16BCEB" w={1.6} />
+      <Trace d="M284 216 H336 L356 236 H390" />
+      <Trace d="M282 244 H324 L342 262 H374" tone="#16BCEB" w={1.6} />
+      {/* top + bottom traces */}
+      <Trace d="M168 122 V76 L146 54 V30" tone="#16BCEB" w={1.6} />
+      <Trace d="M232 122 V82 L254 60 V34" />
+      <Trace d="M172 278 V322 L150 344 V372" />
+      <Trace d="M228 278 V318 L250 340 V368" tone="#16BCEB" w={1.6} />
+
+      {/* end nodes */}
+      {[
+        [8, 136, "#073BBD", 7], [16, 204, "#16BCEB", 6], [10, 236, "#073BBD", 7], [26, 262, "#16BCEB", 6],
+        [392, 136, "#073BBD", 7], [384, 204, "#16BCEB", 6], [390, 236, "#073BBD", 7], [374, 262, "#16BCEB", 6],
+        [146, 30, "#16BCEB", 6], [254, 34, "#073BBD", 6], [150, 372, "#073BBD", 6], [250, 368, "#16BCEB", 6],
+      ].map(([x, y, c, r], i) => (
+        <circle key={i} cx={x} cy={y} r={r as number} fill={c as string} className="node-pulse" style={{ animationDelay: `${(i % 4) * 0.6}s` } as CSSProperties} />
+      ))}
+      {/* joint nodes on the ring */}
+      <circle cx="116" cy="200" r="5" fill="#073BBD" />
+      <circle cx="284" cy="200" r="5" fill="#073BBD" />
+      <circle cx="200" cy="116" r="5" fill="#16BCEB" />
+      <circle cx="200" cy="284" r="5" fill="#16BCEB" />
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  GEARS — the gears reference, rebuilt as code.                      */
+/*  Real generated gear teeth (no stock shape): a big meshing gear,    */
+/*  two smaller counter-rotating gears, dial gauges and traces —       */
+/*  all glowing, all turning.                                          */
+/* ------------------------------------------------------------------ */
+function gearPath(cx: number, cy: number, rTip: number, rRoot: number, teeth: number): string {
+  const step = (Math.PI * 2) / teeth;
+  const pts: string[] = [];
+  for (let i = 0; i < teeth; i++) {
+    const a = i * step;
+    const angles = [a, a + step * 0.2, a + step * 0.34, a + step * 0.52];
+    const radii = [rRoot, rTip, rTip, rRoot];
+    angles.forEach((ang, k) => {
+      const r = radii[k];
+      pts.push(`${(cx + r * Math.cos(ang)).toFixed(2)},${(cy + r * Math.sin(ang)).toFixed(2)}`);
+    });
+  }
+  return `M${pts.join(" L")} Z`;
+}
+
+function GearShape({
+  cx, cy, rTip, rRoot, teeth, gradId, spinClass = "",
+}: {
+  cx: number; cy: number; rTip: number; rRoot: number; teeth: number; gradId: string; spinClass?: string;
+}) {
+  const hub = rRoot * 0.42;
+  return (
+    <g className={spinClass} style={{ transformOrigin: `${cx}px ${cy}px` }}>
+      <path d={gearPath(cx, cy, rTip, rRoot, teeth)} fill={`url(#${gradId})`} stroke="#071C49" strokeWidth="1" strokeOpacity="0.25" strokeLinejoin="round" />
+      <circle cx={cx} cy={cy} r={rRoot * 0.66} fill="#ffffff" stroke="#073BBD" strokeWidth="2.5" />
+      <circle cx={cx} cy={cy} r={rRoot * 0.66 - 7} fill="none" stroke="#16BCEB" strokeWidth="1.2" strokeDasharray="2 5" opacity="0.8" />
+      <circle cx={cx} cy={cy} r={hub * 0.55} fill="#073BBD" />
+      <circle cx={cx} cy={cy} r={hub * 0.55} fill="none" stroke="#16BCEB" strokeWidth="1.4" />
+      {Array.from({ length: 6 }, (_, i) => {
+        const a = (i * Math.PI) / 3;
+        return (
+          <circle
+            key={i}
+            cx={cx + hub * 0.95 * Math.cos(a)}
+            cy={cy + hub * 0.95 * Math.sin(a)}
+            r="3.4"
+            fill="#073BBD"
+          />
+        );
+      })}
+    </g>
+  );
+}
+
+export function GearCluster({ className = "" }: { className?: string }) {
+  const gradId = useId();
+  return (
+    <svg viewBox="0 0 400 400" fill="none" aria-hidden="true" className={`anim-glow-royal ${className}`}>
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#16BCEB" />
+          <stop offset="55%" stopColor="#073BBD" />
+          <stop offset="100%" stopColor="#071C49" />
+        </linearGradient>
+      </defs>
+
+      {/* dial gauges */}
+      <g opacity="0.85">
+        <circle cx="86" cy="92" r="34" stroke="#073BBD" strokeWidth="2" />
+        <circle cx="86" cy="92" r="26" stroke="#16BCEB" strokeWidth="1.4" strokeDasharray="3 4" />
+        <circle cx="86" cy="92" r="5" fill="#073BBD" />
+        <path d="M86 92 L104 74" stroke="#073BBD" strokeWidth="2.4" strokeLinecap="round" />
+        <circle cx="318" cy="76" r="22" stroke="#073BBD" strokeWidth="1.6" />
+        <circle cx="318" cy="76" r="14" stroke="#16BCEB" strokeWidth="1.2" strokeDasharray="2 4" />
+        <circle cx="318" cy="76" r="3.5" fill="#16BCEB" />
+      </g>
+
+      {/* circuit traces with dots */}
+      <path d="M20 330 H96 L120 306 H168" stroke="#073BBD" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M20 362 H84 L108 338 H150" stroke="#16BCEB" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M380 330 H330 L312 312" stroke="#073BBD" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="20" cy="330" r="5" fill="#073BBD" className="node-pulse" />
+      <circle cx="20" cy="362" r="5" fill="#16BCEB" className="node-pulse" />
+      <circle cx="380" cy="330" r="5" fill="#073BBD" className="node-pulse" />
+      <path d="M40 388 L72 388 M84 388 L104 388" stroke="#073BBD" strokeWidth="5" strokeLinecap="round" opacity="0.8" />
+
+      {/* meshing gears */}
+      <GearShape cx={252} cy={238} rTip={118} rRoot={98} teeth={12} gradId={gradId} spinClass="svg-spin-slow" />
+      <GearShape cx={104} cy={196} rTip={56} rRoot={46} teeth={8} gradId={gradId} spinClass="svg-spin-slow-rev" />
+      <GearShape cx={330} cy={330} rTip={40} rRoot={33} teeth={7} gradId={gradId} spinClass="svg-spin-slow" />
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  CIRCUIT BOARD — the circuit-board texture, rebuilt as code.        */
+/*  A field of traces with 45° jogs, ring nodes and end dots, seeded   */
+/*  so it is identical on every render; slowly pans like a live board. */
+/* ------------------------------------------------------------------ */
+export function CircuitBoard({ className = "" }: { className?: string }) {
+  const rand = mulberry32(42);
+  const traces: { d: string; tone: string; w: number; dot: [number, number, number, string] }[] = [];
+  const rings: [number, number, number][] = [];
+  for (let i = 0; i < 16; i++) {
+    let x = 40 + rand() * 720;
+    let y = 40 + rand() * 720;
+    let d = `M${x.toFixed(0)} ${y.toFixed(0)}`;
+    const segs = 3 + Math.floor(rand() * 3);
+    for (let s = 0; s < segs; s++) {
+      const len = 50 + rand() * 110;
+      const dir = Math.floor(rand() * 4);
+      if (dir === 0) x += len;
+      else if (dir === 1) x -= len;
+      else if (dir === 2) y += len;
+      else y -= len;
+      // 45° jog on some segments
+      if (rand() < 0.45) {
+        const jog = 22 + rand() * 26;
+        d += ` L${(x + (dir < 2 ? 0 : jog)).toFixed(0)} ${(y + (dir < 2 ? jog : 0)).toFixed(0)}`;
+        if (dir < 2) y += jog;
+        else x += jog;
+      }
+      d += ` L${x.toFixed(0)} ${y.toFixed(0)}`;
+      if (rand() < 0.4) rings.push([x, y, 6 + rand() * 6]);
+    }
+    traces.push({
+      d,
+      tone: rand() < 0.6 ? "#073BBD" : "#16BCEB",
+      w: 1.4 + rand() * 0.8,
+      dot: [x, y, 3 + rand() * 2.4, rand() < 0.5 ? "#073BBD" : "#16BCEB"],
+    });
+  }
+  return (
+    <svg viewBox="0 0 800 800" fill="none" aria-hidden="true" className={`anim-pan ${className}`}>
+      {traces.map((t, i) => (
+        <path key={i} d={t.d} stroke={t.tone} strokeWidth={t.w} strokeLinecap="round" strokeLinejoin="round" opacity="0.5" />
+      ))}
+      {rings.map(([x, y, r], i) => (
+        <g key={`r${i}`} opacity="0.55">
+          <circle cx={x} cy={y} r={r} stroke="#073BBD" strokeWidth="1.4" />
+          <circle cx={x} cy={y} r={r * 0.45} fill="#16BCEB" />
+        </g>
+      ))}
+      {traces.map((t, i) => (
+        <circle key={`d${i}`} cx={t.dot[0]} cy={t.dot[1]} r={t.dot[2]} fill={t.dot[3]} className="node-pulse" style={{ animationDelay: `${(i % 5) * 0.5}s` } as CSSProperties} />
+      ))}
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  DIAGONAL BARS — the blue-geometry reference, rebuilt as code.      */
+/*  Slanted royal/cyan bars and hairlines framing a corner, like the   */
+/*  reference's tech frame — drifting slowly, one bar glowing.         */
+/* ------------------------------------------------------------------ */
+export function DiagonalBars({ className = "", flip = false }: { className?: string; flip?: boolean }) {
+  const gradId = useId();
+  const slant = (x: number, y: number, w: number, h: number, s = 46) =>
+    `${x},${y} ${x + w},${y} ${x + w - s},${y + h} ${x - s},${y + h}`;
+  return (
+    <svg
+      viewBox="0 0 400 400"
+      fill="none"
+      aria-hidden="true"
+      className={`anim-drift ${className}`}
+      style={flip ? { transform: "scaleX(-1)" } : undefined}
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#073BBD" />
+          <stop offset="100%" stopColor="#16BCEB" />
+        </linearGradient>
+      </defs>
+      <polygon points={slant(30, 0, 90, 400, 60)} fill="#073BBD" opacity="0.92" />
+      <polygon points={slant(150, 0, 34, 400, 60)} fill={`url(#${gradId})`} opacity="0.85" />
+      <polygon points={slant(210, 0, 16, 400, 60)} fill="#16BCEB" opacity="0.75" />
+      <polygon points={slant(96, 120, 130, 240, 46)} fill="#16BCEB" opacity="0.9" className="anim-glow" />
+      <polygon points={slant(260, 60, 60, 180, 40)} fill="#073BBD" opacity="0.55" />
+      <line x1="60" y1="20" x2="10" y2="380" stroke="#16BCEB" strokeWidth="2" opacity="0.6" />
+      <line x1="330" y1="0" x2="280" y2="360" stroke="#073BBD" strokeWidth="1.6" opacity="0.5" />
+      <line x1="356" y1="40" x2="312" y2="330" stroke="#16BCEB" strokeWidth="1.2" opacity="0.45" />
+    </svg>
   );
 }
 
@@ -209,27 +524,36 @@ export function EyebrowPill({ children, tone = "royal" }: { children: ReactNode;
   );
 }
 
-/** Circuit-board corner decoration (from reference image 2): nodes + traces. */
+/** Circuit-board corner decoration, built as code: concentric nodes +
+ *  traces running right and down, with glowing pulsing nodes and a
+ *  rotating dashed arc. */
 export function CircuitCorner({ className = "", flip = false }: { className?: string; flip?: boolean }) {
   return (
     <svg
       viewBox="0 0 220 220"
       fill="none"
       aria-hidden="true"
-      className={className}
+      className={`anim-glow ${className}`}
       style={flip ? { transform: "scale(-1, -1)" } : undefined}
     >
-      <circle cx="52" cy="52" r="26" stroke="#073BBD" strokeWidth="2" />
-      <circle cx="52" cy="52" r="16" stroke="#16BCEB" strokeWidth="1.5" />
+      <g className="svg-spin-slow" style={{ transformOrigin: "52px 52px" }}>
+        <circle cx="52" cy="52" r="38" stroke="#16BCEB" strokeWidth="1.4" strokeDasharray="2 8" strokeLinecap="round" opacity="0.7" />
+      </g>
+      <circle cx="52" cy="52" r="26" stroke="#073BBD" strokeWidth="2.4" />
+      <circle cx="52" cy="52" r="16" stroke="#16BCEB" strokeWidth="1.6" />
       <circle cx="52" cy="52" r="6" fill="#16BCEB" className="node-pulse" />
-      <path d="M78 52 H140 L160 32 H210" stroke="#073BBD" strokeWidth="1.5" className="circuit-flow" />
-      <path d="M52 78 V140 L32 160 V210" stroke="#073BBD" strokeWidth="1.5" className="circuit-flow" />
+      <path d="M78 52 H140 L160 32 H210" stroke="#073BBD" strokeWidth="1.6" className="circuit-flow" />
+      <path d="M52 78 V140 L32 160 V210" stroke="#073BBD" strokeWidth="1.6" className="circuit-flow" />
       <path d="M78 66 H120 L136 82 H190" stroke="#16BCEB" strokeWidth="1.2" />
       <path d="M66 78 V120 L82 136 V180" stroke="#16BCEB" strokeWidth="1.2" />
-      <circle cx="210" cy="32" r="4" fill="#073BBD" />
-      <circle cx="190" cy="82" r="3.5" fill="#16BCEB" />
-      <circle cx="32" cy="210" r="4" fill="#073BBD" />
-      <circle cx="82" cy="180" r="3.5" fill="#16BCEB" />
+      <path d="M86 44 H150 L166 28 H200" stroke="#073BBD" strokeWidth="1.2" opacity="0.7" />
+      <path d="M44 86 V150 L28 166 V200" stroke="#16BCEB" strokeWidth="1.2" opacity="0.7" />
+      <circle cx="210" cy="32" r="4.5" fill="#073BBD" className="node-pulse" />
+      <circle cx="190" cy="82" r="3.5" fill="#16BCEB" className="node-pulse" />
+      <circle cx="32" cy="210" r="4.5" fill="#073BBD" className="node-pulse" />
+      <circle cx="82" cy="180" r="3.5" fill="#16BCEB" className="node-pulse" />
+      <circle cx="200" cy="28" r="3.5" fill="#16BCEB" />
+      <circle cx="28" cy="200" r="3.5" fill="#073BBD" />
       <circle cx="140" cy="52" r="3" fill="#073BBD" className="node-pulse" />
       <circle cx="52" cy="140" r="3" fill="#073BBD" className="node-pulse" />
     </svg>

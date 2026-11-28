@@ -1,5 +1,5 @@
 import { EXPERIENCE } from "@/data/site";
-import { DecorImg, EyebrowPill, Parallax, Reveal } from "./decor";
+import { CircuitCorner, EyebrowPill, Parallax, Reveal } from "./decor";
 
 export default function Experience() {
   return (
@@ -7,12 +7,12 @@ export default function Experience() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* video "Focus on impact" band — full-width soft panel */}
         <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-lightcyan via-[#EAF3FF] to-white px-6 py-14 sm:px-10 lg:px-14 lg:py-20">
-          {/* circuit-corner artwork at the band edges, gently floating + glowing */}
+          {/* circuit-corner artwork, drawn in code, at the band edges */}
           <Parallax speed={-0.05} className="absolute -top-10 -left-10 w-56 opacity-60 sm:w-72">
-            <DecorImg src="/decor/circuit-corners.jpg" width={736} height={736} motion="anim-float-soft anim-glow" />
+            <CircuitCorner className="h-auto w-full" />
           </Parallax>
           <Parallax speed={0.05} className="absolute -right-10 -bottom-10 w-56 rotate-180 opacity-60 sm:w-72">
-            <DecorImg src="/decor/circuit-corners.jpg" width={736} height={736} motion="anim-float anim-glow-royal" />
+            <CircuitCorner className="h-auto w-full" />
           </Parallax>
 
           <div className="relative grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10">
@@ -58,7 +58,7 @@ export default function Experience() {
             <div>
               <Reveal>
                 <EyebrowPill>Experience</EyebrowPill>
-                <h2 className="mt-6 font-display text-4xl leading-[1.06] font-bold tracking-tight text-navy sm:text-5xl">
+                <h2 className="mt-6 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
                   Leadership Beyond the <span className="text-royal">Classroom.</span>
                 </h2>
               </Reveal>
