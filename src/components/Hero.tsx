@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import Image from "next/image";
 import { ArrowRight, Mail } from "lucide-react";
 import { HERO_IMAGES } from "@/data/site";
-import { CircuitSpread, Reveal, StaggerWords } from "./decor";
+import { CircuitSpread, PhotoRing, Reveal, StaggerWords } from "./decor";
 
 /** Hero V6 — the user's circuit-spread reference, built in code:
  *  soft halo ellipse above a huge centred headline (word rotator kept —
@@ -13,7 +13,11 @@ import { CircuitSpread, Reveal, StaggerWords } from "./decor";
  *  then the intro paragraph and the two buttons.
  *  V7: the ring holds a 3-photo slideshow (his 3 photos, one at a
  *  time, 5s apart) with a Spider-Verse glitch on the image AND the
- *  round container together, and a gentle float on the container. */
+ *  round container together, and a gentle float on the container.
+ *  V8: the ring IS the photo's border (PhotoRing) — it floats and
+ *  glitches with the image, side traces stay separate; the glitch is
+ *  restyled to his video/image reference in blue / navy / black;
+ *  photo + container + border slightly bigger (28% of the pattern). */
 const ROTATE_WORDS = [
   { word: "Possibilities.", pill: "bg-royal text-white shadow-[0_14px_30px_rgba(7,59,189,0.35)]" },
   { word: "Robots.", pill: "bg-cyan-bright text-navy shadow-[0_14px_30px_rgba(22,188,235,0.4)]" },
@@ -25,12 +29,33 @@ const GLITCH_SWAP_MS = 230; // image swaps mid-glitch, when the frame is torn
 const GLITCH_TOTAL_MS = 580;
 
 /** The three hero photos in the centre ring. No cross-dissolve: the
- *  whole round container GLITCHES — shake, slices, RGB-split ghosts —
- *  and the new photo lands mid-glitch, then the frame settles smooth.
- *  Reuses the V3 glitch CSS (.glitching / .glitch-target / ghosts /
- *  .hero-slide). Floats gently in its normal state (anim-hero-float).
- *  Auto-advance pauses on hover and when the section leaves the
- *  viewport. Reduced motion: instant swap, no auto-advance, no glitch. */
+ *  whole round container GLITCHES — shake, slices, blue/navy/black
+ *  tint flashes, RGB-split ghosts in blue + navy, and horizontal
+ *  streak bars shooting across (the user's glitch video/image, in
+ *  blue / navy blue / black only) — and the new photo lands
+ *  mid-glitch, then the frame settles smooth. The ring IS the photo's
+ *  border (PhotoRing): it floats and glitches WITH the image, while
+ *  the side traces stay separate. Reuses the V3 glitch CSS
+ *  (.glitching / .glitch-target / ghosts / .hero-slide / .glitch-bar
+ *  / .glitch-scan). Floats gently in its normal state
+ *  (anim-hero-float). Auto-advance pauses on hover and when the
+ *  section leaves the viewport. Reduced motion: instant swap, no
+ *  auto-advance, no glitch. */
+const INNER_BARS = [
+  { top: "12%", h: 3, bg: "#16BCEB", dur: "0.58s" },
+  { top: "30%", h: 2, bg: "#073BBD", dur: "0.5s" },
+  { top: "48%", h: 4, bg: "#ffffff", dur: "0.66s" },
+  { top: "66%", h: 2, bg: "#16BCEB", dur: "0.54s" },
+  { top: "84%", h: 3, bg: "#071C49", dur: "0.58s" },
+] as const;
+
+/* streak bars shooting past the ring, left and right */
+const OUTER_BARS = [
+  { top: "18%", h: 3, bg: "#16BCEB", dur: "0.58s" },
+  { top: "58%", h: 2, bg: "#073BBD", dur: "0.62s" },
+  { top: "82%", h: 4, bg: "#16BCEB", dur: "0.5s" },
+] as const;
+
 function RingSlideshow() {
   const [index, setIndex] = useState(0);
   const [ghostSrc, setGhostSrc] = useState<string | null>(null);
@@ -94,54 +119,79 @@ function RingSlideshow() {
       role="region"
       aria-roledescription="carousel"
       aria-label="Photos of Md. Robayet Hossain at a robotics championship"
-      className={`absolute top-1/2 left-1/2 aspect-square w-[25%] -translate-x-1/2 -translate-y-1/2 ${glitching ? "glitching" : ""}`}
+      className={`absolute top-1/2 left-1/2 aspect-square w-[28%] -translate-x-1/2 -translate-y-1/2 ${glitching ? "glitching" : ""}`}
     >
-      {/* gentle float in the normal state */}
+      {/* gentle float in the normal state — ring + photo move together */}
       <div className="anim-hero-float h-full w-full">
-        {/* the round container — glitches together with the photo */}
-        <div className="glitch-target relative h-full w-full overflow-hidden rounded-full border-[5px] border-white shadow-[0_20px_50px_rgba(7,28,73,0.28)]">
-          {HERO_IMAGES.map((img, i) => (
-            <div
-              key={img.src}
-              className={`hero-slide absolute inset-0 ${i === index ? "is-active" : ""}`}
-              aria-hidden={i !== index}
-            >
-              <Image
-                src={img.src}
-                alt={i === index ? img.alt : ""}
-                fill
-                sizes="300px"
-                className="object-cover object-top"
-                priority={i === 0}
-              />
-            </div>
-          ))}
+        <div className="relative h-full w-full">
+          {/* the ring — the photo's border, floats + glitches with it */}
+          <PhotoRing className="glitch-target pointer-events-none absolute -inset-[10%] h-[120%] w-[120%]" />
+          {/* the round photo — glitches together with the ring */}
+          <div className="glitch-target relative h-full w-full overflow-hidden rounded-full shadow-[0_20px_50px_rgba(7,28,73,0.28)]">
+            {HERO_IMAGES.map((img, i) => (
+              <div
+                key={img.src}
+                className={`hero-slide absolute inset-0 ${i === index ? "is-active" : ""}`}
+                aria-hidden={i !== index}
+              >
+                <Image
+                  src={img.src}
+                  alt={i === index ? img.alt : ""}
+                  fill
+                  sizes="340px"
+                  className="object-cover object-top"
+                  priority={i === 0}
+                />
+              </div>
+            ))}
 
-          {/* RGB-split ghosts of the outgoing photo, visible only mid-glitch */}
-          {ghostSrc && (
-            <>
-              <div aria-hidden="true" className="glitch-ghost-a pointer-events-none absolute inset-0 mix-blend-screen">
-                <Image
-                  src={ghostSrc}
-                  alt=""
-                  fill
-                  sizes="300px"
-                  className="object-cover object-top"
-                  style={{ filter: "sepia(1) saturate(4) hue-rotate(-45deg)" }}
-                />
-              </div>
-              <div aria-hidden="true" className="glitch-ghost-b pointer-events-none absolute inset-0 mix-blend-screen">
-                <Image
-                  src={ghostSrc}
-                  alt=""
-                  fill
-                  sizes="300px"
-                  className="object-cover object-top"
-                  style={{ filter: "sepia(1) saturate(4) hue-rotate(140deg)" }}
-                />
-              </div>
-            </>
-          )}
+            {/* RGB-split ghosts of the outgoing photo, blue + navy only */}
+            {ghostSrc && (
+              <>
+                <div aria-hidden="true" className="glitch-ghost-a pointer-events-none absolute inset-0 mix-blend-screen">
+                  <Image
+                    src={ghostSrc}
+                    alt=""
+                    fill
+                    sizes="340px"
+                    className="object-cover object-top"
+                    style={{ filter: "sepia(1) saturate(4) hue-rotate(180deg)" }}
+                  />
+                </div>
+                <div aria-hidden="true" className="glitch-ghost-b pointer-events-none absolute inset-0 mix-blend-screen">
+                  <Image
+                    src={ghostSrc}
+                    alt=""
+                    fill
+                    sizes="340px"
+                    className="object-cover object-top"
+                    style={{ filter: "sepia(1) saturate(4) hue-rotate(210deg) brightness(0.5)" }}
+                  />
+                </div>
+              </>
+            )}
+
+            {/* scanlines + streak bars across the photo, only mid-glitch */}
+            <div aria-hidden="true" className="glitch-scan pointer-events-none absolute inset-0" />
+            {INNER_BARS.map((b, i) => (
+              <div
+                key={i}
+                aria-hidden="true"
+                className="glitch-bar pointer-events-none absolute left-[-10%] w-[120%]"
+                style={{ top: b.top, height: b.h, backgroundColor: b.bg, animationDuration: b.dur }}
+              />
+            ))}
+          </div>
+
+          {/* streak bars shooting past the ring, only mid-glitch */}
+          {OUTER_BARS.map((b, i) => (
+            <div
+              key={i}
+              aria-hidden="true"
+              className="glitch-bar pointer-events-none absolute left-[-22%] w-[144%]"
+              style={{ top: b.top, height: b.h, backgroundColor: b.bg, animationDuration: b.dur }}
+            />
+          ))}
         </div>
       </div>
     </div>

@@ -227,35 +227,40 @@ body {
     clip-path: inset(0 0 0 0);
     filter: none;
   }
-  14% {
+  12% {
+    transform: translate(-13px, 4px) skewX(3deg);
+    clip-path: inset(10% 0 64% 0);
+    filter: contrast(1.6) saturate(1.8) brightness(1.15);
+  }
+  24% {
+    transform: translate(11px, -5px) skewX(-4deg);
+    clip-path: inset(56% 0 10% 0);
+    filter: brightness(0.3);
+  }
+  36% {
     transform: translate(-8px, 3px) skewX(2deg);
-    clip-path: inset(12% 0 62% 0);
-    filter: hue-rotate(50deg) contrast(1.5);
+    clip-path: inset(30% 0 42% 0);
+    filter: sepia(1) saturate(4) hue-rotate(185deg) contrast(1.4);
   }
-  28% {
-    transform: translate(7px, -4px) skewX(-3deg);
-    clip-path: inset(58% 0 8% 0);
-    filter: hue-rotate(-40deg) contrast(1.7) saturate(1.8);
+  48% {
+    transform: translate(13px, -3px) skewX(-2deg);
+    clip-path: inset(72% 0 6% 0);
+    filter: contrast(1.7) saturate(1.6);
   }
-  42% {
-    transform: translate(-5px, 2px) skewX(1deg);
-    clip-path: inset(28% 0 38% 0);
-    filter: contrast(1.4) saturate(1.6);
+  60% {
+    transform: translate(-10px, 2px);
+    clip-path: inset(18% 0 58% 0);
+    filter: brightness(0.45);
   }
-  57% {
-    transform: translate(6px, -2px) skewX(-1.5deg);
-    clip-path: inset(74% 0 4% 0);
-    filter: hue-rotate(30deg) contrast(1.5);
+  72% {
+    transform: translate(7px, -4px) skewX(3deg);
+    clip-path: inset(64% 0 14% 0);
+    filter: sepia(1) saturate(4) hue-rotate(205deg) brightness(0.9);
   }
-  71% {
-    transform: translate(-3px, 1px);
-    clip-path: inset(8% 0 78% 0);
-    filter: saturate(1.7);
-  }
-  86% {
-    transform: translate(2px, -1px) skewX(0.5deg);
-    clip-path: inset(44% 0 30% 0);
-    filter: none;
+  84% {
+    transform: translate(-5px, 1px) skewX(-1deg);
+    clip-path: inset(40% 0 34% 0);
+    filter: contrast(1.5);
   }
   100% {
     transform: translate(0, 0) skewX(0deg);
@@ -272,17 +277,17 @@ body {
   }
   20% {
     opacity: 0.55;
-    transform: translate(-10px, 3px);
+    transform: translate(-14px, 4px);
     clip-path: inset(18% 0 55% 0);
   }
   50% {
     opacity: 0.4;
-    transform: translate(9px, -4px);
+    transform: translate(12px, -5px);
     clip-path: inset(60% 0 12% 0);
   }
   78% {
     opacity: 0.5;
-    transform: translate(-5px, 2px);
+    transform: translate(-7px, 3px);
     clip-path: inset(36% 0 40% 0);
   }
 }
@@ -295,17 +300,17 @@ body {
   }
   25% {
     opacity: 0.5;
-    transform: translate(10px, -3px);
+    transform: translate(14px, -4px);
     clip-path: inset(48% 0 28% 0);
   }
   55% {
     opacity: 0.45;
-    transform: translate(-8px, 4px);
+    transform: translate(-11px, 5px);
     clip-path: inset(6% 0 70% 0);
   }
   80% {
     opacity: 0.4;
-    transform: translate(5px, -2px);
+    transform: translate(7px, -3px);
     clip-path: inset(68% 0 8% 0);
   }
 }
@@ -317,6 +322,61 @@ body {
 }
 .glitching .glitch-ghost-b {
   animation: glitch-ghost-b 0.58s linear both;
+}
+
+/* V8 — glitch streak bars + scanlines (the reference video's horizontal
+   bars shooting across the frame, in blue / navy / black only). Bars
+   are invisible until .glitching is present. */
+@keyframes glitch-bar {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  20% {
+    opacity: 0.9;
+    transform: translateX(-16px);
+  }
+  40% {
+    opacity: 0.35;
+    transform: translateX(12px);
+  }
+  60% {
+    opacity: 0.85;
+    transform: translateX(-9px);
+  }
+  80% {
+    opacity: 0.5;
+    transform: translateX(14px);
+  }
+}
+.glitch-bar {
+  opacity: 0;
+}
+.glitching .glitch-bar {
+  animation: glitch-bar 0.58s linear both;
+}
+@keyframes glitch-scan {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.15;
+  }
+  75% {
+    opacity: 0.45;
+  }
+}
+.glitch-scan {
+  opacity: 0;
+  background: repeating-linear-gradient(0deg, rgba(7, 28, 73, 0.35) 0 1px, transparent 1px 4px);
+}
+.glitching .glitch-scan {
+  animation: glitch-scan 0.58s linear both;
 }
 
 /* ============================================================
@@ -665,6 +725,8 @@ body {
   .glitching .glitch-target,
   .glitching .glitch-ghost-a,
   .glitching .glitch-ghost-b,
+  .glitching .glitch-bar,
+  .glitching .glitch-scan,
   .intro-rise,
   .word-roll,
   .dialog-pop,

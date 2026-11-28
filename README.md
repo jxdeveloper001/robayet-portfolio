@@ -260,3 +260,31 @@ thicker + glow; the moving dots in the pattern shown clearly.
 - HeroSlideshow.tsx (V3, big standalone frame) stays in the repo
   unused — the V7 ring is a slimmer inline version built for the V6
   layout.
+
+## V8 — ring is the photo's border + blue/navy/black glitch (2026-11-29)
+
+User order: the ring in the middle of the pattern and the round image
+were separate — make the ring the image's BORDER, floating with the
+image, while the side tech designs stay separate as before (only the
+ring merges); restyle the glitch to his video/image reference, in blue
++ navy blue + black; make the image + container + border slightly
+bigger than before.
+
+- PhotoRing (decor.tsx): the ring moved out of CircuitSpread into its
+  own component around the photo (same geometry, 360 box centred on
+  the photo — main ring on the photo edge, spinning dashed arc,
+  ticks, pulsing nodes). It sits inside the float + glitch wrappers,
+  so it floats and glitches WITH the image. The white border on the
+  photo circle is gone — the ring IS the border. CircuitSpread keeps
+  only the side traces (unchanged); the traces' inner ends tuck under
+  the bigger ring, so they still read as connected.
+- Glitch restyled from his 3s glitch video + glitch image (dark navy
+  bg, horizontal streak bars, block displacement, RGB fringe, black
+  flashes) — recolored to blue / navy / black only: heavier jitter
+  (±13px, skew ±4deg, blue-tint + black-flash filter steps), ghosts
+  recolored (blue hue-rotate 180deg, navy hue-rotate 210deg +
+  brightness 0.5, offsets ±14px), 5 streak bars across the photo +
+  3 bars shooting past the ring, navy scanlines overlay — all visible
+  only during the 0.58s glitch.
+- Size: ring + photo 25% → 28% of the pattern width (desktop photo
+  ~278px → ~310px, mobile ~170px → ~200px).

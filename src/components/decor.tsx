@@ -736,7 +736,60 @@ export function BotDoodle({ className = "" }: { className?: string }) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  V6 — CIRCUIT SPREAD: the hero's wide horizontal mechanism pattern, */
+/*  V8 — PHOTO RING: the ring that used to live inside CircuitSpread  */
+/*  is now the photo's own border. It sits around the photo (inside   */
+/*  the float + glitch wrappers), so it floats and glitches WITH the   */
+/*  image while the side traces stay separate, as before. Same         */
+/*  geometry as the old pattern ring, in its own 360 box centred on   */
+/*  the photo: main ring on the photo edge, spinning dashed arc,       */
+/*  ticks, pulsing nodes.                                              */
+/* ------------------------------------------------------------------ */
+
+export function PhotoRing({ className = "" }: { className?: string }) {
+  const gradId = useId();
+  const ticks = Array.from({ length: 24 }, (_, i) => {
+    const a = (i * Math.PI) / 12;
+    const long = i % 6 === 0;
+    const r1 = long ? 136 : 141;
+    const r2 = 149;
+    return {
+      x1: 180 + r1 * Math.cos(a),
+      y1: 180 + r1 * Math.sin(a),
+      x2: 180 + r2 * Math.cos(a),
+      y2: 180 + r2 * Math.sin(a),
+      w: long ? 2.4 : 1.4,
+    };
+  });
+  const ringNodes = [45, 135, 225, 315].map((deg) => {
+    const a = (deg * Math.PI) / 180;
+    return { x: 180 + 150 * Math.cos(a), y: 180 + 150 * Math.sin(a) };
+  });
+
+  return (
+    <svg viewBox="0 0 360 360" fill="none" aria-hidden="true" className={className}>
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#16BCEB" />
+          <stop offset="55%" stopColor="#073BBD" />
+          <stop offset="100%" stopColor="#071C49" />
+        </linearGradient>
+      </defs>
+      <circle cx="180" cy="180" r="166" stroke="#16BCEB" strokeWidth="2" strokeDasharray="2 8" opacity="0.5" />
+      {ticks.map((t, i) => (
+        <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke="#073BBD" strokeWidth={t.w} strokeLinecap="round" opacity="0.75" />
+      ))}
+      <circle cx="180" cy="180" r="150" stroke={`url(#${gradId})`} strokeWidth="6" />
+      <circle cx="180" cy="180" r="136" stroke="#073BBD" strokeWidth="2" opacity="0.55" />
+      <g className="svg-spin-med" style={{ transformOrigin: "180px 180px" }}>
+        <circle cx="180" cy="180" r="158" stroke="#16BCEB" strokeWidth="3.5" strokeDasharray="4 16" strokeLinecap="round" />
+        <circle cx="180" cy="22" r="6" fill="#073BBD" />
+      </g>
+      {ringNodes.map((n, i) => (
+        <circle key={i} cx={n.x} cy={n.y} r="5" fill="#16BCEB" className="node-pulse" style={{ animationDelay: `${i * 0.6}s` } as CSSProperties} />
+      ))}
+    </svg>
+  );
+}
 /*  built in code from the user's new reference image. Traces fan out  */
 /*  from a central photo ring to both edges — chips, resistors, nodes,  */
 /*  pads — with current flowing along the traces (trace-pulse), pulsing */
@@ -787,35 +840,11 @@ const SPREAD_RIGHT = [
 ] as const;
 
 export function CircuitSpread({ className = "" }: { className?: string }) {
-  const gradId = useId();
-  const ticks = Array.from({ length: 24 }, (_, i) => {
-    const a = (i * Math.PI) / 12;
-    const long = i % 6 === 0;
-    const r1 = long ? 136 : 141;
-    const r2 = 149;
-    return {
-      x1: 600 + r1 * Math.cos(a),
-      y1: 210 + r1 * Math.sin(a),
-      x2: 600 + r2 * Math.cos(a),
-      y2: 210 + r2 * Math.sin(a),
-      w: long ? 2.4 : 1.4,
-    };
-  });
-  const ringNodes = [45, 135, 225, 315].map((deg) => {
-    const a = (deg * Math.PI) / 180;
-    return { x: 600 + 150 * Math.cos(a), y: 210 + 150 * Math.sin(a) };
-  });
-
+  // V8: the ring no longer lives here — it is the photo's own border
+  // (PhotoRing, inside the float + glitch wrappers), so it floats and
+  // glitches with the image. Only the side traces stay in this SVG.
   return (
     <svg viewBox="0 0 1200 420" fill="none" aria-hidden="true" className={className}>
-      <defs>
-        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#16BCEB" />
-          <stop offset="55%" stopColor="#073BBD" />
-          <stop offset="100%" stopColor="#071C49" />
-        </linearGradient>
-      </defs>
-
       {/* buses — solid trace + flowing pulse overlay */}
       {SPREAD_LEFT.map((b, i) => {
         const d = busPath("l", b.y, b.jogX, b.jogDy);
@@ -894,21 +923,6 @@ export function CircuitSpread({ className = "" }: { className?: string }) {
         <circle cx="94" cy="98" r="3.5" />
         <circle cx="66" cy="98" r="3.5" />
       </g>
-
-      {/* the photo ring — ticks, double ring, spinning dashed arc */}
-      <circle cx="600" cy="210" r="166" stroke="#16BCEB" strokeWidth="2" strokeDasharray="2 8" opacity="0.5" />
-      {ticks.map((t, i) => (
-        <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke="#073BBD" strokeWidth={t.w} strokeLinecap="round" opacity="0.75" />
-      ))}
-      <circle cx="600" cy="210" r="150" stroke={`url(#${gradId})`} strokeWidth="6" />
-      <circle cx="600" cy="210" r="136" stroke="#073BBD" strokeWidth="2" opacity="0.55" />
-      <g className="svg-spin-med" style={{ transformOrigin: "600px 210px" }}>
-        <circle cx="600" cy="210" r="158" stroke="#16BCEB" strokeWidth="3.5" strokeDasharray="4 16" strokeLinecap="round" />
-        <circle cx="600" cy="52" r="6" fill="#073BBD" />
-      </g>
-      {ringNodes.map((n, i) => (
-        <circle key={i} cx={n.x} cy={n.y} r="5" fill="#16BCEB" className="node-pulse" style={{ animationDelay: `${i * 0.6}s` } as CSSProperties} />
-      ))}
     </svg>
   );
 }
