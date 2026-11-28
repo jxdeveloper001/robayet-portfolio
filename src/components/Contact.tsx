@@ -51,8 +51,8 @@ export default function Contact() {
 
   return (
     <section id="contact" className="relative scroll-mt-20 overflow-hidden bg-white py-20 lg:py-28">
-      {/* circuit-ring artwork, drawn in code, floating + glowing beside the form */}
-      <Parallax speed={-0.06} className="absolute -left-16 top-24 hidden w-[260px] opacity-80 lg:block">
+      {/* circuit-ring artwork, drawn in code, floating + glowing beside the form — V4: lighter */}
+      <Parallax speed={-0.06} className="absolute -left-16 top-24 hidden w-[260px] opacity-60 lg:block">
         <CircuitRing className="h-auto w-full" />
       </Parallax>
       <Blob className="absolute -right-20 -bottom-16 h-72 w-72 opacity-70" />
@@ -78,7 +78,7 @@ export default function Contact() {
                 href={`mailto:${SITE.email}`}
                 className="group flex items-center gap-4 rounded-[20px] border border-navy/10 bg-white p-5 shadow-[0_8px_24px_rgba(7,28,73,0.06)] transition-all hover:-translate-y-1 hover:border-royal/50 hover:shadow-[0_16px_36px_rgba(7,28,73,0.12)]"
               >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-lightcyan transition-colors group-hover:bg-royal">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-lightcyan transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6 group-hover:bg-royal">
                   <Mail className="h-5 w-5 text-royal transition-colors group-hover:text-white" aria-hidden="true" />
                 </span>
                 <span>
@@ -90,7 +90,7 @@ export default function Contact() {
                 href={SITE.phoneHref}
                 className="group flex items-center gap-4 rounded-[20px] border border-navy/10 bg-white p-5 shadow-[0_8px_24px_rgba(7,28,73,0.06)] transition-all hover:-translate-y-1 hover:border-royal/50 hover:shadow-[0_16px_36px_rgba(7,28,73,0.12)]"
               >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-lightcyan transition-colors group-hover:bg-royal">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-lightcyan transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6 group-hover:bg-royal">
                   <Phone className="h-5 w-5 text-royal transition-colors group-hover:text-white" aria-hidden="true" />
                 </span>
                 <span>
@@ -193,7 +193,7 @@ export default function Contact() {
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-royal px-8 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(7,59,189,0.35)] transition-all hover:-translate-y-0.5 hover:bg-navy disabled:cursor-wait disabled:opacity-70"
+                className="btn-press mt-6 inline-flex items-center gap-2 rounded-full bg-royal px-8 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(7,59,189,0.35)] transition-all hover:-translate-y-0.5 hover:bg-navy disabled:cursor-wait disabled:opacity-70"
               >
                 {status === "loading" ? (
                   <>

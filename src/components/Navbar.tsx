@@ -89,17 +89,17 @@ export default function Navbar() {
         <div className="flex items-center gap-3">
           <a
             href="#contact"
-            className="hidden items-center gap-1.5 rounded-full bg-royal px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_8px_20px_rgba(7,59,189,0.3)] transition-all hover:-translate-y-0.5 hover:bg-navy sm:inline-flex"
+            className="btn-press hidden items-center gap-1.5 rounded-full bg-royal px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_8px_20px_rgba(7,59,189,0.3)] transition-all hover:-translate-y-0.5 hover:bg-navy sm:inline-flex"
           >
             Let&apos;s Connect
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
           </a>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-label={open ? "Close menu" : "Open menu"}
-            className="flex h-10 w-10 items-center justify-center border border-navy/15 text-navy lg:hidden"
+            className="btn-press flex h-10 w-10 items-center justify-center border border-navy/15 text-navy lg:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>

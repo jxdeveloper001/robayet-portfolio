@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { PROJECTS } from "@/data/site";
@@ -14,6 +14,20 @@ export default function Projects() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const active = PROJECTS.find((p) => p.id === activeId) ?? null;
   const trackRef = useRef<HTMLDivElement>(null);
+
+  // Hero robot chips dispatch "open-project" — open that project's dialog
+  // with the morph animation (Roman's icon → detail view).
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (PROJECTS.some((p) => p.id === id)) {
+        setActiveId(id);
+        document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+      }
+    };
+    window.addEventListener("open-project", onOpen);
+    return () => window.removeEventListener("open-project", onOpen);
+  }, []);
 
   const scrollByCard = (dir: 1 | -1) => {
     const track = trackRef.current;
@@ -99,7 +113,7 @@ export default function Projects() {
               type="button"
               onClick={() => scrollByCard(-1)}
               aria-label="Previous project"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-navy/15 bg-white text-navy transition-all hover:border-royal hover:bg-royal hover:text-white"
+              className="btn-press flex h-11 w-11 items-center justify-center rounded-full border border-navy/15 bg-white text-navy transition-all hover:border-royal hover:bg-royal hover:text-white"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -107,7 +121,7 @@ export default function Projects() {
               type="button"
               onClick={() => scrollByCard(1)}
               aria-label="Next project"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-navy/15 bg-white text-navy transition-all hover:border-royal hover:bg-royal hover:text-white"
+              className="btn-press flex h-11 w-11 items-center justify-center rounded-full border border-navy/15 bg-white text-navy transition-all hover:border-royal hover:bg-royal hover:text-white"
             >
               <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -151,11 +165,11 @@ export default function Projects() {
                   <button
                     type="button"
                     onClick={() => setActiveId(p.id)}
-                    className="mt-4 inline-flex items-center gap-1.5 self-start rounded-full bg-lightcyan px-4 py-2 text-[13.5px] font-semibold text-royal transition-all hover:bg-royal hover:text-white"
+                    className="btn-press group mt-4 inline-flex items-center gap-1.5 self-start rounded-full bg-lightcyan px-4 py-2 text-[13.5px] font-semibold text-royal transition-all hover:bg-royal hover:text-white"
                     aria-haspopup="dialog"
                   >
                     Explore Project
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                   </button>
                 </div>
               </article>
@@ -164,17 +178,17 @@ export default function Projects() {
         </div>
       </div>
 
-      {/* Project detail dialog — no fake links, only what is known. */}
+      {/* Project detail dialog — morphs open (zoom + un-blur), Roman style. */}
       {active && (
         <div
-          className="fixed inset-0 z-[70] flex items-end justify-center bg-navy/60 p-4 backdrop-blur-sm sm:items-center"
+          className="backdrop-fade fixed inset-0 z-[70] flex items-end justify-center bg-navy/60 p-4 backdrop-blur-sm sm:items-center"
           role="dialog"
           aria-modal="true"
           aria-labelledby="project-dialog-title"
           onClick={() => setActiveId(null)}
         >
           <div
-            className="w-full max-w-lg rounded-[24px] bg-white p-7 shadow-2xl sm:p-8"
+            className="dialog-pop w-full max-w-lg rounded-[24px] bg-white p-7 shadow-2xl sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">

@@ -24,7 +24,7 @@ export default function Footer() {
       <div className="relative mx-auto max-w-7xl px-5 pt-20 pb-10 sm:px-8">
         {/* dark CTA — like the video's black footer block */}
         <Reveal className="text-center">
-          <h2 className="mx-auto max-w-3xl font-display text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl">
+          <h2 className="mx-auto max-w-3xl font-display text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-5xl">
             Let&apos;s build something
             <br />
             with <span className="text-cyan-bright">technology.</span>
@@ -35,14 +35,14 @@ export default function Footer() {
           <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
             <a
               href="#contact"
-              className="group inline-flex items-center gap-2 rounded-full bg-royal px-8 py-4 text-sm font-semibold text-white shadow-[0_14px_32px_rgba(7,59,189,0.5)] transition-all hover:-translate-y-0.5 hover:bg-cyan-bright hover:text-navy"
+              className="btn-press group inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-sm font-semibold text-navy shadow-[0_14px_32px_rgba(0,0,0,0.35)] transition-all hover:-translate-y-0.5 hover:bg-cyan-bright"
             >
               Get In Touch
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
             </a>
             <a
               href={`mailto:${SITE.email}`}
-              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-4 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-cyan-bright hover:text-cyan-bright"
+              className="btn-press inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-4 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-cyan-bright hover:text-cyan-bright"
             >
               <Mail className="h-4 w-4" aria-hidden="true" />
               {SITE.email}
@@ -99,7 +99,7 @@ export default function Footer() {
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:border-cyan-bright hover:text-cyan-bright"
+            className="btn-press inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:border-cyan-bright hover:text-cyan-bright"
           >
             <ArrowUp className="h-4 w-4" aria-hidden="true" />
             Back to top

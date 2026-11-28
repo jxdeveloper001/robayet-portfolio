@@ -7,8 +7,9 @@ const ICONS = [GraduationCap, Bot, Cpu, Sparkles];
 export default function About() {
   return (
     <section id="about" className="relative scroll-mt-20 overflow-hidden bg-white py-20 lg:py-28">
-      {/* hexagon artwork, drawn in code, drifting along the section edge */}
-      <Parallax speed={0.06} className="absolute -right-24 top-16 hidden w-[420px] opacity-70 lg:block">
+      {/* hexagon artwork, drawn in code, drifting along the section edge —
+          V4: kept light (halka), so the section stays clean */}
+      <Parallax speed={0.06} className="absolute -right-24 top-16 hidden w-[420px] opacity-50 lg:block">
         <HexGrid className="h-auto w-full" />
       </Parallax>
 
@@ -34,6 +35,10 @@ export default function About() {
               (GCCRC), where I help organize activities and events, and I&apos;ve taken part in
               national robotics competitions as a member of Team GCCRC.
             </p>
+            {/* handwritten signature (Roman video accent) */}
+            <p aria-hidden="true" className="mt-6 -rotate-1 font-hand text-[30px] font-semibold leading-none text-royal">
+              — Robayet
+            </p>
           </Reveal>
 
           <div className="mt-9 grid gap-4 sm:grid-cols-2">
@@ -42,7 +47,7 @@ export default function About() {
               return (
                 <Reveal key={item.title} delay={i * 90} from={i % 2 === 0 ? "left" : "right"}>
                   <div className="group h-full rounded-2xl border border-navy/8 bg-offwhite p-5 transition-all duration-300 hover:-translate-y-1 hover:border-royal/30 hover:bg-lightcyan/50 hover:shadow-[0_16px_36px_rgba(7,28,73,0.10)]">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-lightcyan transition-colors group-hover:bg-royal">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-lightcyan transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6 group-hover:bg-royal">
                       <Icon className="h-5 w-5 text-royal transition-colors group-hover:text-white" aria-hidden="true" />
                     </span>
                     <h3 className="mt-3 font-display text-[15px] font-semibold text-navy">{item.title}</h3>

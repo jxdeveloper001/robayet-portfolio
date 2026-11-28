@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo, Inter } from "next/font/google";
+import { Archivo, Caveat, Inter } from "next/font/google";
 import "./globals.css";
 
 const display = Archivo({
@@ -13,6 +13,15 @@ const body = Inter({
   subsets: ["latin"],
   variable: "--font-body",
   weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+/** Handwritten accent (Roman's "Welcome to my corner" video): used for
+ *  one small handwritten note in the hero and the About signature only. */
+const hand = Caveat({
+  subsets: ["latin"],
+  variable: "--font-hand",
+  weight: ["500", "600", "700"],
   display: "swap",
 });
 
@@ -31,7 +40,7 @@ export const metadata: Metadata = {
 export default function RootLayout(props: LayoutProps<"/">) {
   const { children } = props;
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable} ${hand.variable}`}>
       <body className="antialiased">{children}</body>
     </html>
   );

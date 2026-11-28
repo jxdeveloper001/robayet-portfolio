@@ -9,6 +9,7 @@
   --color-slate-text: #66758a;
   --font-display: var(--font-display);
   --font-body: var(--font-body);
+  --font-hand: var(--font-hand);
 }
 
 html {
@@ -427,6 +428,161 @@ body {
   display: none;
 }
 
+/* ============================================================
+   V4 — video-reference motion system (Alchemy / Careers / Roman)
+   Intro rise, word-roll headline, letter-stagger headings,
+   dialog morph, collage float. All run through the same
+   reduced-motion guard below.
+   ============================================================ */
+
+/* Page-load intro: blur clears + element rises, staggered by --intro-delay */
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+.intro-rise {
+  animation: intro-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--intro-delay, 0ms);
+}
+
+/* Letter/word stagger for headings: each word rises + settles in turn
+   when the ancestor .reveal becomes visible (delay set inline). */
+.stagger-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.55em) rotate(2.5deg);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--sw-delay, 0ms);
+  will-change: opacity, transform;
+}
+.is-visible .stagger-word {
+  opacity: 1;
+  transform: translateY(0) rotate(0deg);
+}
+
+/* Rotating headline word (Careers video): the pill word rolls up out
+   and the next rolls up in — key remounts the span per word. */
+@keyframes word-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.7em) rotate(2deg);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+    filter: blur(0);
+  }
+}
+.word-roll {
+  animation: word-roll-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Dialog morph (Roman video): the panel zooms in from 0.94 + un-blurs
+   while the backdrop fades — an expanding detail view, not a plain fade. */
+@keyframes dialog-pop {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+.dialog-pop {
+  animation: dialog-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes backdrop-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.backdrop-fade {
+  animation: backdrop-fade 0.3s ease-out both;
+}
+
+/* Collage tiles (testimonials image): gentle independent bobbing. */
+@keyframes collage-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--cb-rot, 0deg));
+  }
+  50% {
+    transform: translateY(-8px) rotate(var(--cb-rot, 0deg));
+  }
+}
+.collage-bob {
+  animation: collage-bob 5.5s ease-in-out infinite;
+  animation-delay: var(--cb-delay, 0s);
+}
+
+/* FAQ accordion: smooth open/close via grid-template-rows trick. */
+.faq-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.faq-answer[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.faq-answer > div {
+  overflow: hidden;
+}
+
+/* Experience steps (Alchemy video): the active step's underline fills
+   over the auto-advance interval; pauses on hover / reduced motion. */
+@keyframes step-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+.step-progress {
+  animation: step-progress 5s linear forwards;
+}
+.step-progress[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+/* Black pill button — the video's "Read Success Stories" style:
+   solid black, white text, arrow that slides on hover, press on click. */
+.btn-black-pill {
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s;
+}
+.btn-black-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(7, 28, 73, 0.35);
+}
+.btn-black-pill:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* Press effect for every pill button site-wide (click feedback). */
+.btn-press:active {
+  transform: translateY(0) scale(0.97);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -462,7 +618,17 @@ body {
   .hex-cell,
   .glitching .glitch-target,
   .glitching .glitch-ghost-a,
-  .glitching .glitch-ghost-b {
+  .glitching .glitch-ghost-b,
+  .intro-rise,
+  .word-roll,
+  .dialog-pop,
+  .backdrop-fade,
+  .collage-bob {
     animation: none;
+  }
+  .stagger-word {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

@@ -125,3 +125,48 @@ sent (content stays Robayet's own):
 - Projects: soft gradient panel with the heading centered and the three
   project photos floating tilted around it with #tags, then the cards in
   a snap carousel with Prev / Next buttons.
+
+## V4 — video-reference motion system (2026-11-28)
+
+The user sent three videos + one image and asked for the same-to-same
+intro animation, effects, structure, hover/click behaviour and button /
+container styles — with the earlier theme references kept light (halka)
+and content + images staying Robayet's own.
+
+- Hero headline word rotator (Careers video): the pill word rolls up and
+  changes every 2.8s — "Possibilities." (royal) → "Robots." (cyan) →
+  "Ideas." (navy). Headings get a letter/word-stagger reveal (Alchemy
+  video): each word rises and settles in turn.
+- Orbiting icon chips around the round photo (Alchemy hero): four small
+  glowing chips (Bot / Cpu / Trophy / Zap) drifting at different radii.
+  Handwritten accent (Roman video): Caveat font, "this is me :)" by the
+  photo and a "— Robayet" signature in About.
+- Achievements header rebuilt as the testimonials image: a white rounded
+  panel with Robayet's own photos scattered tilted across the top (3 hero
+  shots + 3 project images), small pill, two-tone centred heading, and
+  the video's black pill button ("See My Journey" → #experience). No
+  testimonials invented — the collage is his own photos.
+- Experience rebuilt as Alchemy's "Three steps": a navy visual panel
+  shows the active role (ghost number, status pill, tags); the roles are
+  clickable steps — active is bold black with a royal progress underline
+  that fills over 5s, the other stays faded grey. Steps auto-advance and
+  pause on hover / under reduced motion.
+- New FAQ section (Alchemy's two-column accordion, + / −): 6 questions,
+  every answer a fact already on the site (CV / site.ts). First item
+  starts open.
+- Project dialog now morphs open (Roman video): the panel zooms in from
+  0.94 + un-blurs while the backdrop fades. The hero robot chips are
+  buttons — clicking one opens that project's dialog (custom
+  `open-project` event).
+- Buttons/containers site-wide: press effect (scale 0.97 on click),
+  arrows slide on hover, card icons tilt + scale on hover. Footer CTA
+  button is now a white pill on the navy footer.
+- Earlier decor motifs kept but lighter: hero circuit board 0.12 → 0.07,
+  diagonal bars 0.25 → 0.15, About hex grid 0.7 → 0.5, Contact ring
+  0.8 → 0.6.
+
+Verified locally (2026-11-28): word rotator cycles with pill-colour
+change, stagger words settle, 6 collage tiles visible on desktop,
+steps switch + progress bar fills, FAQ opens 1 item at a time, chip →
+dialog morph opens, 56/56 reveals after a full scroll-through, 0
+console errors, 0 horizontal overflow at 1440 and 390.

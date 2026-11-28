@@ -497,6 +497,27 @@ export function DiagonalBars({ className = "", flip = false }: { className?: str
   );
 }
 
+/** Word-stagger heading (Alchemy video): each word rises and settles in
+ *  turn when the ancestor .reveal becomes visible. `base` staggers the
+ *  first word; each following word adds 55ms. Use inside a <Reveal>. */
+export function StaggerWords({ text, base = 0 }: { text: string; base?: number }) {
+  return (
+    <>
+      {text.split(" ").map((w, i) => (
+        <span key={`${w}-${i}`}>
+          <span
+            className="stagger-word"
+            style={{ "--sw-delay": `${base + i * 55}ms` } as CSSProperties}
+          >
+            {w}
+          </span>
+          {i < text.split(" ").length - 1 ? " " : ""}
+        </span>
+      ))}
+    </>
+  );
+}
+
 /** Section eyebrow label, e.g. "01 / ABOUT ME". */
 export function SectionLabel({ index, label }: { index: string; label: string }) {
   return (

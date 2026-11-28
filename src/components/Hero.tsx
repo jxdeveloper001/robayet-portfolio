@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useRef, useState, type CSSProperties } from "react";
-import { ArrowRight, Bot, GraduationCap, Mail, MapPin, Trophy, Users } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { ArrowRight, ArrowUpRight, Bot, Cpu, GraduationCap, Mail, MapPin, Trophy, Users, Zap } from "lucide-react";
 import HeroSlideshow from "./HeroSlideshow";
-import { Blob, CircuitBoard, CircuitRing, CoordLabel, CurvedLoop, DiagonalBars, Dots, EyebrowPill, Parallax, Reveal } from "./decor";
+import { Blob, CircuitBoard, CircuitRing, CoordLabel, CurvedLoop, DiagonalBars, Dots, EyebrowPill, Parallax, Reveal, StaggerWords } from "./decor";
 import { SITE } from "@/data/site";
 
 /** Floating fact cards orbiting the round photo — every fact is from the CV.
@@ -48,17 +48,43 @@ const FLOAT_CARDS = [
   },
 ] as const;
 
-/** Robot chips under the circle — relab's creator chips, but Robayet's
- *  three robots. All three are his actual projects from the CV. */
+/** Robot chips under the circle — relab's creator chips row, but Robayet's
+ *  three robots. All three are his actual projects from the CV. Clicking a
+ *  chip opens that project's detail dialog (Roman's morphing icon → detail). */
 const ROBOT_CHIPS = [
-  { icon: Bot, name: "Fire Fighting Robot", sub: "BUET Robo Carnival" },
-  { icon: Bot, name: "Line Following Robot", sub: "Team GCCRC" },
-  { icon: Trophy, name: "Robo Soccer Robot", sub: "NRC 2026 · Top 20" },
+  { id: "fire-fighting", icon: Bot, name: "Fire Fighting Robot", sub: "BUET Robo Carnival" },
+  { id: "line-following", icon: Bot, name: "Line Following Robot", sub: "Team GCCRC" },
+  { id: "robo-soccer", icon: Trophy, name: "Robo Soccer Robot", sub: "NRC 2026 · Top 20" },
+] as const;
+
+/** Rotating headline word (Careers video): the pill word rolls up and the
+ *  pill colour changes with it — royal / cyan / navy, all on-palette. */
+const ROTATE_WORDS = [
+  { word: "Possibilities.", pill: "bg-royal text-white shadow-[0_14px_30px_rgba(7,59,189,0.35)]" },
+  { word: "Robots.", pill: "bg-cyan-bright text-navy shadow-[0_14px_30px_rgba(22,188,235,0.4)]" },
+  { word: "Ideas.", pill: "bg-navy text-white shadow-[0_14px_30px_rgba(7,28,73,0.4)]" },
+] as const;
+
+/** Small icon chips orbiting the circle (Alchemy hero): glowing marks that
+ *  drift around the photo, like the icons flying out around the logo. */
+const ORBIT_CHIPS = [
+  { icon: Bot, pos: "-left-6 top-10 lg:-left-10", delay: "0s", anim: "anim-float-soft" },
+  { icon: Cpu, pos: "-right-4 top-24 lg:-right-8", delay: "0.7s", anim: "anim-float" },
+  { icon: Trophy, pos: "-left-8 bottom-24 lg:-left-12", delay: "1.4s", anim: "anim-float" },
+  { icon: Zap, pos: "-right-2 bottom-8 lg:-right-6", delay: "2.1s", anim: "anim-float-soft" },
 ] as const;
 
 export default function Hero() {
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
+  const [wordIdx, setWordIdx] = useState(0);
   const raf = useRef(0);
+
+  // Headline word rotator — pauses under reduced motion (static first word).
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setWordIdx((i) => (i + 1) % ROTATE_WORDS.length), 2800);
+    return () => window.clearInterval(id);
+  }, []);
 
   const onMouseMove = useCallback((e: React.MouseEvent<HTMLElement>) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -84,9 +110,10 @@ export default function Hero() {
       onMouseMove={onMouseMove}
       className="relative overflow-hidden bg-white pt-[104px]"
     >
-      {/* circuit-board artwork, drawn in code, drifting across the hero background */}
-      <CircuitBoard className="absolute -top-32 -right-40 w-[560px] opacity-[0.12] lg:w-[720px]" />
-      <DiagonalBars className="absolute -bottom-24 -left-32 w-[420px] opacity-25 lg:w-[560px]" />
+      {/* circuit-board artwork, drawn in code, drifting across the hero
+          background — V4: kept light (halka), so the hero stays clean */}
+      <CircuitBoard className="absolute -top-32 -right-40 w-[560px] opacity-[0.07] lg:w-[720px]" />
+      <DiagonalBars className="absolute -bottom-24 -left-32 w-[420px] opacity-[0.15] lg:w-[560px]" />
 
       <div className="relative mx-auto max-w-7xl px-5 pt-12 pb-10 sm:px-8 lg:pt-16 lg:pb-14">
         {/* Centered headline block — relab hero structure */}
@@ -100,11 +127,16 @@ export default function Hero() {
 
           <Reveal delay={90}>
             <h1 className="mx-auto mt-7 max-w-4xl font-display text-[46px] leading-[1.04] font-extrabold tracking-tight text-navy sm:text-6xl lg:text-[72px]">
-              Exploring Technology.
+              <StaggerWords text="Exploring Technology." base={0} />
               <br />
-              Building{" "}
-              <span className="inline-block -rotate-[1.5deg] rounded-2xl bg-royal px-4 py-1 whitespace-nowrap text-white shadow-[0_14px_30px_rgba(7,59,189,0.35)]">
-                Possibilities.
+              <span className="stagger-word" style={{ "--sw-delay": "110ms" } as CSSProperties}>
+                Building
+              </span>{" "}
+              <span
+                key={wordIdx}
+                className={`word-roll inline-block -rotate-[1.5deg] rounded-2xl px-4 py-1 whitespace-nowrap ${ROTATE_WORDS[wordIdx].pill}`}
+              >
+                {ROTATE_WORDS[wordIdx].word}
               </span>
             </h1>
           </Reveal>
@@ -121,14 +153,14 @@ export default function Hero() {
             <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
               <a
                 href="#about"
-                className="group inline-flex items-center gap-2 rounded-full bg-royal px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(7,59,189,0.35)] transition-all hover:-translate-y-0.5 hover:bg-navy hover:shadow-[0_16px_32px_rgba(7,28,73,0.4)]"
+                className="btn-press group inline-flex items-center gap-2 rounded-full bg-royal px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(7,59,189,0.35)] transition-all hover:-translate-y-0.5 hover:bg-navy hover:shadow-[0_16px_32px_rgba(7,28,73,0.4)]"
               >
                 Explore My Journey
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </a>
               <a
                 href="#contact"
-                className="inline-flex items-center gap-2 rounded-full border border-navy/20 bg-white px-7 py-3.5 text-sm font-semibold text-navy transition-all hover:-translate-y-0.5 hover:border-royal hover:text-royal hover:shadow-[0_12px_28px_rgba(7,28,73,0.12)]"
+                className="btn-press inline-flex items-center gap-2 rounded-full border border-navy/20 bg-white px-7 py-3.5 text-sm font-semibold text-navy transition-all hover:-translate-y-0.5 hover:border-royal hover:text-royal hover:shadow-[0_12px_28px_rgba(7,28,73,0.12)]"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 Get In Touch
@@ -172,6 +204,29 @@ export default function Hero() {
 
             <HeroSlideshow />
 
+            {/* orbiting icon chips (Alchemy hero) — decorative, no pointer events */}
+            {ORBIT_CHIPS.map((c) => {
+              const Icon = c.icon;
+              return (
+                <span
+                  key={c.icon.name}
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute z-20 hidden h-11 w-11 items-center justify-center rounded-full border border-navy/8 bg-white shadow-[0_10px_24px_rgba(7,28,73,0.14)] lg:flex ${c.pos} ${c.anim}`}
+                  style={{ animationDelay: c.delay }}
+                >
+                  <Icon className="h-5 w-5 text-royal" />
+                </span>
+              );
+            })}
+
+            {/* handwritten note (Roman video) — playful accent by the photo */}
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-3 left-2 z-30 hidden -rotate-[6deg] font-hand text-[26px] font-semibold text-royal lg:block"
+            >
+              this is me :)
+            </span>
+
             {/* curved hand-drawn connector line */}
             <CurvedLoop className="absolute -bottom-16 -left-16 hidden w-44 opacity-80 lg:block" />
 
@@ -193,10 +248,10 @@ export default function Hero() {
                     }
                   >
                     <div
-                      className={`card-float-sm flex items-start gap-3 rounded-2xl border border-navy/5 bg-white/95 p-3.5 backdrop-blur-sm ${c.anim}`}
+                      className={`group card-float-sm flex items-start gap-3 rounded-2xl border border-navy/5 bg-white/95 p-3.5 backdrop-blur-sm ${c.anim}`}
                       style={{ animationDelay: c.delay }}
                     >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lightcyan">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lightcyan transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                         <Icon className="h-5 w-5 text-royal" aria-hidden="true" />
                       </span>
                       <span className="min-w-0">
@@ -211,23 +266,31 @@ export default function Hero() {
           </div>
         </Reveal>
 
-        {/* Robot chips — relab's creator chips row */}
+        {/* Robot chips — relab's creator chips row. Clicking one opens that
+            project's detail dialog (Roman's morphing icon → detail). */}
         <Reveal delay={300}>
           <ul className="mx-auto mt-12 flex max-w-3xl flex-wrap items-center justify-center gap-3 lg:mt-16">
             {ROBOT_CHIPS.map((r) => {
               const Icon = r.icon;
               return (
-                <li
-                  key={r.name}
-                  className="flex items-center gap-3 rounded-full border border-navy/10 bg-white py-2 pr-5 pl-2 shadow-[0_8px_24px_rgba(7,28,73,0.07)] transition-all hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-[0_14px_30px_rgba(7,28,73,0.12)]"
-                >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-royal">
-                    <Icon className="h-4.5 w-4.5 text-white" aria-hidden="true" />
-                  </span>
-                  <span>
-                    <span className="block text-[13.5px] leading-tight font-bold text-navy">{r.name}</span>
-                    <span className="block text-[12px] leading-tight text-slate-text">{r.sub}</span>
-                  </span>
+                <li key={r.name}>
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new CustomEvent("open-project", { detail: r.id }))}
+                    className="group btn-press flex items-center gap-3 rounded-full border border-navy/10 bg-white py-2 pr-5 pl-2 text-left shadow-[0_8px_24px_rgba(7,28,73,0.07)] transition-all hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-[0_14px_30px_rgba(7,28,73,0.12)]"
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-royal transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+                      <Icon className="h-4.5 w-4.5 text-white" aria-hidden="true" />
+                    </span>
+                    <span>
+                      <span className="block text-[13.5px] leading-tight font-bold text-navy">{r.name}</span>
+                      <span className="block text-[12px] leading-tight text-slate-text">{r.sub}</span>
+                    </span>
+                    <ArrowUpRight
+                      className="h-4 w-4 text-royal opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
+                      aria-hidden="true"
+                    />
+                  </button>
                 </li>
               );
             })}
@@ -243,7 +306,7 @@ export default function Hero() {
           aria-label="Scroll to About section"
           className="flex flex-col items-center gap-2 text-[11px] font-medium tracking-[0.24em] text-slate-text uppercase transition-colors hover:text-royal"
         >
-          Scroll
+          Scroll to explore
           <span className="flex h-9 w-[22px] justify-center rounded-full border border-navy/25 pt-1.5">
             <span className="scroll-dot h-2 w-[3px] rounded-full bg-royal" />
           </span>
