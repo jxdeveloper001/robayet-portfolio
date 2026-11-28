@@ -608,6 +608,23 @@ body {
   animation: dash-march 1.4s linear infinite;
 }
 
+/* ============================================================
+   V6 — hero circuit spread: current flowing along traces +
+   medium-speed ring spin
+   ============================================================ */
+@keyframes trace-flow {
+  to {
+    stroke-dashoffset: -22.5;
+  }
+}
+.trace-pulse {
+  stroke-dasharray: 0.5 22;
+  animation: trace-flow 1.8s linear infinite;
+}
+.svg-spin-med {
+  animation: spin-slow 18s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -650,7 +667,9 @@ body {
   .backdrop-fade,
   .collage-bob,
   .sparkle-float,
-  .dash-march {
+  .dash-march,
+  .trace-pulse,
+  .svg-spin-med {
     animation: none;
   }
   .stagger-word {

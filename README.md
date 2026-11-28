@@ -206,3 +206,31 @@ only the main things stay.
   node dots), BotDoodle — all SVG/CSS, nothing pasted. Section order
   is now About → Experience → Skills → Projects → Achievements →
   Education → FAQ → Contact; NAV_LINKS reordered to match.
+
+## V6 — hero rebuilt from the user's circuit-spread reference (2026-11-29)
+
+User order: change the hero to his new reference image, add animation
+inside the mechanism pattern, and change the pattern design slightly.
+
+- New hero layout (reference order): soft light-cyan halo ellipse above
+  a huge centred headline, the wide horizontal circuit spread with
+  Robayet's photo in the centre ring, then the intro paragraph and the
+  two buttons. Word rotator kept (the reference shows "Robots." in the
+  cyan pill).
+- CircuitSpread (decor.tsx, all code): traces fan out from the photo
+  ring to both edges — chips, resistor zigzags, solder pads, round
+  nodes, fan traces above/below the ring, tick-marked double ring.
+  Animation inside the pattern: current pulses flow along every trace
+  (trace-pulse), nodes pulse, a dashed arc spins around the ring
+  (18s). Slightly changed from the reference on purpose: the two sides
+  are mirrored but not identical (different jogs, one extra short bus,
+  chips at different heights, hex-dot cluster right / dot triangle
+  left), and the ring spins.
+- Removed to match the reference: fact cards, robot chips row, meta
+  line ("Currently Exploring…"), scroll cue, announcement pill, and
+  the glitch slideshow — the ring now holds one photo (hero-1). The
+  project dialog still opens from the Projects cards. HeroSlideshow.tsx
+  stays in the repo unused.
+- Mobile: the pattern container is 720px wide inside an overflow-hidden
+  wrapper, so the ring + photo stay centred and the outer traces crop
+  (photo 180px on a 390px screen).

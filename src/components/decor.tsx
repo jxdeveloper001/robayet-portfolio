@@ -734,3 +734,181 @@ export function BotDoodle({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/*  V6 — CIRCUIT SPREAD: the hero's wide horizontal mechanism pattern, */
+/*  built in code from the user's new reference image. Traces fan out  */
+/*  from a central photo ring to both edges — chips, resistors, nodes,  */
+/*  pads — with current flowing along the traces (trace-pulse), pulsing */
+/*  nodes, and a slowly spinning dashed arc around the ring.           */
+/*  Slightly changed from the reference on purpose: the two sides are  */
+/*  mirrored but not identical (different jogs, one extra bus, chips   */
+/*  at different heights), and the ring spins.                         */
+/* ------------------------------------------------------------------ */
+
+function busPath(side: "l" | "r", y: number, jogX: number, jogDy: number): string {
+  if (side === "l") {
+    if (jogX === 0) return `M445 ${y} L40 ${y}`;
+    return `M445 ${y} L${jogX} ${y} L${jogX - 26} ${y + jogDy} L40 ${y + jogDy}`;
+  }
+  if (jogX === 0) return `M755 ${y} L1160 ${y}`;
+  return `M755 ${y} L${jogX} ${y} L${jogX + 26} ${y + jogDy} L1160 ${y + jogDy}`;
+}
+
+function Chip({ x, y, tone }: { x: number; y: number; tone: string }) {
+  return (
+    <g>
+      <rect x={x - 26} y={y - 13} width="52" height="26" rx="4" fill="#ffffff" stroke={tone} strokeWidth="2" />
+      {[-18, -6, 6, 18].map((dx) => (
+        <g key={dx}>
+          <line x1={x + dx} y1={y - 13} x2={x + dx} y2={y - 20} stroke={tone} strokeWidth="1.6" />
+          <line x1={x + dx} y1={y + 13} x2={x + dx} y2={y + 20} stroke={tone} strokeWidth="1.6" />
+        </g>
+      ))}
+      <circle cx={x - 19} cy={y - 7} r="2.4" fill={tone} />
+    </g>
+  );
+}
+
+const SPREAD_LEFT = [
+  { y: 82, jogX: 300, jogDy: -24, tone: "#073BBD", w: 3 },
+  { y: 140, jogX: 340, jogDy: 18, tone: "#16BCEB", w: 2.5 },
+  { y: 210, jogX: 0, jogDy: 0, tone: "#073BBD", w: 3.5 },
+  { y: 280, jogX: 320, jogDy: -20, tone: "#16BCEB", w: 2.5 },
+  { y: 338, jogX: 280, jogDy: 22, tone: "#073BBD", w: 3 },
+] as const;
+
+const SPREAD_RIGHT = [
+  { y: 82, jogX: 900, jogDy: 20, tone: "#16BCEB", w: 3 },
+  { y: 140, jogX: 0, jogDy: 0, tone: "#073BBD", w: 2.5 },
+  { y: 210, jogX: 860, jogDy: -18, tone: "#073BBD", w: 3.5 },
+  { y: 280, jogX: 880, jogDy: 22, tone: "#16BCEB", w: 2.5 },
+  { y: 338, jogX: 920, jogDy: -24, tone: "#073BBD", w: 3 },
+] as const;
+
+export function CircuitSpread({ className = "" }: { className?: string }) {
+  const gradId = useId();
+  const ticks = Array.from({ length: 24 }, (_, i) => {
+    const a = (i * Math.PI) / 12;
+    const long = i % 6 === 0;
+    const r1 = long ? 136 : 141;
+    const r2 = 149;
+    return {
+      x1: 600 + r1 * Math.cos(a),
+      y1: 210 + r1 * Math.sin(a),
+      x2: 600 + r2 * Math.cos(a),
+      y2: 210 + r2 * Math.sin(a),
+      w: long ? 2.4 : 1.4,
+    };
+  });
+  const ringNodes = [45, 135, 225, 315].map((deg) => {
+    const a = (deg * Math.PI) / 180;
+    return { x: 600 + 150 * Math.cos(a), y: 210 + 150 * Math.sin(a) };
+  });
+
+  return (
+    <svg viewBox="0 0 1200 420" fill="none" aria-hidden="true" className={className}>
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#16BCEB" />
+          <stop offset="55%" stopColor="#073BBD" />
+          <stop offset="100%" stopColor="#071C49" />
+        </linearGradient>
+      </defs>
+
+      {/* buses — solid trace + flowing pulse overlay */}
+      {SPREAD_LEFT.map((b, i) => {
+        const d = busPath("l", b.y, b.jogX, b.jogDy);
+        const endY = b.y + b.jogDy;
+        return (
+          <g key={`l${i}`}>
+            <path d={d} stroke={b.tone} strokeWidth={b.w} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
+            <path d={d} stroke="#16BCEB" strokeWidth="1.8" strokeLinecap="round" className="trace-pulse" opacity="0.85" style={{ animationDelay: `${i * 0.35}s` } as CSSProperties} />
+            <circle cx="40" cy={endY} r={i % 2 === 0 ? 15 : 11} fill={i % 2 === 0 ? "#073BBD" : "#16BCEB"} className="node-pulse" style={{ animationDelay: `${i * 0.5}s` } as CSSProperties} />
+            <circle cx="40" cy={endY} r="4" fill="#ffffff" />
+          </g>
+        );
+      })}
+      {SPREAD_RIGHT.map((b, i) => {
+        const d = busPath("r", b.y, b.jogX, b.jogDy);
+        const endY = b.y + b.jogDy;
+        return (
+          <g key={`r${i}`}>
+            <path d={d} stroke={b.tone} strokeWidth={b.w} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
+            <path d={d} stroke="#16BCEB" strokeWidth="1.8" strokeLinecap="round" className="trace-pulse" opacity="0.85" style={{ animationDelay: `${(i + 2) * 0.35}s` } as CSSProperties} />
+            <circle cx="1160" cy={endY} r={i % 2 === 0 ? 15 : 11} fill={i % 2 === 0 ? "#073BBD" : "#16BCEB"} className="node-pulse" style={{ animationDelay: `${(i + 1) * 0.5}s` } as CSSProperties} />
+            <circle cx="1160" cy={endY} r="4" fill="#ffffff" />
+          </g>
+        );
+      })}
+      {/* extra short bus, right side only (the "slight change") */}
+      <g>
+        <path d="M755 168 L960 168" stroke="#16BCEB" strokeWidth="2" strokeLinecap="round" />
+        <path d="M755 168 L960 168" stroke="#073BBD" strokeWidth="1.6" strokeLinecap="round" className="trace-pulse" />
+        <rect x="952" y="160" width="16" height="16" rx="2" fill="#ffffff" stroke="#073BBD" strokeWidth="2" />
+      </g>
+
+      {/* fan traces above / below the ring */}
+      {[
+        "M556 58 L500 24 L456 24",
+        "M644 58 L700 24 L744 24",
+        "M556 362 L500 396 L456 396",
+        "M644 362 L700 396 L744 396",
+      ].map((d, i) => (
+        <g key={i}>
+          <path d={d} stroke={i % 2 === 0 ? "#073BBD" : "#16BCEB"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />
+          <circle cx={i % 2 === 0 ? 456 : 744} cy={i < 2 ? 24 : 396} r="7" fill="#073BBD" className="node-pulse" />
+        </g>
+      ))}
+
+      {/* chips on the buses */}
+      <Chip x={320} y={158} tone="#073BBD" />
+      <Chip x={240} y={260} tone="#16BCEB" />
+      <Chip x={860} y={280} tone="#073BBD" />
+      <Chip x={1000} y={192} tone="#16BCEB" />
+
+      {/* resistors — zigzag on two buses */}
+      <polyline points="170,58 178,49 186,67 194,49 202,67 210,58" stroke="#073BBD" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <polyline points="990,314 998,305 1006,323 1014,305 1022,323 1030,314" stroke="#16BCEB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+
+      {/* solder pads — squares and diamonds */}
+      {[
+        [150, 100], [90, 250], [200, 380], [1050, 100], [1100, 250], [980, 380],
+      ].map(([x, y], i) => (
+        <rect key={i} x={x - 4.5} y={y - 4.5} width="9" height="9" fill="none" stroke={i % 2 === 0 ? "#073BBD" : "#16BCEB"} strokeWidth="1.6" />
+      ))}
+      {[
+        [120, 180], [1080, 180],
+      ].map(([x, y], i) => (
+        <rect key={`d${i}`} x={x - 5} y={y - 5} width="10" height="10" fill="#16BCEB" opacity="0.7" transform={`rotate(45 ${x} ${y})`} />
+      ))}
+      {/* hex-dot cluster, right side (variation) */}
+      <g stroke="#073BBD" strokeWidth="1.6" opacity="0.8">
+        <polygon points="1120,66 1132,73 1132,87 1120,94 1108,87 1108,73" fill="none" />
+        <polygon points="1146,84 1156,90 1156,100 1146,106 1136,100 1136,90" fill="none" />
+        <circle cx="1120" cy="80" r="2.5" fill="#16BCEB" stroke="none" />
+      </g>
+      {/* dot triangle, left side (variation) */}
+      <g fill="#073BBD" opacity="0.75">
+        <circle cx="80" cy="86" r="3.5" />
+        <circle cx="94" cy="98" r="3.5" />
+        <circle cx="66" cy="98" r="3.5" />
+      </g>
+
+      {/* the photo ring — ticks, double ring, spinning dashed arc */}
+      <circle cx="600" cy="210" r="166" stroke="#16BCEB" strokeWidth="1.5" strokeDasharray="2 8" opacity="0.5" />
+      {ticks.map((t, i) => (
+        <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke="#073BBD" strokeWidth={t.w} strokeLinecap="round" opacity="0.75" />
+      ))}
+      <circle cx="600" cy="210" r="150" stroke={`url(#${gradId})`} strokeWidth="5" />
+      <circle cx="600" cy="210" r="136" stroke="#073BBD" strokeWidth="1.5" opacity="0.55" />
+      <g className="svg-spin-med" style={{ transformOrigin: "600px 210px" }}>
+        <circle cx="600" cy="210" r="158" stroke="#16BCEB" strokeWidth="3" strokeDasharray="4 16" strokeLinecap="round" />
+        <circle cx="600" cy="52" r="6" fill="#073BBD" />
+      </g>
+      {ringNodes.map((n, i) => (
+        <circle key={i} cx={n.x} cy={n.y} r="5" fill="#16BCEB" className="node-pulse" style={{ animationDelay: `${i * 0.6}s` } as CSSProperties} />
+      ))}
+    </svg>
+  );
+}
