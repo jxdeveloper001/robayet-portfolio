@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@theme {
+  --color-royal: #073bbd;
+  --color-navy: #071c49;
+  --color-cyan-bright: #16bceb;
+  --color-lightcyan: #ddf7ff;
+  --color-offwhite: #f5f8fc;
+  --color-slate-text: #66758a;
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #ffffff;
+  color: #071c49;
+  font-family: var(--font-body), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: #073bbd;
+  color: #fff;
+}
+
+/* ---- scroll reveal (IntersectionObserver adds .is-visible) ---- */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- hero slideshow cross-dissolve ---- */
+.hero-slide {
+  opacity: 0;
+  transition: opacity 1.2s ease-in-out;
+}
+.hero-slide.is-active {
+  opacity: 1;
+}
+
+/* ---- circuit line draw ---- */
+@keyframes dash-move {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.circuit-flow {
+  stroke-dasharray: 6 6;
+  animation: dash-move 2.4s linear infinite;
+}
+
+@keyframes pulse-node {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.node-pulse {
+  animation: pulse-node 2.6s ease-in-out infinite;
+}
+
+@keyframes scroll-dot {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+.scroll-dot {
+  animation: scroll-dot 1.8s ease-in-out infinite;
+}
+
+/* technical grid backdrop */
+.tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(7, 59, 189, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(7, 59, 189, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .hero-slide {
+    transition: none;
+  }
+  .circuit-flow,
+  .node-pulse,
+  .scroll-dot {
+    animation: none;
+  }
+}
