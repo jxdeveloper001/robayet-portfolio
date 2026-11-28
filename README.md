@@ -46,3 +46,30 @@ npm install
 npm run dev     # http://localhost:3000
 npm run build
 ```
+
+## V2 redesign (2026-11-28) — video-style rebuild
+
+Structure, motion and art direction follow the SmartList landing-page video
+the user supplied: huge bold hero headline + floating white fact cards with
+soft shadows, dotted grids, hand-drawn curved connector lines, soft pastel
+blobs, pill buttons, alternating feature bands, tilted pastel cards for
+achievements, and a dark navy CTA footer. Content, images and facts are
+unchanged from v1 (same `src/data/site.ts`).
+
+Decor artwork — the 6 images the user sent with the video, in
+`public/decor/`, all animated and blended with `mix-blend-multiply` so their
+white backgrounds disappear on light sections:
+- `circuit-ring.jpg` — hero + contact, sways + cyan glow pulse
+- `hexagons.jpg` — About + Skills edges, slow horizontal drift + glow
+- `gears.jpg` — Projects, circular-cropped medallions rotating slowly
+  (46s / 60s reverse) + royal glow
+- `circuit-board.jpg` — hero background texture, slow pan
+- `blue-geometry.jpg` — hero background accent, slow drift
+- `circuit-corners.jpg` — Experience band + Education corners, float + glow
+
+Motion system (`src/app/globals.css` + `src/components/decor.tsx`):
+float / float-soft / sway / drift / spin-slow / glow-pulse keyframes,
+`Reveal` variants (up/left/right/scale/tilt), `Parallax` (rAF scroll drift),
+`Dots`, `Blob` (morphing), `CurvedLoop` (draw-on-reveal), `DecorImg`.
+Hero floating cards also follow the mouse (pointer parallax, rAF-throttled).
+All motion is disabled under `prefers-reduced-motion`.

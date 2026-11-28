@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Mail } from "lucide-react";
 import { NAV_LINKS, SITE } from "@/data/site";
+import { CircuitCorner, Dots, Reveal } from "./decor";
 
 export default function Footer() {
   // Year is read on the client: Next 16 prerendering rejects `new Date()`
@@ -10,12 +11,49 @@ export default function Footer() {
   const [year, setYear] = useState(2026);
   useEffect(() => setYear(new Date().getFullYear()), []);
   return (
-    <footer className="bg-navy text-white">
-      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
-        <div className="grid gap-10 md:grid-cols-[1.2fr_1fr_1fr]">
+    <footer className="relative overflow-hidden bg-navy text-white">
+      {/* soft glow + dots + circuit corners, video's dark-CTA mood */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 left-1/2 h-96 w-[720px] -translate-x-1/2 rounded-full bg-royal/30 blur-[120px]"
+      />
+      <Dots tone="white" className="absolute top-10 left-8 hidden h-24 w-32 opacity-60 lg:block" />
+      <CircuitCorner className="pointer-events-none absolute -right-6 -bottom-8 w-44 opacity-25" />
+      <CircuitCorner flip className="pointer-events-none absolute -top-4 -left-8 w-40 opacity-25" />
+
+      <div className="relative mx-auto max-w-7xl px-5 pt-20 pb-10 sm:px-8">
+        {/* dark CTA — like the video's black footer block */}
+        <Reveal className="text-center">
+          <h2 className="mx-auto max-w-3xl font-display text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl">
+            Let&apos;s build something
+            <br />
+            with <span className="text-cyan-bright">technology.</span>
+          </h2>
+          <p className="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-white/65">
+            Robotics, competitions, or an idea that needs a builder — my inbox is open.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+            <a
+              href="#contact"
+              className="group inline-flex items-center gap-2 rounded-full bg-royal px-8 py-4 text-sm font-semibold text-white shadow-[0_14px_32px_rgba(7,59,189,0.5)] transition-all hover:-translate-y-0.5 hover:bg-cyan-bright hover:text-navy"
+            >
+              Get In Touch
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+            </a>
+            <a
+              href={`mailto:${SITE.email}`}
+              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-4 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-cyan-bright hover:text-cyan-bright"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              {SITE.email}
+            </a>
+          </div>
+        </Reveal>
+
+        <div className="mt-20 grid gap-10 border-t border-white/12 pt-12 md:grid-cols-[1.2fr_1fr_1fr]">
           <div>
             <a href="#home" className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center bg-royal font-display text-sm font-bold tracking-wider text-white">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-royal font-display text-sm font-bold tracking-wider text-white">
                 {SITE.monogram}
               </span>
               <span className="font-display text-[15px] font-bold tracking-[0.14em]">ROBAYET HOSSAIN</span>
@@ -61,7 +99,7 @@ export default function Footer() {
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="inline-flex items-center gap-2 border border-white/20 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:border-cyan-bright hover:text-cyan-bright"
+            className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:border-cyan-bright hover:text-cyan-bright"
           >
             <ArrowUp className="h-4 w-4" aria-hidden="true" />
             Back to top

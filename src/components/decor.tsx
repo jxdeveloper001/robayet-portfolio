@@ -1,15 +1,19 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import Image from "next/image";
 
-/** Scroll-reveal wrapper: fades/slides content in once when it enters view. */
+/** Scroll-reveal wrapper: fades/slides content in once when it enters view.
+ *  `from` picks the entrance direction — up (default), left, right, scale, tilt. */
 export function Reveal({
   children,
   delay = 0,
+  from = "up",
   className = "",
 }: {
   children: ReactNode;
   delay?: number;
+  from?: "up" | "left" | "right" | "scale" | "tilt";
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -36,13 +40,144 @@ export function Reveal({
     return () => io.disconnect();
   }, []);
 
+  const variant =
+    from === "left"
+      ? "reveal-left"
+      : from === "right"
+        ? "reveal-right"
+        : from === "scale"
+          ? "reveal-scale"
+          : from === "tilt"
+            ? "reveal-tilt"
+            : "";
+
   return (
     <div
       ref={ref}
-      className={`reveal ${className}`}
+      className={`reveal ${variant} ${className}`}
       style={{ "--reveal-delay": `${delay}ms` } as CSSProperties}
     >
       {children}
+    </div>
+  );
+}
+
+/** Scroll parallax: the child drifts vertically as the page scrolls.
+ *  `speed` is the fraction of the scroll offset applied (0.05–0.25 typical).
+ *  Disabled under prefers-reduced-motion. */
+export function Parallax({
+  children,
+  speed = 0.12,
+  className = "",
+}: {
+  children: ReactNode;
+  speed?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const rect = el.getBoundingClientRect();
+      const offset = rect.top + rect.height / 2 - window.innerHeight / 2;
+      el.style.transform = `translate3d(0, ${(offset * speed).toFixed(1)}px, 0)`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [speed]);
+
+  return (
+    <div ref={ref} className={`will-change-transform ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+/** Dotted grid pattern, like the video's cyan dot grids. */
+export function Dots({ className = "", tone = "cyan" }: { className?: string; tone?: "cyan" | "royal" | "white" }) {
+  const toneCls = tone === "royal" ? "dots-royal" : tone === "white" ? "dots-white" : "dots-cyan";
+  return <div aria-hidden="true" className={`${toneCls} ${className}`} />;
+}
+
+/** Soft morphing pastel blob, like the video's background shapes. */
+export function Blob({ className = "" }: { className?: string }) {
+  return <div aria-hidden="true" className={`anim-blob bg-lightcyan ${className}`} />;
+}
+
+/** Thin hand-drawn curved connector line (video style).
+ *  Draws itself when its ancestor .reveal becomes visible. */
+export function CurvedLoop({ className = "", flip = false }: { className?: string; flip?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 300 220"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+      style={flip ? { transform: "scaleX(-1)" } : undefined}
+    >
+      <path
+        className="draw-path"
+        d="M12 190 C 60 120, 40 60, 110 78 S 190 190, 150 120 S 230 20, 288 60"
+        stroke="#071C49"
+        strokeOpacity="0.55"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <circle cx="12" cy="190" r="3.5" fill="#16BCEB" className="node-pulse" />
+      <circle cx="288" cy="60" r="3.5" fill="#073BBD" className="node-pulse" />
+    </svg>
+  );
+}
+
+/**
+ * One of the user-supplied decor JPGs (circuit art, hexagons, gears…).
+ * They are white-background JPGs, so `multiply` blending makes the white
+ * disappear on light sections and only the blue artwork shows.
+ * `motion` adds the idle animation: float / sway / drift / spin / glow.
+ */
+export function DecorImg({
+  src,
+  alt = "",
+  className = "",
+  imgClassName = "",
+  motion = "",
+  width = 736,
+  height = 736,
+  priority = false,
+}: {
+  src: string;
+  alt?: string;
+  className?: string;
+  imgClassName?: string;
+  motion?: string;
+  width?: number;
+  height?: number;
+  priority?: boolean;
+}) {
+  return (
+    <div aria-hidden={alt === ""} className={`pointer-events-none select-none ${className}`}>
+      <Image
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        priority={priority}
+        className={`decor-multiply h-auto w-full ${motion} ${imgClassName}`}
+      />
     </div>
   );
 }
@@ -54,6 +189,23 @@ export function SectionLabel({ index, label }: { index: string; label: string })
       <span className="h-px w-10 bg-cyan-bright" aria-hidden="true" />
       {index} / {label}
     </p>
+  );
+}
+
+/** Pill eyebrow label, video style — small rounded tag above headings. */
+export function EyebrowPill({ children, tone = "royal" }: { children: ReactNode; tone?: "royal" | "cyan" | "navy" }) {
+  const toneCls =
+    tone === "cyan"
+      ? "bg-lightcyan text-royal"
+      : tone === "navy"
+        ? "bg-navy text-white"
+        : "bg-royal text-white";
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-3.5 py-1.5 text-[11px] font-bold tracking-[0.18em] uppercase ${toneCls}`}
+    >
+      {children}
+    </span>
   );
 }
 

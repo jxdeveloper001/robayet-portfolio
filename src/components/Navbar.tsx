@@ -47,7 +47,7 @@ export default function Navbar() {
         aria-label="Main navigation"
       >
         <a href="#home" className="group flex items-center gap-3" aria-label="Robayet Hossain — home">
-          <span className="flex h-10 w-10 items-center justify-center bg-royal font-display text-sm font-bold tracking-wider text-white transition-colors group-hover:bg-navy">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-royal font-display text-sm font-bold tracking-wider text-white transition-colors group-hover:bg-navy">
             {SITE.monogram}
           </span>
           <span className="font-display text-[15px] font-bold tracking-[0.14em] text-navy">
@@ -80,7 +80,7 @@ export default function Navbar() {
         <div className="flex items-center gap-3">
           <a
             href="#contact"
-            className="hidden items-center gap-1.5 bg-royal px-5 py-2.5 text-[13.5px] font-semibold text-white transition-colors hover:bg-navy sm:inline-flex"
+            className="hidden items-center gap-1.5 rounded-full bg-royal px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_8px_20px_rgba(7,59,189,0.3)] transition-all hover:-translate-y-0.5 hover:bg-navy sm:inline-flex"
           >
             Let&apos;s Connect
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -117,7 +117,7 @@ export default function Navbar() {
               <a
                 href="#contact"
                 onClick={() => setOpen(false)}
-                className="block bg-royal px-4 py-3 text-center text-sm font-semibold text-white"
+                className="block rounded-full bg-royal px-4 py-3 text-center text-sm font-semibold text-white"
               >
                 Let&apos;s Connect
               </a>

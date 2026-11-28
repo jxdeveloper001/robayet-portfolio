@@ -53,11 +53,10 @@ export default function HeroSlideshow() {
       aria-roledescription="carousel"
       aria-label="Photos of Md. Robayet Hossain at a robotics championship"
     >
-      {/* diagonal blue frame, from reference image 1 */}
-      <div aria-hidden="true" className="absolute -top-4 -right-4 h-full w-full bg-royal/10 [clip-path:polygon(12%_0,100%_0,100%_100%,0_100%)]" />
-      <div aria-hidden="true" className="absolute -bottom-4 -left-4 h-24 w-24 border-b-2 border-l-2 border-cyan-bright" />
+      {/* soft diagonal blue frame, from reference image 1 */}
+      <div aria-hidden="true" className="absolute -top-3 -right-3 h-full w-full rounded-[28px] bg-royal/10 [clip-path:polygon(14%_0,100%_0,100%_100%,0_100%)]" />
 
-      <div className="relative aspect-[3/4] w-full overflow-hidden border border-navy/10 bg-offwhite shadow-[0_24px_60px_rgba(7,28,73,0.14)]">
+      <div className="card-float relative aspect-[3/4] w-full overflow-hidden rounded-[28px] border border-navy/5 bg-offwhite">
         {HERO_IMAGES.map((img, i) => (
           <div
             key={img.src}
@@ -75,14 +74,9 @@ export default function HeroSlideshow() {
           </div>
         ))}
 
-        {/* caption chip */}
-        <div className="absolute bottom-4 left-4 flex items-center gap-2 bg-navy/85 px-3.5 py-2 text-white backdrop-blur-sm">
-          <span className="h-2 w-2 rounded-full bg-cyan-bright node-pulse" aria-hidden="true" />
-          <span className="text-[11px] font-semibold tracking-[0.18em] uppercase">
-            National Robotics Championship
-          </span>
-        </div>
-        <div className="absolute top-4 right-4 bg-white/90 px-2.5 py-1.5 font-mono text-[10px] tracking-[0.2em] text-royal/70">
+        {/* floating fact cards overlap the frame's lower corners, so no
+            caption chip here — the cards already carry the facts. */}
+        <div className="absolute top-4 right-4 rounded-full bg-white/90 px-2.5 py-1.5 font-mono text-[10px] tracking-[0.2em] text-royal/70">
           IMG {String(index + 1).padStart(2, "0")} / {String(HERO_IMAGES.length).padStart(2, "0")}
         </div>
       </div>

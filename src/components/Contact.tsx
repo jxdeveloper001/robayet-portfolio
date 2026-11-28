@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2, Mail, Phone, Send } from "lucide-react";
 import { SITE } from "@/data/site";
-import { Reveal, SectionLabel } from "./decor";
+import { Blob, DecorImg, Dots, EyebrowPill, Parallax, Reveal } from "./decor";
 
 type Status = "idle" | "loading" | "success" | "error";
 
@@ -45,16 +45,23 @@ export default function Contact() {
   };
 
   const inputCls = (bad?: string) =>
-    `w-full border bg-white px-4 py-3 text-[15px] text-navy placeholder:text-slate-text/60 focus:outline-none focus:ring-2 focus:ring-royal/40 ${
+    `w-full rounded-full border bg-white px-5 py-3.5 text-[15px] text-navy placeholder:text-slate-text/60 focus:outline-none focus:ring-2 focus:ring-royal/40 ${
       bad ? "border-red-500" : "border-navy/15 focus:border-royal"
     }`;
 
   return (
-    <section id="contact" className="scroll-mt-20 bg-offwhite py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+    <section id="contact" className="relative scroll-mt-20 overflow-hidden bg-white py-20 lg:py-28">
+      {/* circuit-ring artwork floating + glowing beside the form */}
+      <Parallax speed={-0.06} className="absolute -left-16 top-24 hidden w-[260px] opacity-80 lg:block">
+        <DecorImg src="/decor/circuit-ring.jpg" width={736} height={736} motion="anim-sway anim-glow" />
+      </Parallax>
+      <Blob className="absolute -right-20 -bottom-16 h-72 w-72 opacity-70" />
+      <Dots className="absolute top-12 right-8 hidden h-24 w-32 lg:block" />
+
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
-          <SectionLabel index="07" label="Contact" />
-          <h2 className="mt-5 max-w-2xl font-display text-4xl leading-[1.08] font-bold tracking-tight text-navy sm:text-5xl">
+          <EyebrowPill tone="cyan">Contact</EyebrowPill>
+          <h2 className="mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-bold tracking-tight text-navy sm:text-5xl">
             Let&apos;s Connect &amp; Create Something <span className="text-royal">Meaningful.</span>
           </h2>
           <p className="mt-5 max-w-2xl text-[16.5px] leading-relaxed text-slate-text">
@@ -65,13 +72,13 @@ export default function Contact() {
 
         <div className="mt-12 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
           {/* Direct contact */}
-          <Reveal className="h-full">
+          <Reveal className="h-full" from="left">
             <div className="flex h-full flex-col gap-4">
               <a
                 href={`mailto:${SITE.email}`}
-                className="group flex items-center gap-4 border border-navy/10 bg-white p-5 transition-colors hover:border-royal/50"
+                className="group flex items-center gap-4 rounded-[20px] border border-navy/10 bg-white p-5 shadow-[0_8px_24px_rgba(7,28,73,0.06)] transition-all hover:-translate-y-1 hover:border-royal/50 hover:shadow-[0_16px_36px_rgba(7,28,73,0.12)]"
               >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-lightcyan transition-colors group-hover:bg-royal">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-lightcyan transition-colors group-hover:bg-royal">
                   <Mail className="h-5 w-5 text-royal transition-colors group-hover:text-white" aria-hidden="true" />
                 </span>
                 <span>
@@ -81,9 +88,9 @@ export default function Contact() {
               </a>
               <a
                 href={SITE.phoneHref}
-                className="group flex items-center gap-4 border border-navy/10 bg-white p-5 transition-colors hover:border-royal/50"
+                className="group flex items-center gap-4 rounded-[20px] border border-navy/10 bg-white p-5 shadow-[0_8px_24px_rgba(7,28,73,0.06)] transition-all hover:-translate-y-1 hover:border-royal/50 hover:shadow-[0_16px_36px_rgba(7,28,73,0.12)]"
               >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-lightcyan transition-colors group-hover:bg-royal">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-lightcyan transition-colors group-hover:bg-royal">
                   <Phone className="h-5 w-5 text-royal transition-colors group-hover:text-white" aria-hidden="true" />
                 </span>
                 <span>
@@ -91,7 +98,7 @@ export default function Contact() {
                   <span className="mt-0.5 block text-[15px] font-semibold text-navy">{SITE.phone}</span>
                 </span>
               </a>
-              <div className="tech-grid flex-1 border border-navy/10 bg-navy p-6 text-white">
+              <div className="tech-grid flex-1 rounded-[20px] border border-navy/10 bg-navy p-6 text-white">
                 <p className="font-mono text-[10px] tracking-[0.28em] text-cyan-bright uppercase">
                   // response
                 </p>
@@ -104,8 +111,8 @@ export default function Contact() {
           </Reveal>
 
           {/* Form */}
-          <Reveal delay={120}>
-            <form onSubmit={onSubmit} noValidate className="border border-navy/10 bg-white p-6 sm:p-8">
+          <Reveal delay={120} from="right">
+            <form onSubmit={onSubmit} noValidate className="card-float rounded-[28px] border border-navy/8 bg-white p-6 sm:p-8">
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="contact-name" className="mb-1.5 block text-[13px] font-semibold text-navy">
@@ -174,7 +181,7 @@ export default function Contact() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Tell Robayet about your idea or opportunity…"
-                  className={`${inputCls(errors.message)} resize-y`}
+                  className={`${inputCls(errors.message)} resize-y !rounded-[20px]`}
                   aria-invalid={!!errors.message}
                   aria-describedby={errors.message ? "err-message" : undefined}
                 />
@@ -186,7 +193,7 @@ export default function Contact() {
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="mt-6 inline-flex items-center gap-2 bg-royal px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-navy disabled:cursor-wait disabled:opacity-70"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-royal px-8 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(7,59,189,0.35)] transition-all hover:-translate-y-0.5 hover:bg-navy disabled:cursor-wait disabled:opacity-70"
               >
                 {status === "loading" ? (
                   <>
@@ -202,7 +209,7 @@ export default function Contact() {
               </button>
 
               {status === "success" && (
-                <p role="status" className="mt-5 flex items-start gap-2.5 border border-royal/30 bg-lightcyan p-4 text-[14px] leading-relaxed text-navy">
+                <p role="status" className="mt-5 flex items-start gap-2.5 rounded-2xl border border-royal/30 bg-lightcyan p-4 text-[14px] leading-relaxed text-navy">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-royal" aria-hidden="true" />
                   Your email app should now be open with the message ready to send. If it
                   didn&apos;t open, email Robayet directly at {SITE.email}.

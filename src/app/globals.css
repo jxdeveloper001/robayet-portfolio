@@ -27,22 +27,159 @@ body {
   color: #fff;
 }
 
-/* ---- scroll reveal (IntersectionObserver adds .is-visible) ---- */
+/* ============================================================
+   SCROLL REVEAL — IntersectionObserver adds .is-visible.
+   Variants: up (default), left, right, scale, tilt.
+   ============================================================ */
 .reveal {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(28px);
   transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
+}
+.reveal-left {
+  transform: translateX(-36px);
+}
+.reveal-right {
+  transform: translateX(36px);
+}
+.reveal-scale {
+  transform: scale(0.94) translateY(16px);
+}
+.reveal-tilt {
+  transform: translateY(28px) rotate(2.5deg);
 }
 .reveal.is-visible {
   opacity: 1;
   transform: none;
 }
 
-/* ---- hero slideshow cross-dissolve ---- */
+/* ============================================================
+   FLOATING — gentle idle motion for cards & decor.
+   Different durations/delays per element so nothing moves in sync.
+   ============================================================ */
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-11px);
+  }
+}
+@keyframes float-y-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-2.4deg) translateY(0);
+  }
+  50% {
+    transform: rotate(2.4deg) translateY(-6px);
+  }
+}
+@keyframes drift-x {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(16px);
+  }
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes spin-slow-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes glow-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px rgba(22, 188, 235, 0.25));
+  }
+  50% {
+    filter: drop-shadow(0 0 18px rgba(22, 188, 235, 0.65));
+  }
+}
+@keyframes glow-pulse-royal {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px rgba(7, 59, 189, 0.2));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgba(7, 59, 189, 0.5));
+  }
+}
+@keyframes blob-morph {
+  0%,
+  100% {
+    border-radius: 58% 42% 55% 45% / 55% 48% 52% 45%;
+  }
+  50% {
+    border-radius: 45% 55% 42% 58% / 48% 58% 42% 52%;
+  }
+}
+@keyframes pan-slow {
+  0% {
+    transform: translate(0, 0) scale(1.05);
+  }
+  50% {
+    transform: translate(-14px, 10px) scale(1.08);
+  }
+  100% {
+    transform: translate(0, 0) scale(1.05);
+  }
+}
+
+.anim-float {
+  animation: float-y 5.5s ease-in-out infinite;
+}
+.anim-float-soft {
+  animation: float-y-soft 6.5s ease-in-out infinite;
+}
+.anim-sway {
+  animation: sway 7s ease-in-out infinite;
+}
+.anim-drift {
+  animation: drift-x 9s ease-in-out infinite;
+}
+.anim-spin-slow {
+  animation: spin-slow 46s linear infinite;
+}
+.anim-spin-slow-rev {
+  animation: spin-slow-rev 60s linear infinite;
+}
+.anim-glow {
+  animation: glow-pulse 3.6s ease-in-out infinite;
+}
+.anim-glow-royal {
+  animation: glow-pulse-royal 4.2s ease-in-out infinite;
+}
+.anim-blob {
+  animation: blob-morph 12s ease-in-out infinite;
+}
+.anim-pan {
+  animation: pan-slow 18s ease-in-out infinite;
+}
+
+/* ============================================================
+   HERO SLIDESHOW — cross-dissolve
+   ============================================================ */
 .hero-slide {
   opacity: 0;
   transition: opacity 1.2s ease-in-out;
@@ -51,7 +188,21 @@ body {
   opacity: 1;
 }
 
-/* ---- circuit line draw ---- */
+/* ============================================================
+   CURVED CONNECTOR LINE — draws itself when revealed.
+   .draw-path starts hidden (dashoffset = length); .is-visible
+   on an ancestor .reveal animates it in.
+   ============================================================ */
+.draw-path {
+  stroke-dasharray: 620;
+  stroke-dashoffset: 620;
+  transition: stroke-dashoffset 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+}
+.is-visible .draw-path {
+  stroke-dashoffset: 0;
+}
+
+/* circuit line flow (small traces) */
 @keyframes dash-move {
   to {
     stroke-dashoffset: -24;
@@ -101,6 +252,38 @@ body {
   background-size: 44px 44px;
 }
 
+/* dotted pattern — like the video's cyan dot grids */
+.dots-cyan {
+  background-image: radial-gradient(rgba(22, 188, 235, 0.55) 1.6px, transparent 1.6px);
+  background-size: 13px 13px;
+}
+.dots-royal {
+  background-image: radial-gradient(rgba(7, 59, 189, 0.35) 1.6px, transparent 1.6px);
+  background-size: 13px 13px;
+}
+.dots-white {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.35) 1.6px, transparent 1.6px);
+  background-size: 13px 13px;
+}
+
+/* decor JPGs have white backgrounds: multiply makes the white
+   disappear on light sections so only the blue artwork shows. */
+.decor-multiply {
+  mix-blend-mode: multiply;
+}
+
+/* soft video-style card shadow */
+.card-float {
+  box-shadow:
+    0 18px 40px rgba(7, 28, 73, 0.1),
+    0 3px 10px rgba(7, 28, 73, 0.06);
+}
+.card-float-sm {
+  box-shadow:
+    0 10px 28px rgba(7, 28, 73, 0.09),
+    0 2px 6px rgba(7, 28, 73, 0.05);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -113,9 +296,23 @@ body {
   .hero-slide {
     transition: none;
   }
+  .draw-path {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
   .circuit-flow,
   .node-pulse,
-  .scroll-dot {
+  .scroll-dot,
+  .anim-float,
+  .anim-float-soft,
+  .anim-sway,
+  .anim-drift,
+  .anim-spin-slow,
+  .anim-spin-slow-rev,
+  .anim-glow,
+  .anim-glow-royal,
+  .anim-blob,
+  .anim-pan {
     animation: none;
   }
 }
