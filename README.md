@@ -316,6 +316,29 @@ Full rebuild (after his yes on the sample): Blur Fade-style GSAP
 section entrances, Hero Parallax for Projects, Decrypt headings,
 Sonar Grid accent, Lamp navy band where it fits.
 
+## V14 — Experience as the checklist clone + bigger hero gap (2026-11-29)
+
+User order 2026-11-29 ~12:05, in Bengali: the V13 hexagon output did
+not look good ("design nai") — rebuild Experience like the new
+checklist image he sent ("Steps to create a checklist"), and increase
+the vertical gap between the hero headline and the hero image.
+- **Experience (checklist clone, code, never pasted):** plain white
+  background, NO effect, NO RH monogram above the headline. The
+  headline stays centred on top exactly as it was ("How I grew from a
+  member to a leader.", one line). The four steps are pill cards
+  (rounded-[40px], soft shadow, hover lift) with a coloured number cap
+  on alternating ends — odd steps number RIGHT (01 cyan, 03 teal
+  #0E7490), even steps number LEFT (02 royal, 04 navy) — the icon on
+  the opposite side from the number (Users, Megaphone, Trophy, Crown),
+  dotted connector segments between the cards alternating sides, and a
+  smooth left/right entrance on scroll (Reveal from="left"/"right",
+  0.9s power3.out). Same four CV steps, same texts. The V13 hexagon
+  tile + corner clusters, the V12 dashed curve and pins are gone; the
+  avatar sign-off stays. The .hex-pattern rule is removed from
+  globals.css.
+- **Hero gap:** the circuit spread now sits mt-16 / lg:mt-24 below the
+  H1 (was mt-10 / lg:mt-12) — +24px mobile, +48px desktop.
+
 ## V13 — TechStrip marquee + hexagon Experience bg + smaller hero + liquid header (2026-11-29)
 
 User order 2026-11-29 ~11:55, four changes at once:

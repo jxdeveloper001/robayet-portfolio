@@ -307,7 +307,7 @@ export default function Hero() {
 
         {/* circuit spread with the photo slideshow in the centre ring */}
         <Reveal delay={150} from="scale">
-          <div className="hero-spread relative mx-auto mt-10 max-w-6xl overflow-hidden sm:overflow-visible lg:mt-12">
+          <div className="hero-spread relative mx-auto mt-16 max-w-6xl overflow-hidden sm:overflow-visible lg:mt-24">
             <div className="relative left-1/2 w-[720px] -translate-x-1/2 sm:left-auto sm:w-full sm:translate-x-0">
               <CircuitSpread className="circuit-glow h-auto w-full" />
               <RingSlideshow />
