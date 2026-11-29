@@ -619,6 +619,27 @@ body {
   animation: word-roll-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* V19 — headline word swap: the pill stays mounted and stretches
+   smoothly to each word's width (GSAP FLIP in Hero.tsx); only the
+   text inside swaps, with a gentle fade + rise — no remount, no
+   width jump, no jerk. The old .word-roll remount above is unused
+   now (kept, like other retired pieces, for the record). */
+@keyframes word-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+.word-swap {
+  animation: word-swap-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Dialog morph (Roman video): the panel zooms in from 0.94 + un-blurs
    while the backdrop fades — an expanding detail view, not a plain fade. */
 @keyframes dialog-pop {
@@ -758,6 +779,28 @@ body {
 /* V7 — soft blue glow over the hero circuit pattern */
 .circuit-glow {
   filter: drop-shadow(0 0 10px rgba(22, 188, 235, 0.45)) drop-shadow(0 0 3px rgba(7, 59, 189, 0.4));
+}
+
+/* V19 — hero boot state: the mechanism starts hidden and builds up
+   once on load — the spread svg is opacity 0, the traces are
+   dash-hidden (pathLength={1} in decor.tsx: dasharray 1 + offset 1
+   puts the whole path in the dash gap), and the photo ring is
+   opacity 0. GSAP (Hero.tsx) fades the svg in while the traces draw
+   one by one, and the ring glitches in at ~0.9s. The rules live
+   under no-preference so reduced motion still renders everything
+   whole, and the draw tween keeps its inline dash styles (no
+   clearProps) so this rule can't re-hide the traces after the draw. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-boot .circuit-glow {
+    opacity: 0;
+  }
+  .hero-boot .circuit-trace {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .hero-boot .ring-slideshow {
+    opacity: 0;
+  }
 }
 
 /* V9 sample — aurora wash (21st.dev Aurora Background language):
@@ -1015,6 +1058,7 @@ body {
   .glitching .glitch-scan,
   .intro-rise,
   .word-roll,
+  .word-swap,
   .dialog-pop,
   .backdrop-fade,
   .collage-bob,

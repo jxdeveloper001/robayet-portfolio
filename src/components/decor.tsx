@@ -894,7 +894,10 @@ export function CircuitSpread({ className = "", glitching = false }: { className
         const endY = b.y + b.jogDy;
         return (
           <g key={`l${i}`}>
-            <path d={d} stroke={b.tone} strokeWidth={b.w} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" className="circuit-trace" />
+            {/* V19 — pathLength={1}: the .hero-boot CSS rule hides the
+                trace before first paint (dasharray 1, offset 1), so
+                the bus is never fully drawn for a frame at load. */}
+            <path d={d} stroke={b.tone} strokeWidth={b.w} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" className="circuit-trace" pathLength={1} />
             <path d={d} stroke="#16BCEB" strokeWidth="2.6" strokeLinecap="round" className="trace-pulse" opacity="1" style={{ animationDelay: `${i * 0.35}s` } as CSSProperties} />
             <circle cx="40" cy={endY} r={i % 2 === 0 ? 15 : 11} fill={i % 2 === 0 ? "#073BBD" : "#16BCEB"} className="node-pulse" style={{ animationDelay: `${i * 0.5}s` } as CSSProperties} />
             <circle cx="40" cy={endY} r="4" fill="#ffffff" />
@@ -906,7 +909,8 @@ export function CircuitSpread({ className = "", glitching = false }: { className
         const endY = b.y + b.jogDy;
         return (
           <g key={`r${i}`}>
-            <path d={d} stroke={b.tone} strokeWidth={b.w} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" className="circuit-trace" />
+            {/* V19 — pathLength={1}: see the left buses above. */}
+            <path d={d} stroke={b.tone} strokeWidth={b.w} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" className="circuit-trace" pathLength={1} />
             <path d={d} stroke="#16BCEB" strokeWidth="2.6" strokeLinecap="round" className="trace-pulse" opacity="1" style={{ animationDelay: `${(i + 2) * 0.35}s` } as CSSProperties} />
             <circle cx="1160" cy={endY} r={i % 2 === 0 ? 15 : 11} fill={i % 2 === 0 ? "#073BBD" : "#16BCEB"} className="node-pulse" style={{ animationDelay: `${(i + 1) * 0.5}s` } as CSSProperties} />
             <circle cx="1160" cy={endY} r="4" fill="#ffffff" />

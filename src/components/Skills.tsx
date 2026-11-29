@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Code2, Cpu, Megaphone, Sparkles, Terminal, Wifi } from "lucide-react";
-import { CircuitCorner, EyebrowPill, Reveal } from "./decor";
+import { CircuitBoard, CircuitCorner, EyebrowPill, GearCluster, Reveal } from "./decor";
 
 /** V16 — the Experience section is gone (user order), and Skills is
  *  rebuilt as the hexagon infographic he sent ("Infographic Slide"),
@@ -24,7 +24,16 @@ import { CircuitCorner, EyebrowPill, Reveal } from "./decor";
  *  cyan ring so the centre panel's skill is always visible. On phones
  *  the hexagon becomes a stacked list (same content: circle + title +
  *  level + text) — the diagram is desktop-only.
- *  The V10 highlight grid and the navy band are gone. */
+ *  The V10 highlight grid and the navy band are gone.
+ *  V19 — the orbiting dot now DRIVES the centre panel: it travels
+ *  the hexagon on a rAF loop (14s, same pace as the old SMIL orbit)
+ *  and the panel auto-shows whichever skill the dot is nearest, so
+ *  the details follow the dot around. Hover / tap still switches
+ *  manually and pauses the auto-advance for 6s so the chosen skill
+ *  can be read; then the dot takes over again. And the background
+ *  gained a bit more mechanism — a slow gear cluster top-right and
+ *  a panning circuit board bottom-left, very faint, behind the
+ *  content. Reduced motion / phones: no orbit, manual only. */
 
 const CARDS = [
   {
@@ -91,11 +100,23 @@ const LABEL_CLS: Record<string, string> = {
 };
 
 const HEX_POINTS = "500,180 760,280 760,480 500,580 240,480 240,280";
+const ORBIT_D = `M${HEX_POINTS.split(" ").join(" L")} Z`;
 
 export default function Skills() {
   const [active, setActive] = useState(0);
   const [inView, setInView] = useState(false);
   const diagramRef = useRef<HTMLDivElement>(null);
+  // V19 — the orbiting dot drives the centre panel (see the header
+  // comment). Refs for the orbit path + dot, the last vertex the dot
+  // was nearest, and the time until which a manual pick wins.
+  const orbitPathRef = useRef<SVGPathElement>(null);
+  const orbitDotRef = useRef<SVGCircleElement>(null);
+  const lastOrbitIdx = useRef(0);
+  const manualUntilRef = useRef(0);
+  const manualSelect = (i: number) => {
+    manualUntilRef.current = performance.now() + 6000;
+    setActive(i);
+  };
 
   // Draw the hexagon edges + spokes when the diagram scrolls into view.
   // Reduced motion: everything renders in its final state.
@@ -119,6 +140,47 @@ export default function Skills() {
     return () => io.disconnect();
   }, []);
 
+  // V19 — orbit loop: the dot travels the hexagon (14s, same pace as
+  // the old SMIL orbit) and the centre panel auto-shows whichever
+  // node it is nearest. Starts when the diagram scrolls into view.
+  // The dot's position is written straight to the DOM (no React
+  // re-render per frame); only a vertex change sets state. A manual
+  // pick pauses the auto-advance for 6s (manualUntilRef).
+  useEffect(() => {
+    if (!inView) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
+    const path = orbitPathRef.current;
+    const dot = orbitDotRef.current;
+    if (!path || !dot) return;
+    const total = path.getTotalLength();
+    const ORBIT_MS = 14000;
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = ((now - start) % ORBIT_MS) / ORBIT_MS;
+      const pt = path.getPointAtLength(t * total);
+      dot.setAttribute("cx", pt.x.toFixed(1));
+      dot.setAttribute("cy", pt.y.toFixed(1));
+      let best = 0;
+      let bestD = Infinity;
+      VERTICES.forEach((v, i) => {
+        const d = (v.x - pt.x) ** 2 + (v.y - pt.y) ** 2;
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+        }
+      });
+      if (best !== lastOrbitIdx.current) {
+        lastOrbitIdx.current = best;
+        if (now > manualUntilRef.current) setActive(best);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView]);
+
   const activeCard = CARDS[active];
   const ActiveIcon = activeCard.icon;
 
@@ -130,6 +192,15 @@ export default function Skills() {
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute right-0 bottom-0 hidden opacity-[0.08] lg:block">
         <CircuitCorner flip className="h-[180px] w-[180px]" />
+      </div>
+      {/* V19 — mechanism background: a slow gear cluster top-right and
+          a panning circuit board bottom-left, very faint, desktop only,
+          behind the content (the corners above stay). */}
+      <div aria-hidden="true" className="pointer-events-none absolute top-2 right-2 hidden opacity-[0.06] lg:block">
+        <GearCluster className="h-[260px] w-[260px]" />
+      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute bottom-2 left-2 hidden opacity-[0.05] lg:block">
+        <CircuitBoard className="h-[280px] w-[280px]" />
       </div>
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
@@ -172,10 +243,12 @@ export default function Skills() {
                 strokeWidth="2"
                 fill="none"
               />
-              {/* orbiting dot on the hexagon path */}
-              <circle r="7" fill="#16BCEB" stroke="#fff" strokeWidth="2" className="orbit-dot">
-                <animateMotion dur="14s" repeatCount="indefinite" path={`M${HEX_POINTS.split(" ").join(" L")} Z`} />
-              </circle>
+              {/* orbiting dot on the hexagon path — V19: driven by a
+                  rAF loop (not SMIL) so the centre panel can follow
+                  whichever node the dot is nearest. The invisible
+                  path is what getPointAtLength() measures along. */}
+              <path ref={orbitPathRef} d={ORBIT_D} fill="none" />
+              <circle ref={orbitDotRef} r="7" fill="#16BCEB" stroke="#fff" strokeWidth="2" className="orbit-dot" cx="500" cy="180" />
             </svg>
 
             {/* centre panel — the active skill's detail */}
@@ -218,8 +291,8 @@ export default function Skills() {
                   <div
                     className="group relative cursor-pointer"
                     style={{ "--node-color": c.color } as CSSProperties}
-                    onMouseEnter={() => setActive(i)}
-                    onClick={() => setActive(i)}
+                    onMouseEnter={() => manualSelect(i)}
+                    onClick={() => manualSelect(i)}
                   >
                     <div className={`absolute ${LABEL_CLS[v.label]}`}>
                       <p
@@ -255,7 +328,7 @@ export default function Skills() {
                 <div
                   className="group flex cursor-pointer gap-4 rounded-[20px] bg-white p-5 shadow-[0_10px_28px_rgba(7,28,73,0.08)] ring-1 ring-navy/8"
                   style={{ "--node-color": c.color } as CSSProperties}
-                  onClick={() => setActive(i)}
+                  onClick={() => manualSelect(i)}
                 >
                   <span
                     className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--node-color)] text-white transition-transform duration-500 group-hover:scale-110 ${

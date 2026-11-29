@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { ArrowRight, Mail } from "lucide-react";
 import gsap from "gsap";
@@ -72,6 +72,30 @@ function RingSlideshow({ onGlitchChange }: { onGlitchChange?: (g: boolean) => vo
   const indexRef = useRef(0);
   const timers = useRef<number[]>([]);
 
+  // V19 — entrance: the ring is hidden at first (.hero-boot) and
+  // glitches in once when the mechanism is nearly complete (~0.9s
+  // after mount, while the traces finish drawing). Same glitch as a
+  // photo change (ghosts + flash + mechanism jolt via onGlitchChange),
+  // but the photo does NOT advance — it stays on index 0.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setTimeout(() => {
+      const frame = frameRef.current;
+      if (frame) gsap.to(frame, { opacity: 1, duration: 0.2, ease: "power1.out" });
+      setGhostSrc(HERO_IMAGES[indexRef.current].src);
+      setGlitching(true);
+      onGlitchChange?.(true);
+      timers.current.push(
+        window.setTimeout(() => {
+          setGlitching(false);
+          setGhostSrc(null);
+          onGlitchChange?.(false);
+        }, GLITCH_TOTAL_MS),
+      );
+    }, 900);
+    return () => window.clearTimeout(t);
+  }, [onGlitchChange]);
+
   useEffect(() => {
     setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     return () => {
@@ -124,7 +148,7 @@ function RingSlideshow({ onGlitchChange }: { onGlitchChange?: (g: boolean) => vo
       role="region"
       aria-roledescription="carousel"
       aria-label="Photos of Md. Robayet Hossain at a robotics championship"
-      className={`absolute top-1/2 left-1/2 aspect-square w-[28%] -translate-x-1/2 -translate-y-1/2 ${glitching ? "glitching" : ""}`}
+      className={`ring-slideshow absolute top-1/2 left-1/2 aspect-square w-[28%] -translate-x-1/2 -translate-y-1/2 ${glitching ? "glitching" : ""}`}
     >
       {/* gentle float in the normal state — ring + photo move together */}
       <div className="anim-hero-float h-full w-full">
@@ -220,19 +244,55 @@ export default function Hero() {
     return () => window.clearInterval(id);
   }, []);
 
-  // V18 — ONE opening animation, merged: the circuit traces draw in
-  // once, right on load, as THE hero entrance (the user liked this
-  // second animation best and wants it primary). The old flow drew
-  // them a second time 2.5s after load: after the preloader was
-  // removed in V15 nothing dispatches `robayet:ready` any more, so
-  // the draw only ever ran on the 2.5s fallback — a second opening
-  // sweep after the hero had already arrived. The spread's separate
-  // scale-in Reveal is gone too: the ring + photo simply render, and
-  // the trace draw is the mechanism's entrance. Draw itself unchanged
-  // (1.5s, power2.inOut, stagger 0.06, delay 0.15). Reduced motion:
-  // traces render whole.
+  // V19 — smooth stretch, no jerk: the pill stays mounted (no key
+  // remount) and its width animates from the old word's width to the
+  // new word's width (FLIP: measure natural, pin old, tween to new,
+  // then clear the inline width so it sizes naturally again). The
+  // pill stays centred where it is — it only stretches or shrinks,
+  // smoothly, to fit the word. The text inside swaps with a gentle
+  // fade + rise (.word-swap). Reduced motion: no width animation.
+  const pillRef = useRef<HTMLSpanElement>(null);
+  const prevWRef = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const pill = pillRef.current;
+    if (pill) prevWRef.current = pill.offsetWidth;
+  }, []);
+  useLayoutEffect(() => {
+    const pill = pillRef.current;
+    if (!pill || prevWRef.current === null) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const oldW = prevWRef.current;
+    pill.style.width = "auto";
+    const newW = pill.offsetWidth;
+    prevWRef.current = newW;
+    if (Math.abs(newW - oldW) < 1) return;
+    pill.style.width = `${oldW}px`;
+    void pill.offsetWidth; // reflow so the tween below animates
+    gsap.to(pill, {
+      width: newW,
+      duration: 0.5,
+      ease: "power2.inOut",
+      onComplete: () => gsap.set(pill, { clearProps: "width" }),
+    });
+  }, [wordIdx]);
+
+  // V19 — single build-up entrance, NO flash: the mechanism starts
+  // hidden before first paint (CSS .hero-boot on the container: the
+  // spread svg is opacity 0, the traces are dash-hidden via
+  // pathLength={1} + the boot rule, the ring is opacity 0) and builds
+  // once — the traces draw one by one, fast but smooth (~1.25s
+  // total: 0.7s each, 0.05s stagger), while the spread fades in with
+  // them. The photo ring then glitches in at ~0.9s from
+  // RingSlideshow's own entrance effect, when the design is nearly
+  // complete. NO clearProps on the draw: the inline dash styles must
+  // stay, or the .hero-boot CSS rule would hide the traces again.
+  // Reduced motion: no hiding at all, everything renders whole.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const section = sectionRef.current;
+    if (!section) return;
+    const svg = section.querySelector<SVGSVGElement>(".circuit-glow");
+    if (!svg) return;
     const ctx = gsap.context(() => {
       const traces = gsap.utils.toArray<SVGPathElement>(".circuit-trace");
       traces.forEach((p) => {
@@ -240,14 +300,9 @@ export default function Hero() {
         p.style.strokeDasharray = `${len}`;
         p.style.strokeDashoffset = `${len}`;
       });
-      gsap.to(traces, {
-        strokeDashoffset: 0,
-        duration: 1.5,
-        ease: "power2.inOut",
-        stagger: 0.06,
-        delay: 0.15,
-        clearProps: "strokeDasharray,strokeDashoffset",
-      });
+      const tl = gsap.timeline();
+      tl.to(svg, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0.1);
+      tl.to(traces, { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut", stagger: 0.05 }, 0.1);
     }, sectionRef);
     return () => ctx.revert();
   }, []);
@@ -299,10 +354,12 @@ export default function Hero() {
                 Building
               </span>{" "}
               <span
-                key={wordIdx}
-                className={`word-roll inline-block -rotate-[1.5deg] rounded-2xl px-4 py-1 whitespace-nowrap ${ROTATE_WORDS[wordIdx].pill}`}
+                ref={pillRef}
+                className={`inline-block -rotate-[1.5deg] rounded-2xl px-4 py-1 whitespace-nowrap ${ROTATE_WORDS[wordIdx].pill}`}
               >
-                {ROTATE_WORDS[wordIdx].word}
+                <span key={wordIdx} className="word-swap inline-block">
+                  {ROTATE_WORDS[wordIdx].word}
+                </span>
               </span>
             </h1>
           </Reveal>
@@ -312,7 +369,7 @@ export default function Hero() {
             V18: no Reveal wrapper any more — the spread does not scale
             in separately; the trace draw IS its entrance (one opening
             animation, merged). */}
-        <div className="hero-spread relative mx-auto mt-16 max-w-6xl overflow-hidden sm:overflow-visible lg:mt-24">
+        <div className="hero-spread hero-boot relative mx-auto mt-16 max-w-6xl overflow-hidden sm:overflow-visible lg:mt-24">
           <div className="relative left-1/2 w-[720px] -translate-x-1/2 sm:left-auto sm:w-full sm:translate-x-0">
             <CircuitSpread className="circuit-glow h-auto w-full" glitching={glitching} />
             <RingSlideshow onGlitchChange={setGlitching} />

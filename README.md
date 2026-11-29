@@ -438,6 +438,49 @@ far away.
   NEVER put a Reveal (or any transform animation) on an element that
   also carries a Tailwind translate class.
 
+## V19 — Hero boot with no flash + ring glitches in, smooth word stretch, Skills dot auto-shows (2026-11-29)
+
+User order 2026-11-29 ~14:11, four things:
+- **Hero opening, no flash:** the V18 merge was right, but for a
+  split second at load the traces were FULLY drawn, then vanished
+  and drew again — the SSR HTML renders them whole before the effect
+  runs. Now nothing is there at first: the mechanism starts hidden
+  before first paint (CSS `.hero-boot` on the spread container, under
+  `prefers-reduced-motion: no-preference` — the spread svg is opacity
+  0, the traces are dash-hidden via `pathLength={1}` on the ten bus
+  paths + the boot rule, the photo ring is opacity 0), then the
+  designs appear one by one: the traces draw (0.7s each, 0.05s
+  stagger, ~1.25s total — fast but smooth) while the spread fades in
+  with them. The draw tween keeps its inline dash styles (NO
+  clearProps) or the boot rule would re-hide the traces after the
+  draw. The photo ring glitches in at ~0.9s (RingSlideshow's own
+  entrance effect — same glitch as a photo change: ghosts + flash +
+  mechanism jolt, but the photo does NOT advance, it stays on index
+  0) when the design is nearly complete.
+- **Headline word rotator, no jerk:** the pill used to remount per
+  word (key change), so its width jumped instantly from
+  Possibilities to Ideas. Now the pill stays mounted and its width
+  animates smoothly from the old word's width to the new word's
+  width (FLIP in Hero.tsx: measure natural, pin old, GSAP tween
+  0.5s power2.inOut, then clear the inline width) — it stays
+  centred where it is and only stretches or shrinks to fit the word.
+  The text inside swaps with a gentle fade + rise (`.word-swap`).
+  The old `.word-roll` remount is unused now (kept for the record).
+- **Skills: the orbiting dot drives the centre panel:** the dot used
+  to be SMIL (no position reporting). It now travels the hexagon on
+  a rAF loop (14s, same pace) and the panel auto-shows whichever
+  skill the dot is nearest — the details follow the dot around.
+  Hover / tap still switches manually and pauses the auto-advance
+  for 6s so the chosen skill can be read; then the dot takes over
+  again. Reduced motion / phones: no orbit, manual only.
+- **Skills background, more mechanism:** a slow gear cluster
+  top-right and a panning circuit board bottom-left, very faint
+  (0.06 / 0.05), desktop only, behind the content; the two
+  CircuitCorners stay.
+- Reduced motion: the boot hiding, the ring entrance glitch, the
+  width tween and the orbit all skip — everything renders whole and
+  the panel is manual-only.
+
 ## V15 — Experience as the infographic cards + intro preloader removed (2026-11-29)
 
 User orders 2026-11-29 ~12:24 and ~12:25: the V14 checklist also did
