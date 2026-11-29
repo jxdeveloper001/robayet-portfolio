@@ -793,19 +793,21 @@ export function PhotoRing({ className = "" }: { className?: string }) {
           <stop offset="100%" stopColor="#071C49" />
         </linearGradient>
       </defs>
-      {/* V17 — JARVIS-style dial rings: the r=166 dashed ring now spins
-          slowly, a dotted r=172 ring counter-rotates with two nodes
-          orbiting on it, and a thin r=178 boundary ring frames them. */}
+      {/* V21 — segmented-arc rings (blueprint restyle, Axon AI
+          dashboard reference): the dial rings are now broken arcs
+          with gaps instead of dense dashes/dots — same motion (one
+          spins slow, one counter-rotates with two orbit nodes), a
+          different look. The thin r=178 frame stays. */}
       <circle cx="180" cy="180" r="178" stroke="#073BBD" strokeWidth="1" opacity="0.3" />
       <g className="svg-spin-slow-rev" style={{ transformOrigin: "180px 180px" }}>
-        <circle cx="180" cy="180" r="172" stroke="#16BCEB" strokeWidth="1.6" strokeDasharray="1 10" strokeLinecap="round" opacity="0.8" />
+        <circle cx="180" cy="180" r="172" stroke="#16BCEB" strokeWidth="1.6" strokeDasharray="120 150" strokeLinecap="round" opacity="0.8" />
         <circle cx="352" cy="180" r="5" fill="#073BBD" />
         <circle cx="352" cy="180" r="2" fill="#ffffff" />
         <circle cx="8" cy="180" r="5" fill="#073BBD" />
         <circle cx="8" cy="180" r="2" fill="#ffffff" />
       </g>
       <g className="svg-spin-slow" style={{ transformOrigin: "180px 180px" }}>
-        <circle cx="180" cy="180" r="166" stroke="#16BCEB" strokeWidth="2" strokeDasharray="2 8" opacity="0.5" />
+        <circle cx="180" cy="180" r="166" stroke="#16BCEB" strokeWidth="2" strokeDasharray="170 90" strokeLinecap="round" opacity="0.5" />
       </g>
       {ticks.map((t, i) => (
         <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke="#073BBD" strokeWidth={t.w} strokeLinecap="round" opacity="0.75" />
@@ -841,13 +843,15 @@ function busPath(side: "l" | "r", y: number, jogX: number, jogDy: number): strin
 }
 
 function Chip({ x, y, tone }: { x: number; y: number; tone: string }) {
+  // V21 — blueprint restyle: outline-only chip (no white fill),
+  // thinner pins — schematic, not a solid component.
   return (
     <g>
-      <rect x={x - 26} y={y - 13} width="52" height="26" rx="4" fill="#ffffff" stroke={tone} strokeWidth="2.5" />
+      <rect x={x - 26} y={y - 13} width="52" height="26" rx="4" fill="none" stroke={tone} strokeWidth="2" />
       {[-18, -6, 6, 18].map((dx) => (
         <g key={dx}>
-          <line x1={x + dx} y1={y - 13} x2={x + dx} y2={y - 20} stroke={tone} strokeWidth="2" />
-          <line x1={x + dx} y1={y + 13} x2={x + dx} y2={y + 20} stroke={tone} strokeWidth="2" />
+          <line x1={x + dx} y1={y - 13} x2={x + dx} y2={y - 20} stroke={tone} strokeWidth="1.5" />
+          <line x1={x + dx} y1={y + 13} x2={x + dx} y2={y + 20} stroke={tone} strokeWidth="1.5" />
         </g>
       ))}
       <circle cx={x - 19} cy={y - 7} r="2.4" fill={tone} />
@@ -856,69 +860,20 @@ function Chip({ x, y, tone }: { x: number; y: number; tone: string }) {
 }
 
 const SPREAD_LEFT = [
-  { y: 82, jogX: 300, jogDy: -24, tone: "#073BBD", w: 3.5 },
-  { y: 140, jogX: 340, jogDy: 18, tone: "#16BCEB", w: 3 },
-  { y: 210, jogX: 0, jogDy: 0, tone: "#073BBD", w: 4 },
-  { y: 280, jogX: 320, jogDy: -20, tone: "#16BCEB", w: 3 },
-  { y: 338, jogX: 280, jogDy: 22, tone: "#073BBD", w: 3.5 },
+  { y: 82, jogX: 300, jogDy: -24, tone: "#073BBD", w: 1.8 },
+  { y: 140, jogX: 340, jogDy: 18, tone: "#16BCEB", w: 1.8 },
+  { y: 210, jogX: 0, jogDy: 0, tone: "#073BBD", w: 1.8 },
+  { y: 280, jogX: 320, jogDy: -20, tone: "#16BCEB", w: 1.8 },
+  { y: 338, jogX: 280, jogDy: 22, tone: "#073BBD", w: 1.8 },
 ] as const;
 
 const SPREAD_RIGHT = [
-  { y: 82, jogX: 900, jogDy: 20, tone: "#16BCEB", w: 3.5 },
-  { y: 140, jogX: 0, jogDy: 0, tone: "#073BBD", w: 3 },
-  { y: 210, jogX: 860, jogDy: -18, tone: "#073BBD", w: 4 },
-  { y: 280, jogX: 880, jogDy: 22, tone: "#16BCEB", w: 3 },
-  { y: 338, jogX: 920, jogDy: -24, tone: "#073BBD", w: 3.5 },
+  { y: 82, jogX: 900, jogDy: 20, tone: "#16BCEB", w: 1.8 },
+  { y: 140, jogX: 0, jogDy: 0, tone: "#073BBD", w: 1.8 },
+  { y: 210, jogX: 860, jogDy: -18, tone: "#073BBD", w: 1.8 },
+  { y: 280, jogX: 880, jogDy: 22, tone: "#16BCEB", w: 1.8 },
+  { y: 338, jogX: 920, jogDy: -24, tone: "#073BBD", w: 1.8 },
 ] as const;
-
-/* V20 — dial readout: a small circular gauge with tick marks, a
-   sweeping needle (.dial-needle, CSS) and a tiny label inside the
-   bottom half (the needle only sweeps the top ±26°, so the label
-   never collides with it). */
-function DialReadout({
-  cx, cy, r, label, dur, delay = "0s",
-}: {
-  cx: number; cy: number; r: number; label: string; dur: string; delay?: string;
-}) {
-  const ticks = [-60, -30, 0, 30, 60].map((deg) => {
-    const a = (deg * Math.PI) / 180;
-    return {
-      x1: cx + (r - 3) * Math.sin(a),
-      y1: cy - (r - 3) * Math.cos(a),
-      x2: cx + r * Math.sin(a),
-      y2: cy - r * Math.cos(a),
-      major: deg === 0,
-    };
-  });
-  return (
-    <g>
-      <circle cx={cx} cy={cy} r={r} fill="#ffffff" stroke="#073BBD" strokeWidth="2" />
-      <circle cx={cx} cy={cy} r={r - 6} fill="none" stroke="#16BCEB" strokeWidth="1.2" strokeDasharray="2 4" opacity="0.8" />
-      {ticks.map((t, i) => (
-        <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke="#073BBD" strokeWidth={t.major ? 2.4 : 1.6} strokeLinecap="round" />
-      ))}
-      <text x={cx} y={cy + r - 7} textAnchor="middle" fontSize="8" fontFamily="monospace" letterSpacing="1" fill="#073BBD" opacity="0.7">
-        {label}
-      </text>
-      <g className="dial-needle" style={{ transformOrigin: `${cx}px ${cy}px`, animationDuration: dur, animationDelay: delay } as CSSProperties}>
-        <line x1={cx} y1={cy} x2={cx} y2={cy - r + 6} stroke="#073BBD" strokeWidth="2.4" strokeLinecap="round" />
-      </g>
-      <circle cx={cx} cy={cy} r="3" fill="#073BBD" />
-      <circle cx={cx} cy={cy} r="1.2" fill="#ffffff" />
-    </g>
-  );
-}
-
-/* V20 — hex bolt / panel screw: a white hexagon with a cyan centre
-   dot, like a board mounting screw. */
-function HexBolt({ x, y }: { x: number; y: number }) {
-  return (
-    <g>
-      <polygon points={hexPoints(x, y, 8)} fill="#ffffff" stroke="#073BBD" strokeWidth="1.8" strokeLinejoin="round" />
-      <circle cx={x} cy={y} r="2.5" fill="#16BCEB" />
-    </g>
-  );
-}
 
 export function CircuitSpread({ className = "", glitching = false }: { className?: string; glitching?: boolean }) {
   // V8: the ring no longer lives here — it is the photo's own border
@@ -947,9 +902,11 @@ export function CircuitSpread({ className = "", glitching = false }: { className
                 trace before first paint (dasharray 1, offset 1), so
                 the bus is never fully drawn for a frame at load. */}
             <path d={d} stroke={b.tone} strokeWidth={b.w} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" className="circuit-trace" pathLength={1} />
-            <path d={d} stroke="#16BCEB" strokeWidth="2.6" strokeLinecap="round" className="trace-pulse" opacity="1" style={{ animationDelay: `${i * 0.35}s` } as CSSProperties} />
-            <circle cx="40" cy={endY} r={i % 2 === 0 ? 15 : 11} fill={i % 2 === 0 ? "#073BBD" : "#16BCEB"} className="node-pulse" style={{ animationDelay: `${i * 0.5}s` } as CSSProperties} />
-            <circle cx="40" cy={endY} r="4" fill="#ffffff" />
+            <path d={d} stroke="#16BCEB" strokeWidth="1.8" strokeLinecap="round" className="trace-pulse" opacity="1" style={{ animationDelay: `${i * 0.35}s` } as CSSProperties} />
+            {/* V21 — blueprint end node: hollow ring + tiny solid
+                centre (was a big solid dot + white centre). */}
+            <circle cx="40" cy={endY} r="9" fill="#ffffff" stroke={i % 2 === 0 ? "#073BBD" : "#16BCEB"} strokeWidth="2.5" className="node-pulse" style={{ animationDelay: `${i * 0.5}s` } as CSSProperties} />
+            <circle cx="40" cy={endY} r="2.5" fill={i % 2 === 0 ? "#073BBD" : "#16BCEB"} />
           </g>
         );
       })}
@@ -960,17 +917,17 @@ export function CircuitSpread({ className = "", glitching = false }: { className
           <g key={`r${i}`}>
             {/* V19 — pathLength={1}: see the left buses above. */}
             <path d={d} stroke={b.tone} strokeWidth={b.w} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" className="circuit-trace" pathLength={1} />
-            <path d={d} stroke="#16BCEB" strokeWidth="2.6" strokeLinecap="round" className="trace-pulse" opacity="1" style={{ animationDelay: `${(i + 2) * 0.35}s` } as CSSProperties} />
-            <circle cx="1160" cy={endY} r={i % 2 === 0 ? 15 : 11} fill={i % 2 === 0 ? "#073BBD" : "#16BCEB"} className="node-pulse" style={{ animationDelay: `${(i + 1) * 0.5}s` } as CSSProperties} />
-            <circle cx="1160" cy={endY} r="4" fill="#ffffff" />
+            <path d={d} stroke="#16BCEB" strokeWidth="1.8" strokeLinecap="round" className="trace-pulse" opacity="1" style={{ animationDelay: `${(i + 2) * 0.35}s` } as CSSProperties} />
+            <circle cx="1160" cy={endY} r="9" fill="#ffffff" stroke={i % 2 === 0 ? "#073BBD" : "#16BCEB"} strokeWidth="2.5" className="node-pulse" style={{ animationDelay: `${(i + 1) * 0.5}s` } as CSSProperties} />
+            <circle cx="1160" cy={endY} r="2.5" fill={i % 2 === 0 ? "#073BBD" : "#16BCEB"} />
           </g>
         );
       })}
       {/* extra short bus, right side only (the "slight change") */}
       <g>
-        <path d="M755 168 L960 168" stroke="#16BCEB" strokeWidth="2.5" strokeLinecap="round" />
-        <path d="M755 168 L960 168" stroke="#073BBD" strokeWidth="2.6" strokeLinecap="round" className="trace-pulse" />
-        <rect x="952" y="160" width="16" height="16" rx="2" fill="#ffffff" stroke="#073BBD" strokeWidth="2" />
+        <path d="M755 168 L960 168" stroke="#16BCEB" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M755 168 L960 168" stroke="#073BBD" strokeWidth="1.8" strokeLinecap="round" className="trace-pulse" />
+        <rect x="952" y="160" width="16" height="16" rx="2" fill="none" stroke="#073BBD" strokeWidth="2" />
       </g>
 
       {/* fan traces above / below the ring */}
@@ -981,8 +938,8 @@ export function CircuitSpread({ className = "", glitching = false }: { className
         "M644 362 L700 396 L744 396",
       ].map((d, i) => (
         <g key={i}>
-          <path d={d} stroke={i % 2 === 0 ? "#073BBD" : "#16BCEB"} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />
-          <circle cx={i % 2 === 0 ? 456 : 744} cy={i < 2 ? 24 : 396} r="7" fill="#073BBD" className="node-pulse" />
+          <path d={d} stroke={i % 2 === 0 ? "#073BBD" : "#16BCEB"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />
+          <circle cx={i % 2 === 0 ? 456 : 744} cy={i < 2 ? 24 : 396} r="7" fill="#ffffff" stroke="#073BBD" strokeWidth="2" className="node-pulse" />
         </g>
       ))}
 
@@ -1115,65 +1072,13 @@ export function CircuitSpread({ className = "", glitching = false }: { className
         <circle cx="1096" cy="232" r="3.5" />
       </g>
 
-      {/* V20 — more unique mechanism detail, same JARVIS/blue-white
-          system. Everything sits in the side zones (x < 445 or
-          x > 755), clear of the centre photo ring and of the buses
-          it does not sit on. Nothing here replaces the V17 pack —
-          this adds to it: dial readouts, a meshing mini gear cluster,
-          hex bolts, data ribbons, bus labels, one more chip, and a
-          cable connector. */}
-      {/* dial readouts — gauges with sweeping needles */}
-      <DialReadout cx={390} cy={30} r={20} label="SYS" dur="3.2s" />
-      <DialReadout cx={820} cy={45} r={24} label="PWR" dur="3.8s" delay="0.6s" />
-      {/* mini gear cluster — two small gears meshing, bottom-left,
-          below the y=338 bus, left of the fan traces */}
-      <GearShape cx={330} cy={382} rTip={22} rRoot={17} teeth={7} gradId="spread-gear-grad" spinClass="svg-spin-slow" />
-      <GearShape cx={366} cy={366} rTip={20} rRoot={15} teeth={7} gradId="spread-gear-grad" spinClass="svg-spin-slow-rev" />
-      {/* hex bolts — panel screws in the four corners of the board */}
-      <HexBolt x={60} y={18} />
-      <HexBolt x={1140} y={18} />
-      <HexBolt x={60} y={402} />
-      <HexBolt x={1140} y={402} />
-      {/* data ribbons — three parallel traces each side */}
-      <g stroke="#073BBD" strokeWidth="1.6" strokeLinecap="round" opacity="0.85">
-        <line x1="64" y1="30" x2="160" y2="30" />
-        <line x1="64" y1="38" x2="160" y2="38" />
-        <line x1="64" y1="46" x2="160" y2="46" />
-      </g>
-      {[30, 38, 46].map((y) => (
-        <circle key={`rl${y}`} cx="160" cy={y} r="2.5" fill="#16BCEB" />
-      ))}
-      <g stroke="#16BCEB" strokeWidth="1.6" strokeLinecap="round" opacity="0.85">
-        <line x1="1060" y1="40" x2="1156" y2="40" />
-        <line x1="1060" y1="48" x2="1156" y2="48" />
-        <line x1="1060" y1="56" x2="1156" y2="56" />
-      </g>
-      {[40, 48, 56].map((y) => (
-        <circle key={`rr${y}`} cx="1060" cy={y} r="2.5" fill="#073BBD" />
-      ))}
-      {/* data-bus labels — mono type next to the buses */}
-      <text x="56" y="202" fontSize="11" fontFamily="monospace" letterSpacing="1.5" fill="#073BBD" opacity="0.65">
-        DATA·BUS
-      </text>
-      <text x="1060" y="205" fontSize="11" fontFamily="monospace" letterSpacing="1.5" fill="#073BBD" opacity="0.65">
-        PWR·5V
-      </text>
-      {/* one more chip, straddling the left y=210 bus (same pattern
-          as the other chips, which sit on their buses) */}
-      <Chip x={400} y={210} tone="#073BBD" />
-      {/* cable connector — socket with pins, bottom-right, below the
-          y=338 bus, left of the big gear */}
-      <g>
-        <rect x="790" y="378" width="52" height="20" rx="3" fill="#ffffff" stroke="#073BBD" strokeWidth="2" />
-        {[800, 812, 824, 836].map((x) => (
-          <line key={x} x1={x} y1="378" x2={x} y2="366" stroke="#073BBD" strokeWidth="2" />
-        ))}
-        <circle cx="796" cy="388" r="2.5" fill="#16BCEB" />
-        <circle cx="836" cy="388" r="2.5" fill="#16BCEB" />
-        <text x="850" y="392" fontSize="9" fontFamily="monospace" letterSpacing="1" fill="#073BBD" opacity="0.65">
-          J3
-        </text>
-      </g>
+      {/* V21 — the V20 additions are gone (dials, mini gear cluster,
+          hex bolts, data ribbons, bus labels, extra chip, J3
+          connector): the user did not ask for more structure, he
+          asked for the design to CHANGE. The look changes by
+          restyling what is already here (thin blueprint traces,
+          hollow-ring nodes, outline chips, segmented-arc rings) —
+          not by piling on more components. */}
     </svg>
   );
 }

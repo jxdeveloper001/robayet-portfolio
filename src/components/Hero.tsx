@@ -13,6 +13,15 @@ import { CircuitSpread, PhotoRing, Reveal, StaggerWords } from "./decor";
  *  V18: the preloader is gone, so the trace draw now starts on load as
  *  the single merged opening animation — no second sweep, no separate
  *  spread scale-in.
+ *  V21: the OLD animation is back (V17 draw, 1.5s/stagger 0.06/delay
+ *  0.15 — traces spread from behind the image out to both sides),
+ *  the photo + ring are present from the very first frame (the V19
+ *  ring glitch-in and the svg fade are deleted), and the design is
+ *  restyled to a thin "blueprint" look (thin traces, hollow-ring
+ *  nodes, outline chips, segmented-arc rings — restyled in code
+ *  from web references, never pasted in). The V20 additions (dials,
+ *  mini gears, hex bolts, ribbons, labels, J3) are removed: the user
+ *  asked for the design to CHANGE, not for more structure.
  *  V11 changes, per the user: the constellation dots are GONE (he asked
  *  for the moving dots + their hover movement removed, nothing else),
  *  and the slideshow NO LONGER pauses on hover — the glitch transition
@@ -72,30 +81,10 @@ function RingSlideshow({ onGlitchChange }: { onGlitchChange?: (g: boolean) => vo
   const indexRef = useRef(0);
   const timers = useRef<number[]>([]);
 
-  // V19 — entrance: the ring is hidden at first (.hero-boot) and
-  // glitches in once when the mechanism is nearly complete. V20 —
-  // the draw is slower now (traces finish ~1.95s), so the ring
-  // glitches in at ~1.65s instead of 0.9s. Same glitch as a photo
-  // change (ghosts + flash + mechanism jolt via onGlitchChange),
-  // but the photo does NOT advance — it stays on index 0.
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = window.setTimeout(() => {
-      const frame = frameRef.current;
-      if (frame) gsap.to(frame, { opacity: 1, duration: 0.2, ease: "power1.out" });
-      setGhostSrc(HERO_IMAGES[indexRef.current].src);
-      setGlitching(true);
-      onGlitchChange?.(true);
-      timers.current.push(
-        window.setTimeout(() => {
-          setGlitching(false);
-          setGhostSrc(null);
-          onGlitchChange?.(false);
-        }, GLITCH_TOTAL_MS),
-      );
-    }, 1650);
-    return () => window.clearTimeout(t);
-  }, [onGlitchChange]);
+  // V21 — the V19/V20 ring entrance is DELETED: the photo + ring are
+  // present from the very first frame (no glitch-in, no fade, no
+  // blur — the user said the image must be there from the start).
+  // The normal 5s glitch (advance, below) stays exactly as before.
 
   useEffect(() => {
     setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -277,31 +266,25 @@ export default function Hero() {
     });
   }, [wordIdx]);
 
-  // V19 — single build-up entrance, NO flash: the mechanism starts
-  // hidden before first paint (CSS .hero-boot on the container: the
-  // spread svg is opacity 0, the traces are dash-hidden via
-  // pathLength={1} + the boot rule, the ring is opacity 0) and builds
-  // once — the traces draw one by one, while the spread fades in
-  // with them. The photo ring then glitches in when the design is
-  // nearly complete (RingSlideshow's own entrance effect). NO
+  // V21 — the OLD animation is back, exactly as it was (V17): the
+  // traces spread from behind the image (the ring) out to both
+  // sides — busPath starts at the ring (M445/M755) and ends at the
+  // outer edge (L40/L1160), so the draw (dashoffset len → 0) grows
+  // each line outward from the centre, one by one (1.5s each,
+  // stagger 0.06, delay 0.15 — the V17 parameters). At first only
+  // short stubs near the ring are visible, so the design looks
+  // faint, then it fills in — "halka halka, pore aste aste metal
+  // theke duipase choriye jay". The image + ring are present from
+  // the very first frame (the V19/V20 ring entrance is deleted).
+  // The spread svg is NOT hidden any more (the V19/V20 svg fade is
+  // gone) — the details are visible from frame 1 as in V17, and
+  // only the traces are dash-hidden before first paint (CSS
+  // .hero-boot + pathLength={1}), so there is no flash. NO
   // clearProps on the draw: the inline dash styles must stay, or
-  // the .hero-boot CSS rule would hide the traces again.
-  // V20 — the V19 draw read as a plain fade-in, not a drawing:
-  // the 0.6s svg fade masked it and the 0.05s stagger made all ten
-  // traces draw almost together (~1.25s total). Now the svg fades
-  // in FAST (0.25s) so it is fully visible before the drawing
-  // starts, and the traces draw SLOWER with a real stagger (0.75s
-  // each, 0.1s stagger, ~1.95s total) — each trace is seen drawing
-  // in turn, a visible cascade, and the ring glitches in at ~1.65s
-  // when the design is nearly complete. Same no-flash boot, same
-  // single draw, never redraws. Reduced motion: no hiding at all,
-  // everything renders whole.
+  // the .hero-boot CSS rule would hide the traces again. Reduced
+  // motion: no hiding at all, everything renders whole.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const section = sectionRef.current;
-    if (!section) return;
-    const svg = section.querySelector<SVGSVGElement>(".circuit-glow");
-    if (!svg) return;
     const ctx = gsap.context(() => {
       const traces = gsap.utils.toArray<SVGPathElement>(".circuit-trace");
       traces.forEach((p) => {
@@ -309,9 +292,13 @@ export default function Hero() {
         p.style.strokeDasharray = `${len}`;
         p.style.strokeDashoffset = `${len}`;
       });
-      const tl = gsap.timeline();
-      tl.to(svg, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0.05);
-      tl.to(traces, { strokeDashoffset: 0, duration: 0.75, ease: "power2.inOut", stagger: 0.1 }, 0.3);
+      gsap.to(traces, {
+        strokeDashoffset: 0,
+        duration: 1.5,
+        ease: "power2.inOut",
+        stagger: 0.06,
+        delay: 0.15,
+      });
     }, sectionRef);
     return () => ctx.revert();
   }, []);
@@ -377,7 +364,10 @@ export default function Hero() {
         {/* circuit spread with the photo slideshow in the centre ring.
             V18: no Reveal wrapper any more — the spread does not scale
             in separately; the trace draw IS its entrance (one opening
-            animation, merged). */}
+            animation, merged).
+            V21: the draw is the OLD one again (V17 params) and the
+            photo + ring are there from the very first frame — no
+            glitch-in, no fade. */}
         <div className="hero-spread hero-boot relative mx-auto mt-16 max-w-6xl overflow-hidden sm:overflow-visible lg:mt-24">
           <div className="relative left-1/2 w-[720px] -translate-x-1/2 sm:left-auto sm:w-full sm:translate-x-0">
             <CircuitSpread className="circuit-glow h-auto w-full" glitching={glitching} />

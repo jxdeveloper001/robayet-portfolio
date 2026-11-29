@@ -432,22 +432,6 @@ body {
 .led-blink {
   animation: led-blink 1.6s linear infinite;
 }
-/* V20 — dial needle sweep: the gauge needles rock gently ±26°
-   around 12 o'clock (transform-origin is set inline in px, in
-   view-box coords, like the other SVG spins). Duration/delay are
-   set inline per dial so the two needles stay out of phase. */
-@keyframes dial-sweep {
-  0%,
-  100% {
-    transform: rotate(-26deg);
-  }
-  50% {
-    transform: rotate(26deg);
-  }
-}
-.dial-needle {
-  animation: dial-sweep 3.2s ease-in-out infinite;
-}
 @keyframes glitch-flash {
   0% {
     opacity: 0.55;
@@ -792,34 +776,29 @@ body {
 .svg-spin-med {
   animation: spin-slow 18s linear infinite;
 }
-/* V7 — soft blue glow over the hero circuit pattern */
+/* V7 — soft blue glow over the hero circuit pattern.
+   V21 — blueprint restyle: one soft shadow only (was a heavy
+   double glow) — the thin traces read as a schematic, not neon. */
 .circuit-glow {
-  filter: drop-shadow(0 0 10px rgba(22, 188, 235, 0.45)) drop-shadow(0 0 3px rgba(7, 59, 189, 0.4));
+  filter: drop-shadow(0 0 6px rgba(22, 188, 235, 0.22));
 }
 
-/* V19 — hero boot state: the mechanism starts hidden and builds up
-   once on load — the spread svg is opacity 0, the traces are
-   dash-hidden (pathLength={1} in decor.tsx: dasharray 1 + offset 1
-   puts the whole path in the dash gap), and the photo ring is
-   opacity 0. GSAP (Hero.tsx) fades the svg in while the traces draw
-   one by one, and the ring glitches in when the design is nearly
-   complete. The rules live under no-preference so reduced motion
-   still renders everything whole, and the draw tween keeps its
-   inline dash styles (no clearProps) so this rule can't re-hide
-   the traces after the draw.
-   V20 — the draw is slower and visibly staggered (0.75s per trace,
-   0.1s stagger, svg fade 0.25s, ring glitch-in ~1.65s); the boot
-   rules themselves are unchanged. */
+/* V21 — hero boot state: ONLY the traces start hidden before
+   first paint (dasharray 1 + offset 1 via pathLength={1} in
+   decor.tsx puts the whole path in the dash gap), so the old
+   animation can draw them one by one from behind the image
+   outward — and nothing else is hidden. The V19/V20 rules that
+   hid the whole spread svg and the photo ring are DELETED: the
+   details are visible from frame 1 as in V17, and the photo +
+   ring are present from the very first frame (no glitch-in, no
+   fade). The draw tween keeps its inline dash styles (no
+   clearProps) so this rule can't re-hide the traces after the
+   draw. The rule lives under no-preference so reduced motion
+   still renders everything whole. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-boot .circuit-glow {
-    opacity: 0;
-  }
   .hero-boot .circuit-trace {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-  }
-  .hero-boot .ring-slideshow {
-    opacity: 0;
   }
 }
 
@@ -1088,7 +1067,6 @@ body {
   .svg-spin-med,
   .hero-spread-glitch,
   .led-blink,
-  .dial-needle,
   .glitching .glitch-flash,
   .glow-conic,
   .liquid-header::before,

@@ -537,6 +537,70 @@ no rush, but do it well.
   none` list with the rest; the boot hiding, ring entrance glitch
   and orbit still skip.
 
+## V21 — OLD animation back for real + hero design changed to a "blueprint" look (2026-11-29)
+
+User order 2026-11-29 ~15:14, in chat, angry — V20 still got it
+wrong: how many times must he say it, bring back the animation that
+was there BEFORE. The old one: the design starts faint, then the
+lines slowly spread out to both sides from behind the image (the
+middle) — and the design stays as it was. The image must be there
+from the very first frame — NOT blurred in later, NOT glitched in
+later (the normal 5s glitch stays, it just must not be how the
+photo ARRIVES). And "make the design better" did NOT mean add more
+and more structure — change the design a bit, make it a different
+kind, more unique. He also said: actually go and look at Pinterest
+and see, there are good designs there.
+- **Old animation, restored exactly:** the bus paths start at the
+  ring (M445/M755) and end at the outer edges (L40/L1160), so the
+  draw (dashoffset len → 0) grows each line FROM behind the image
+  outward to both sides — that IS the old animation, and his
+  memory of it was right. Restored with the V17 parameters (1.5s,
+  stagger 0.06, delay 0.15) and NO svg fade (the V19/V20 fades
+  masked the drawing). At first only short stubs near the ring are
+  visible, so the design looks faint, then it fills in — "halka
+  halka, pore aste aste choriye jay". The no-flash fix stays: only
+  the traces are dash-hidden before first paint (CSS `.hero-boot`
+  + `pathLength={1}` + no clearProps), so the draw runs once and
+  never redraws. The svg is visible from frame 1 (the V19/V20
+  opacity-0 rule is deleted), the details are visible from frame 1
+  as in V17, and the photo + ring are present from the very first
+  frame — the V19 ring glitch-in entrance is DELETED (the normal
+  5s glitch + photo swap are untouched).
+- **Design changed, not added to:** the V20 additions are REMOVED
+  (DialReadout + HexBolt components deleted, dials, mini gear
+  cluster, hex bolts, data ribbons, bus labels, extra chip, J3
+  connector gone; the dial-needle CSS is gone too). The look
+  changes by RESTYLING what is already here — a thin "blueprint /
+  schematic" direction, rebuilt in code from web references (see
+  below), never pasted in: traces 3–4px → 1.8px uniform; the heavy
+  double glow → one soft shadow; bus end nodes are now HOLLOW
+  rings (white fill + tone stroke + tiny solid centre) instead of
+  big solid dots; chips are outline-only (no white fill, thinner
+  pins); the photo ring's dense dashed/dotted dial rings are now
+  SEGMENTED ARCS with gaps (dasharray "170 90" / "120 150") that
+  spin the same way, with the two orbit nodes kept; fan traces and
+  the short extra bus thinned to match. Same layout, same V17 pack
+  (gears, chips, capacitors, diode, vias, grounds, LEDs, signal
+  dots, resistor, clusters), same colours, same motion — a
+  different look, not more stuff.
+- **References actually looked at (inspiration only, in
+  `~/workspace/robayet-verify/v21-refs/`, never copied into the
+  site):** Vecteezy minimal circuit-board pattern on white (thin
+  light-blue traces, 45° jogs, hollow circles + solid dots, no
+  glow — the blueprint language); SYNOVA's Instagram circuit
+  graphic (three parallel thin traces, sharp diagonal bend, hollow
+  endpoints, on white); Axon's AI control dashboard (central
+  circle framed by segmented arcs + tick marks — the ring motif);
+  Devault's Prism Orchestrator design tokens (pristine white, 2–3
+  hues max, thin refined lines, restraint); the VibeCurb Awwwards
+  hero pipeline (single focal point, extreme whitespace, tight
+  palette). What came from them: thin traces, hollow endpoints,
+  outline chips, segmented-arc rings, lighter glow. What stayed
+  ours: the spreading layout, the V17 pack, the colours, the
+  glitch, the photos.
+- Skills is UNCHANGED in V21 (the user did not mention it this
+  time; the V20 background stays).
+
 ## V15 — Experience as the infographic cards + intro preloader removed (2026-11-29)
 
 User orders 2026-11-29 ~12:24 and ~12:25: the V14 checklist also did
