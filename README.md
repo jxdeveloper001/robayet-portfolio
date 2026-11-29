@@ -316,6 +316,38 @@ Full rebuild (after his yes on the sample): Blur Fade-style GSAP
 section entrances, Hero Parallax for Projects, Decrypt headings,
 Sonar Grid accent, Lamp navy band where it fits.
 
+## V15 — Experience as the infographic cards + intro preloader removed (2026-11-29)
+
+User orders 2026-11-29 ~12:24 and ~12:25: the V14 checklist also did
+not look good — rebuild Experience like the new infographic image
+("Infographic Template Design"), with proper hover animation on the
+contents; and remove the intro animation ("Robayet robotics
+portfolio") so the website shows directly.
+- **Experience (infographic clone, code, never pasted):** four cards in
+  one row (2 on tablet, 1 on phone). Each card is white with a coloured
+  panel behind it, offset up-right so it peeks at the top, the right
+  side and the bottom-right corner; inside, a line icon at the top, the
+  step title in uppercase, small centred text, and a coloured circle
+  with the number at the bottom. Colours are the image's own four —
+  blue #4A6CF7, teal #1FA8B5, purple #8B5CF6, pink #EC4899 — not the
+  blue-only palette, because the design is the image's. Same four CV
+  steps, same texts; headline centred on top, one line; plain white
+  background; avatar sign-off stays below. The V14 checklist pill
+  cards, dotted connectors and left/right entrance are gone.
+- **Hover (proper):** card lifts (-translate-y-2) with a deeper shadow,
+  the backing slides further out (-top-4 / -right-4), the icon grows
+  125% + tilts -6° and takes the card's colour, the number circle grows
+  110%, the title takes the card's colour — all 500ms
+  cubic-bezier(0.22,1,0.36,1). Headless Chrome cannot exercise hover
+  (hover:hover = false), so it is proven by the rules in the built CSS
+  and the user checks it on his laptop.
+- **Intro preloader REMOVED:** `<Preloader />` is out of layout.tsx —
+  the site shows directly on load, no navy curtain, no "ROBAYET"
+  letters. The hero's circuit-trace draw already had a 2.5s fallback
+  if `robayet:ready` never fires, so nothing hangs. Preloader.tsx stays
+  in the repo unused (no delete tool in the MCP list; web-UI delete if
+  wanted).
+
 ## V14 — Experience as the checklist clone + bigger hero gap (2026-11-29)
 
 User order 2026-11-29 ~12:05, in Bengali: the V13 hexagon output did

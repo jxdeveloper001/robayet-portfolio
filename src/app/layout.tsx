@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo, Caveat, Inter } from "next/font/google";
 import "./globals.css";
-import Preloader from "@/components/Preloader";
 import SmoothScroll from "@/components/SmoothScroll";
 
 const display = Archivo({
@@ -44,7 +43,6 @@ export default function RootLayout(props: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${hand.variable}`}>
       <body className="antialiased">
-        <Preloader />
         <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>
