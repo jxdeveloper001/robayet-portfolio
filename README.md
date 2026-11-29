@@ -316,6 +316,40 @@ Full rebuild (after his yes on the sample): Blur Fade-style GSAP
 section entrances, Hero Parallax for Projects, Decrypt headings,
 Sonar Grid accent, Lamp navy band where it fits.
 
+## V12 — Experience as the skale pinned-notes clone (2026-11-29)
+
+User order 2026-11-29 ~11:34, with his reference image (skale, "How to
+Build Trust on Your Website", 5 pinned notes on lined paper): rebuild the
+whole Experience section same-to-same as the image, content + heading +
+colours ours, as perfect a clone as possible, take the time it needs.
+- Recreated IN CODE, never pasted: the uploaded JPG stays out of the
+  repo (V3 rule — references are recreated, not pasted). Lined paper via
+  `.paper-lines` (globals.css, repeating-linear-gradient, 30px rules).
+  Cards are divs, pins are radial-gradient CSS circles, the dashed curve
+  is an SVG path.
+- Header: RH monogram in the reference's logo slot, headline "How I grew
+  from a member to a leader." CENTRED on ONE line (27px mobile → 40px lg
+  → 46px xl, lg:whitespace-nowrap), navy + royal span kept; the sub
+  ("Four steps...") kept, centred. The "My Journey" eyebrow pill is
+  gone — the image has none.
+- The 4 steps (same CV facts, same texts): pinned white cards
+  (320px, alternating -2°/+2.5° tilts, hover lifts + straightens) with a
+  glossy pushpin on top and a pastel inner panel holding a handwritten
+  (Caveat) number, bold title and small text. Reference tints/pins
+  mapped to OUR palette: royal tint + royal pin (01, 04), cyan tint +
+  cyan pin (02), navy tint + navy pin (03).
+- Zigzag (desktop): absolute positions in a max-w-6xl, 880px-tall stage
+  — 01 left, 02 right, 03 left, 04 right — joined by a dashed SVG curve
+  (grey, dasharray 7 9) behind the cards. Mobile: cards stack centred
+  with a vertical dashed line down the middle behind them.
+- Bottom sign-off (the image's avatar + caption): Robayet's own photo
+  (hero-1.jpg, already in the repo) in a 64px circle + "Your robotics
+  partner." ("robotics partner." in royal). The old "Ready for the next
+  challenge!" note is gone — the avatar sign-off replaces it.
+- Gone with the old design: the 4-column grid, the DashedPath import
+  (it never drew; the export stays in decor.tsx, unused), the step
+  icons (the image's cards have none).
+
 ## V11 — hero cleanup + About removed + oval header (2026-11-29)
 
 User order 2026-11-29 ~11:01, in his own words: remove the hero's moving

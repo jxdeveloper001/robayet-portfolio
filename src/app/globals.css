@@ -753,6 +753,18 @@ body {
   }
 }
 
+/* V12 — lined notebook paper for the Experience section (the skale
+   reference): faint horizontal rules every 30px across the section. */
+.paper-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 29px,
+    rgba(100, 116, 139, 0.13) 29px,
+    rgba(100, 116, 139, 0.13) 30px
+  );
+}
+
 /* V11 — hero intro shine: a light band sweeps across the intro text
    every 6s, then rests. Pure background-position animation — the text
    never moves, resizes, or reflows, so the layout can't shift.
