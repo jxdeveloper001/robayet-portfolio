@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2, Mail, Phone, Send } from "lucide-react";
 import { SITE } from "@/data/site";
-import { Blob, BotDoodle, CircuitRing, Dots, EyebrowPill, Gear, Parallax, Reveal, Sparkle } from "./decor";
+import { Blob, BotDoodle, CircuitRing, Dots, EyebrowPill, Gear, Reveal, Sparkle } from "./decor";
 import SonarGrid from "./SonarGrid";
 
 type Status = "idle" | "loading" | "success" | "error";
@@ -55,10 +55,12 @@ export default function Contact() {
       {/* V9 — sonar grid background (21st.dev Sonar Grid language):
           pointer/tap sends rings out, dots light up as a ring passes. */}
       <SonarGrid className="pointer-events-none absolute inset-0 h-full w-full opacity-60" />
-      {/* circuit-ring artwork, drawn in code, floating + glowing beside the form — V4: lighter */}
-      <Parallax speed={-0.06} className="absolute -left-16 top-24 hidden w-[260px] opacity-60 lg:block">
+      {/* circuit-ring artwork, drawn in code, floating + glowing beside the form — V4: lighter.
+          V22 — it stays put: the Parallax wrapper is gone, so it no
+          longer drifts from its place while scrolling. */}
+      <div className="absolute -left-16 top-24 hidden w-[260px] opacity-60 lg:block">
         <CircuitRing className="h-auto w-full" />
-      </Parallax>
+      </div>
       <Blob className="absolute -right-20 -bottom-16 h-72 w-72 opacity-70" />
       <Dots className="absolute top-12 right-8 hidden h-24 w-32 lg:block" />
       <Gear className="pointer-events-none absolute right-[38%] bottom-10 hidden h-24 w-24 opacity-40 lg:block" spin="rev" />

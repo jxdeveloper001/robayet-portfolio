@@ -537,6 +537,78 @@ no rush, but do it well.
   none` list with the rest; the boot hiding, ring entrance glitch
   and orbit still skip.
 
+## V22 — Phone fixes: animation you can actually see, nothing on top of anything, decor stays put, rotator background first (2026-11-29)
+
+User order 2026-11-29 ~18:38, in chat, very angry — V21 made it
+WORSE: the structure is worse than before, one thing sits on top
+of another, and the animation still isn't fixed at all; fix it and
+build it properly. Then a second message: many layouts are wrong —
+the mechanism-type designs in other places move from their place
+when you scroll, fix that, and fix the other UI/layout bugs; and
+the hero heading, when the word gets bigger or smaller, the text
+stays at the old size for a while — the BACKGROUND size should
+change first — and on a phone, when it gets bigger it must not
+drop down below.
+- **The animation is visible now.** The draw started on mount +
+  0.15s with a 0.06 stagger, so all ten traces drew almost
+  together while the page was still loading — by the time he
+  looked, the lines were already there (the device-browser check
+  on his phone showed complete lines at load and identical lines
+  after 3s). Now it waits 1s until the hero has settled, then
+  draws one by one, slowly (1.6s each, 0.2s stagger — last done
+  ~4.4s), each line visibly growing from behind the image outward.
+  Same no-flash boot (CSS `.hero-boot` + `pathLength={1}`, no
+  clearProps), same old spread-from-the-centre geometry.
+- **Nothing sits on top of anything any more.** (a) The buses
+  started at M445/M755, INSIDE the photo ring's r=158/166/172
+  arcs, so every bus cut across the ring — now they start at the
+  ring frame (M422/M778, r=178) and only touch it; the short bus
+  (755→778), the fan traces (they left from on top of the spinning
+  arc, r=158 → now from the frame, y=39/381) and the signal-dot
+  paths (445/755→422/778) moved with them. (b) The nav pill's
+  see-through liquid-glass background let the hero photo show
+  through it while scrolling (the device-browser check caught the
+  pill splitting the photo with the dark suit faintly visible
+  behind "ROBAYET HOSSAIN") — now the pill background is solid
+  white; shape, border, shadow and sheen are untouched.
+- **The decor stays put while scrolling.** The mechanism art in
+  Projects (2× GearCluster), Education (CircuitCorner), Contact
+  (CircuitRing) and Achievements (CircuitRing) was wrapped in
+  `<Parallax>` (speed 0.06–0.08), which translated it vertically
+  with the scroll — the "scroll korle nijer jaga theke shore jay".
+  The wrappers are gone (plain absolute divs, same classes); the
+  artwork is identical, it just doesn't drift any more. The
+  `Parallax` component stays in decor.tsx unused.
+- **Rotator: background first, then text.** Before (V19), the text
+  swapped first and the pill stretched after (0.5s FLIP), so a long
+  word sat in a short pill — and on a phone the pill dropped below
+  "Building" (measured at 390px: "Building" 142px + "Possibilities."
+  pill 252px = 402px in a 350px column). Now the old text fades
+  out (0.15s), the pill tweens to the NEW word's width measured in
+  a hidden twin (same font + padding), and only then do the new
+  text and the pill colour swap in. And the mobile headline is
+  30px (was 36px) with tighter pill padding (px-3, sm:px-4), so
+  the longest word fits on one line beside "Building" (~327px) —
+  it never drops below. Desktop sizes are untouched.
+- **Mobile hero gaps tightened.** The phone check showed a big
+  dead white stretch between the photo and the "Meet Robayet"
+  intro: the spread gap is 40px on phones (was 64px) and the intro
+  gap is 64px (was 138px). Desktop keeps 96px / 138px.
+- **Signal dots** now start at 5s (after the draw finishes ~4.4s)
+  instead of 2.5s, so no dot floats over an undrawn bus.
+- **Words stopped running together.** The phone check also caught
+  headings reading as one word — "YourRobotics", "thatpower",
+  "mostsuccessful", "©2026Robayet". Measured: Archivo's space
+  glyph is narrow and `tracking-tight` eats into it, so the gaps
+  were 2–3px in the hero h2 and 6–8px in the 48px section
+  headings. `word-spacing: 0.12em` on h1/h2/h3/footer restores
+  clear gaps between words without loosening the tight
+  letterforms. (The hero photo alts were checked too — they are
+  already one per pose: front three-quarter, profile, arms
+  crossed; only the active slide exposes its alt, which is
+  correct.)
+- Skills is UNCHANGED in V22 (its decor was never in Parallax).
+
 ## V21 — OLD animation back for real + hero design changed to a "blueprint" look (2026-11-29)
 
 User order 2026-11-29 ~15:14, in chat, angry — V20 still got it

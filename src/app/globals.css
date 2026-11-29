@@ -640,6 +640,19 @@ body {
   animation: word-swap-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* V22 — word gaps: Archivo's space glyph is narrow and tracking-tight
+   eats into it, so words in the display headings nearly touched
+   ("YourRobotics", "thatpower" — measured 2–3px in the hero h2,
+   6–8px in the 48px section headings, footer 3–4px). Word spacing
+   restores clear gaps between words without loosening the tight
+   letterforms inside each word. */
+h1,
+h2,
+h3,
+footer {
+  word-spacing: 0.12em;
+}
+
 /* Dialog morph (Roman video): the panel zooms in from 0.94 + un-blurs
    while the backdrop fades — an expanding detail view, not a plain fade. */
 @keyframes dialog-pop {
@@ -978,9 +991,14 @@ body {
 /* V13 — liquid-glass header pill: a watery white/cyan gradient,
    heavy blur + saturation, a glassy top highlight, and a slow light
    sheen drifting across the pill like light on water. The sheen is a
-   ::before layer, so the nav's own content is untouched. */
+   ::before layer, so the nav's own content is untouched.
+   V22 — the background is SOLID white now: the old 0.58–0.86 alpha
+   let the hero photo show through the pill when it scrolled
+   underneath (the "ektar opore ekta" the user saw on his phone) —
+   a sticky bar must read as a bar, not a window. Shape, border,
+   shadow and sheen are untouched. */
 .liquid-header {
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0.78) 0%, rgba(221, 247, 255, 0.62) 35%, rgba(255, 255, 255, 0.86) 60%, rgba(221, 247, 255, 0.58) 100%);
+  background: linear-gradient(115deg, #ffffff 0%, #f2fbff 35%, #ffffff 60%, #f2fbff 100%);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   backdrop-filter: blur(18px) saturate(1.5);
   border: 1px solid rgba(255, 255, 255, 0.75);

@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import { ArrowRight, Award, CalendarDays, MapPin, ShieldAlert } from "lucide-react";
 import { ACHIEVEMENTS, HERO_IMAGES, PROJECTS } from "@/data/site";
-import { CircuitRing, Dots, EyebrowPill, Gear, Parallax, Reveal, Sparkle, WavyLines } from "./decor";
+import { CircuitRing, Dots, EyebrowPill, Gear, Reveal, Sparkle, WavyLines } from "./decor";
 import ExpandableBentoGrid, { type BentoItem } from "./ExpandableBentoGrid";
 
 /** V10 — the tilted pastel achievement cards are now a Vengeance UI
@@ -72,9 +72,11 @@ export default function Achievements() {
       <WavyLines className="pointer-events-none absolute top-6 right-0 hidden w-[340px] opacity-[0.14] lg:block" />
       <Sparkle float className="absolute top-20 right-[12%] hidden h-6 w-6 lg:block" />
       <Gear className="pointer-events-none absolute -left-8 bottom-40 hidden h-24 w-24 opacity-50 lg:block" spin="rev" />
-      <Parallax speed={0.07} className="absolute -right-14 bottom-8 hidden w-[280px] opacity-60 lg:block">
+      {/* V22 — the ring stays put: the Parallax wrapper is gone, so it
+          no longer drifts from its place while scrolling. */}
+      <div className="absolute -right-14 bottom-8 hidden w-[280px] opacity-60 lg:block">
         <CircuitRing className="h-auto w-full" />
-      </Parallax>
+      </div>
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         {/* Collage panel — the testimonials reference, rebuilt with his photos */}

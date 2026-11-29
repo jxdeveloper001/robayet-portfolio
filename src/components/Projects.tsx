@@ -6,7 +6,7 @@ import { ArrowUpRight, X } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PROJECTS } from "@/data/site";
-import { EyebrowPill, GearCluster, Parallax, Reveal, Sparkle } from "./decor";
+import { EyebrowPill, GearCluster, Reveal, Sparkle } from "./decor";
 import GlowBorderCard from "./GlowBorderCard";
 import { scrollToElement } from "@/lib/lenis";
 
@@ -65,13 +65,15 @@ export default function Projects() {
 
   return (
     <section id="projects" className="relative scroll-mt-20 overflow-hidden bg-white py-20 lg:py-28">
-      {/* meshing gears, drawn in code, at the section corners */}
-      <Parallax speed={-0.06} className="absolute -top-16 -right-16 hidden w-[260px] opacity-70 lg:block">
+      {/* meshing gears, drawn in code, at the section corners. V22 —
+          they stay PUT now: the Parallax wrappers are gone, so the
+          gears no longer drift from their place while scrolling. */}
+      <div className="absolute -top-16 -right-16 hidden w-[260px] opacity-70 lg:block">
         <GearCluster className="h-auto w-full" />
-      </Parallax>
-      <Parallax speed={0.08} className="absolute -bottom-20 -left-20 hidden w-[220px] opacity-60 lg:block">
+      </div>
+      <div className="absolute -bottom-20 -left-20 hidden w-[220px] opacity-60 lg:block">
         <GearCluster className="h-auto w-full" />
-      </Parallax>
+      </div>
       <Sparkle float className="absolute top-24 right-[30%] hidden h-6 w-6 lg:block" />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">

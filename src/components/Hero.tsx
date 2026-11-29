@@ -22,6 +22,24 @@ import { CircuitSpread, PhotoRing, Reveal, StaggerWords } from "./decor";
  *  from web references, never pasted in). The V20 additions (dials,
  *  mini gears, hex bolts, ribbons, labels, J3) are removed: the user
  *  asked for the design to CHANGE, not for more structure.
+ *  V22: the V21 build was still wrong on his phone, and he said so
+ *  plainly — the structure was worse, things sat on top of each
+ *  other, and the animation still wasn't fixed. What the phone
+ *  check (device browser) + the code showed: (1) the draw started
+ *  on mount, so it was over before he looked — now it waits 1s
+ *  and draws one by one, slowly (1.6s, stagger 0.2); (2) the
+ *  buses started inside the ring's arcs (M445/M755) and cut across
+ *  them — now they start at the ring frame (M422/M778); (3) the
+ *  see-through nav pill let the photo show through while scrolling
+ *  — now its background is solid white; (4) the rotator swapped
+ *  the text first and stretched the pill after, so the long word
+ *  dropped below "Building" on a phone — now the pill resizes
+ *  first and the text swaps after, and the mobile headline is
+ *  30px so the longest word fits on one line; (5) the mechanism
+ *  decor in Projects / Education / Contact / Achievements drifted
+ *  on scroll (Parallax wrappers) — now it stays put; (6) the
+ *  mobile hero had a big dead gap between the photo and the intro
+ *  — the mobile gaps are tightened (desktop untouched).
  *  V11 changes, per the user: the constellation dots are GONE (he asked
  *  for the moving dots + their hover movement removed, nothing else),
  *  and the slideshow NO LONGER pauses on hover — the glitch transition
@@ -221,6 +239,11 @@ function RingSlideshow({ onGlitchChange }: { onGlitchChange?: (g: boolean) => vo
 
 export default function Hero() {
   const [wordIdx, setWordIdx] = useState(0);
+  // V22 — the word actually SHOWN. wordIdx is the target; the pill
+  // (background) resizes to the new word FIRST, and only then does
+  // displayWord change — so the new text never sits in the old-size
+  // pill. The user's order: "age background er size change hobe".
+  const [displayWord, setDisplayWord] = useState(0);
   // V17 — the glitch state lives here so the mechanism shakes WITH the
   // photo: RingSlideshow reports each glitch, Hero passes it to the
   // CircuitSpread, which jolts for the same 580ms (system-error shake).
@@ -234,55 +257,54 @@ export default function Hero() {
     return () => window.clearInterval(id);
   }, []);
 
-  // V19 — smooth stretch, no jerk: the pill stays mounted (no key
-  // remount) and its width animates from the old word's width to the
-  // new word's width (FLIP: measure natural, pin old, tween to new,
-  // then clear the inline width so it sizes naturally again). The
-  // pill stays centred where it is — it only stretches or shrinks,
-  // smoothly, to fit the word. The text inside swaps with a gentle
-  // fade + rise (.word-swap). Reduced motion: no width animation.
+  // V22 — background first, text second: when the word changes, the
+  // old text fades out fast, the pill tweens to the NEW word's width
+  // (measured in a hidden twin with the same font + padding), and
+  // only then do the new text and the pill's colour swap in. Before
+  // (V19), the text swapped first and the pill stretched after — so
+  // a long word sat in a short pill, and on a phone the pill dropped
+  // below "Building". Reduced motion: swap at once, no animation.
   const pillRef = useRef<HTMLSpanElement>(null);
-  const prevWRef = useRef<number | null>(null);
+  const measureRef = useRef<HTMLSpanElement>(null);
+  const firstRunRef = useRef(true);
   useLayoutEffect(() => {
+    if (firstRunRef.current) {
+      firstRunRef.current = false;
+      return;
+    }
     const pill = pillRef.current;
-    if (pill) prevWRef.current = pill.offsetWidth;
-  }, []);
-  useLayoutEffect(() => {
-    const pill = pillRef.current;
-    if (!pill || prevWRef.current === null) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const oldW = prevWRef.current;
-    pill.style.width = "auto";
-    const newW = pill.offsetWidth;
-    prevWRef.current = newW;
-    if (Math.abs(newW - oldW) < 1) return;
-    pill.style.width = `${oldW}px`;
-    void pill.offsetWidth; // reflow so the tween below animates
-    gsap.to(pill, {
-      width: newW,
-      duration: 0.5,
-      ease: "power2.inOut",
-      onComplete: () => gsap.set(pill, { clearProps: "width" }),
+    const measure = measureRef.current;
+    if (!pill || !measure) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDisplayWord(wordIdx);
+      return;
+    }
+    measure.textContent = ROTATE_WORDS[wordIdx].word;
+    const newW = measure.offsetWidth;
+    const oldW = pill.offsetWidth;
+    const text = pill.querySelector(".word-swap") as HTMLElement | null;
+    const tl = gsap.timeline();
+    if (text) tl.to(text, { opacity: 0, duration: 0.15, ease: "power1.out" });
+    if (Math.abs(newW - oldW) >= 1) {
+      tl.to(pill, { width: newW, duration: 0.45, ease: "power2.inOut" }, "<");
+    }
+    tl.add(() => {
+      setDisplayWord(wordIdx);
+      gsap.set(pill, { clearProps: "width" });
     });
+    return () => {
+      tl.kill();
+    };
   }, [wordIdx]);
 
-  // V21 — the OLD animation is back, exactly as it was (V17): the
-  // traces spread from behind the image (the ring) out to both
-  // sides — busPath starts at the ring (M445/M755) and ends at the
-  // outer edge (L40/L1160), so the draw (dashoffset len → 0) grows
-  // each line outward from the centre, one by one (1.5s each,
-  // stagger 0.06, delay 0.15 — the V17 parameters). At first only
-  // short stubs near the ring are visible, so the design looks
-  // faint, then it fills in — "halka halka, pore aste aste metal
-  // theke duipase choriye jay". The image + ring are present from
-  // the very first frame (the V19/V20 ring entrance is deleted).
-  // The spread svg is NOT hidden any more (the V19/V20 svg fade is
-  // gone) — the details are visible from frame 1 as in V17, and
-  // only the traces are dash-hidden before first paint (CSS
-  // .hero-boot + pathLength={1}), so there is no flash. NO
-  // clearProps on the draw: the inline dash styles must stay, or
-  // the .hero-boot CSS rule would hide the traces again. Reduced
-  // motion: no hiding at all, everything renders whole.
+  // V22 — the draw must be SEEN. Before (V17–V21) it started on
+  // mount + 0.15s with a 0.06 stagger, so all ten traces drew almost
+  // together while the page was still loading — by the time the user
+  // looked, the lines were already there ("animation thik hoi nai").
+  // Now it waits 1s until the hero has settled, then draws one by
+  // one, slowly (1.6s each, 0.2s stagger — last done ~4.4s), each
+  // line visibly growing from behind the image outward. Same
+  // no-flash boot (CSS .hero-boot + pathLength={1}, no clearProps).
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
@@ -294,10 +316,10 @@ export default function Hero() {
       });
       gsap.to(traces, {
         strokeDashoffset: 0,
-        duration: 1.5,
+        duration: 1.6,
         ease: "power2.inOut",
-        stagger: 0.06,
-        delay: 0.15,
+        stagger: 0.2,
+        delay: 1.0,
       });
     }, sectionRef);
     return () => ctx.revert();
@@ -340,10 +362,15 @@ export default function Hero() {
           className="mx-auto h-14 w-[min(860px,82vw)] rounded-[100%] bg-lightcyan blur-2xl sm:h-16"
         />
 
-        {/* centred headline — rotator kept, reference shows "Robots." */}
+        {/* centred headline — rotator kept, reference shows "Robots."
+            V22 — the mobile size is 30px (was 36px) with tighter pill
+            padding, so the longest word ("Possibilities.") stays on
+            the same line as "Building" at 390px instead of dropping
+            below it (measured: 142 + 252 = 402px at 36px in a 350px
+            column; ~327px at 30px). Desktop sizes are untouched. */}
         <div className="text-center">
           <Reveal>
-            <h1 className="mx-auto mt-4 max-w-5xl font-display text-[36px] leading-[1.04] font-extrabold tracking-tight text-navy sm:text-5xl lg:text-[68px]">
+            <h1 className="mx-auto mt-4 max-w-5xl font-display text-[30px] leading-[1.04] font-extrabold tracking-tight text-navy sm:text-5xl lg:text-[68px]">
               <StaggerWords text="Exploring Technology." base={0} />
               <br />
               <span className="stagger-word" style={{ "--sw-delay": "110ms" } as CSSProperties}>
@@ -351,12 +378,20 @@ export default function Hero() {
               </span>{" "}
               <span
                 ref={pillRef}
-                className={`inline-block -rotate-[1.5deg] rounded-2xl px-4 py-1 whitespace-nowrap ${ROTATE_WORDS[wordIdx].pill}`}
+                className={`inline-block -rotate-[1.5deg] rounded-2xl px-3 py-1 whitespace-nowrap sm:px-4 ${ROTATE_WORDS[displayWord].pill}`}
               >
-                <span key={wordIdx} className="word-swap inline-block">
-                  {ROTATE_WORDS[wordIdx].word}
+                <span key={displayWord} className="word-swap inline-block">
+                  {ROTATE_WORDS[displayWord].word}
                 </span>
               </span>
+              {/* hidden twin for measuring the next word's width (V22):
+                  same font (inherits the h1) + same padding, out of
+                  flow and invisible, so offsetWidth reads true. */}
+              <span
+                ref={measureRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute invisible inline-block px-3 py-1 whitespace-nowrap sm:px-4"
+              />
             </h1>
           </Reveal>
         </div>
@@ -368,7 +403,7 @@ export default function Hero() {
             V21: the draw is the OLD one again (V17 params) and the
             photo + ring are there from the very first frame — no
             glitch-in, no fade. */}
-        <div className="hero-spread hero-boot relative mx-auto mt-16 max-w-6xl overflow-hidden sm:overflow-visible lg:mt-24">
+        <div className="hero-spread hero-boot relative mx-auto mt-10 max-w-6xl overflow-hidden sm:overflow-visible lg:mt-24">
           <div className="relative left-1/2 w-[720px] -translate-x-1/2 sm:left-auto sm:w-full sm:translate-x-0">
             <CircuitSpread className="circuit-glow h-auto w-full" glitching={glitching} />
             <RingSlideshow onGlitchChange={setGlitching} />
@@ -378,8 +413,11 @@ export default function Hero() {
         {/* V11 intro block — mini "Meet Robayet" heading (same text as
             the old About h2, one line), shining intro paragraph, buttons,
             and the "- Robayet" signature centred below. The whole block
-            sits 90px further from the pattern than before (was mt-12). */}
-        <div className="mt-[138px] text-center">
+            sits 90px further from the pattern than before (was mt-12).
+            V22 — on phones the gap is 64px (was 138px): the mobile hero
+            had a big dead white stretch between the photo and the
+            intro. Desktop keeps 138px. */}
+        <div className="mt-16 text-center lg:mt-[138px]">
           <Reveal>
             <h2 className="font-display text-[13px] leading-tight font-extrabold tracking-tight whitespace-nowrap text-navy sm:text-lg lg:text-xl">
               Meet Robayet: Your <span className="text-royal">Robotics Partner.</span>

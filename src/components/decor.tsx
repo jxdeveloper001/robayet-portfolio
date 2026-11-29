@@ -834,12 +834,17 @@ export function PhotoRing({ className = "" }: { className?: string }) {
 /* ------------------------------------------------------------------ */
 
 function busPath(side: "l" | "r", y: number, jogX: number, jogDy: number): string {
+  // V22 — the buses start OUTSIDE the photo ring's outermost frame
+  // (r=178 → x=422/778), so they touch the ring but never cross its
+  // arcs: before, they started at M445/M755, inside the r=158/166/172
+  // arcs, and every bus visibly cut across the ring — the "ektar
+  // opore ekta" the user saw on his phone.
   if (side === "l") {
-    if (jogX === 0) return `M445 ${y} L40 ${y}`;
-    return `M445 ${y} L${jogX} ${y} L${jogX - 26} ${y + jogDy} L40 ${y + jogDy}`;
+    if (jogX === 0) return `M422 ${y} L40 ${y}`;
+    return `M422 ${y} L${jogX} ${y} L${jogX - 26} ${y + jogDy} L40 ${y + jogDy}`;
   }
-  if (jogX === 0) return `M755 ${y} L1160 ${y}`;
-  return `M755 ${y} L${jogX} ${y} L${jogX + 26} ${y + jogDy} L1160 ${y + jogDy}`;
+  if (jogX === 0) return `M778 ${y} L1160 ${y}`;
+  return `M778 ${y} L${jogX} ${y} L${jogX + 26} ${y + jogDy} L1160 ${y + jogDy}`;
 }
 
 function Chip({ x, y, tone }: { x: number; y: number; tone: string }) {
@@ -923,19 +928,22 @@ export function CircuitSpread({ className = "", glitching = false }: { className
           </g>
         );
       })}
-      {/* extra short bus, right side only (the "slight change") */}
+      {/* extra short bus, right side only (the "slight change") — V22:
+          starts at the ring frame (778), not inside the arcs (755). */}
       <g>
-        <path d="M755 168 L960 168" stroke="#16BCEB" strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M755 168 L960 168" stroke="#073BBD" strokeWidth="1.8" strokeLinecap="round" className="trace-pulse" />
+        <path d="M778 168 L960 168" stroke="#16BCEB" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M778 168 L960 168" stroke="#073BBD" strokeWidth="1.8" strokeLinecap="round" className="trace-pulse" />
         <rect x="952" y="160" width="16" height="16" rx="2" fill="none" stroke="#073BBD" strokeWidth="2" />
       </g>
 
-      {/* fan traces above / below the ring */}
+      {/* fan traces above / below the ring — V22: they leave from the
+          ring frame (r=178 → y=39/381), not from on top of the
+          spinning arc (r=158), so they never cut across the rings. */}
       {[
-        "M556 58 L500 24 L456 24",
-        "M644 58 L700 24 L744 24",
-        "M556 362 L500 396 L456 396",
-        "M644 362 L700 396 L744 396",
+        "M550 39 L500 24 L456 24",
+        "M650 39 L700 24 L744 24",
+        "M550 381 L500 396 L456 396",
+        "M650 381 L700 396 L744 396",
       ].map((d, i) => (
         <g key={i}>
           <path d={d} stroke={i % 2 === 0 ? "#073BBD" : "#16BCEB"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />
@@ -1033,29 +1041,33 @@ export function CircuitSpread({ className = "", glitching = false }: { className
         <line x1="894" y1="314" x2="890" y2="310" stroke="#073BBD" strokeWidth="2" strokeLinecap="round" />
         <line x1="892" y1="321" x2="887" y2="321" stroke="#073BBD" strokeWidth="2" strokeLinecap="round" />
       </g>
-      {/* travelling signal dots — data packets on the buses */}
+      {/* travelling signal dots — data packets on the buses. V22: the
+          paths now run the full bus (outer end to the ring frame,
+          422/778, not 445/755), and they start at 5s — after the
+          opening draw finishes (~4.4s) — so no dot floats over an
+          undrawn bus. */}
       <g className="signal-dot">
         <circle r="4" fill="#16BCEB">
-          <animateMotion dur="7s" begin="2.5s" repeatCount="indefinite" path="M40 360 L254 360 L280 338 L445 338" />
+          <animateMotion dur="7s" begin="5s" repeatCount="indefinite" path="M40 360 L254 360 L280 338 L422 338" />
         </circle>
         <circle r="1.8" fill="#ffffff">
-          <animateMotion dur="7s" begin="2.5s" repeatCount="indefinite" path="M40 360 L254 360 L280 338 L445 338" />
+          <animateMotion dur="7s" begin="5s" repeatCount="indefinite" path="M40 360 L254 360 L280 338 L422 338" />
         </circle>
       </g>
       <g className="signal-dot">
         <circle r="4" fill="#073BBD">
-          <animateMotion dur="9s" begin="2.5s" repeatCount="indefinite" path="M1160 314 L946 314 L920 338 L755 338" />
+          <animateMotion dur="9s" begin="5s" repeatCount="indefinite" path="M1160 314 L946 314 L920 338 L778 338" />
         </circle>
         <circle r="1.8" fill="#ffffff">
-          <animateMotion dur="9s" begin="2.5s" repeatCount="indefinite" path="M1160 314 L946 314 L920 338 L755 338" />
+          <animateMotion dur="9s" begin="5s" repeatCount="indefinite" path="M1160 314 L946 314 L920 338 L778 338" />
         </circle>
       </g>
       <g className="signal-dot">
         <circle r="4" fill="#16BCEB">
-          <animateMotion dur="11s" begin="2.5s" repeatCount="indefinite" path="M445 82 L300 82 L274 58 L40 58" />
+          <animateMotion dur="11s" begin="5s" repeatCount="indefinite" path="M422 82 L300 82 L274 58 L40 58" />
         </circle>
         <circle r="1.8" fill="#ffffff">
-          <animateMotion dur="11s" begin="2.5s" repeatCount="indefinite" path="M445 82 L300 82 L274 58 L40 58" />
+          <animateMotion dur="11s" begin="5s" repeatCount="indefinite" path="M422 82 L300 82 L274 58 L40 58" />
         </circle>
       </g>
       {/* extra resistor on the right y=82 bus (the bus runs at y=102 there) */}

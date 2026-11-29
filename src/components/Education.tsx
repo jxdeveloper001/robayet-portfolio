@@ -1,13 +1,15 @@
 import { GraduationCap } from "lucide-react";
 import { EDUCATION, LANGUAGES } from "@/data/site";
-import { CircuitCorner, EyebrowPill, Gear, Parallax, Reveal, Sparkle } from "./decor";
+import { CircuitCorner, EyebrowPill, Gear, Reveal, Sparkle } from "./decor";
 
 export default function Education() {
   return (
     <section id="education" className="relative scroll-mt-20 overflow-hidden bg-offwhite/60 py-20 lg:py-28">
-      <Parallax speed={0.06} className="absolute -right-16 -top-8 hidden w-[260px] opacity-60 lg:block">
+      {/* V22 — the corner artwork stays put: the Parallax wrapper is
+          gone, so it no longer drifts from its place while scrolling. */}
+      <div className="absolute -right-16 -top-8 hidden w-[260px] opacity-60 lg:block">
         <CircuitCorner className="h-auto w-full" />
-      </Parallax>
+      </div>
       <Sparkle float className="absolute top-14 left-[6%] hidden h-6 w-6 lg:block" />
       <Gear className="pointer-events-none absolute -left-10 bottom-16 hidden h-28 w-28 opacity-40 lg:block" spin="rev" />
 
