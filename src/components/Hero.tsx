@@ -73,9 +73,10 @@ function RingSlideshow({ onGlitchChange }: { onGlitchChange?: (g: boolean) => vo
   const timers = useRef<number[]>([]);
 
   // V19 — entrance: the ring is hidden at first (.hero-boot) and
-  // glitches in once when the mechanism is nearly complete (~0.9s
-  // after mount, while the traces finish drawing). Same glitch as a
-  // photo change (ghosts + flash + mechanism jolt via onGlitchChange),
+  // glitches in once when the mechanism is nearly complete. V20 —
+  // the draw is slower now (traces finish ~1.95s), so the ring
+  // glitches in at ~1.65s instead of 0.9s. Same glitch as a photo
+  // change (ghosts + flash + mechanism jolt via onGlitchChange),
   // but the photo does NOT advance — it stays on index 0.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -92,7 +93,7 @@ function RingSlideshow({ onGlitchChange }: { onGlitchChange?: (g: boolean) => vo
           onGlitchChange?.(false);
         }, GLITCH_TOTAL_MS),
       );
-    }, 900);
+    }, 1650);
     return () => window.clearTimeout(t);
   }, [onGlitchChange]);
 
@@ -280,13 +281,21 @@ export default function Hero() {
   // hidden before first paint (CSS .hero-boot on the container: the
   // spread svg is opacity 0, the traces are dash-hidden via
   // pathLength={1} + the boot rule, the ring is opacity 0) and builds
-  // once — the traces draw one by one, fast but smooth (~1.25s
-  // total: 0.7s each, 0.05s stagger), while the spread fades in with
-  // them. The photo ring then glitches in at ~0.9s from
-  // RingSlideshow's own entrance effect, when the design is nearly
-  // complete. NO clearProps on the draw: the inline dash styles must
-  // stay, or the .hero-boot CSS rule would hide the traces again.
-  // Reduced motion: no hiding at all, everything renders whole.
+  // once — the traces draw one by one, while the spread fades in
+  // with them. The photo ring then glitches in when the design is
+  // nearly complete (RingSlideshow's own entrance effect). NO
+  // clearProps on the draw: the inline dash styles must stay, or
+  // the .hero-boot CSS rule would hide the traces again.
+  // V20 — the V19 draw read as a plain fade-in, not a drawing:
+  // the 0.6s svg fade masked it and the 0.05s stagger made all ten
+  // traces draw almost together (~1.25s total). Now the svg fades
+  // in FAST (0.25s) so it is fully visible before the drawing
+  // starts, and the traces draw SLOWER with a real stagger (0.75s
+  // each, 0.1s stagger, ~1.95s total) — each trace is seen drawing
+  // in turn, a visible cascade, and the ring glitches in at ~1.65s
+  // when the design is nearly complete. Same no-flash boot, same
+  // single draw, never redraws. Reduced motion: no hiding at all,
+  // everything renders whole.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const section = sectionRef.current;
@@ -301,8 +310,8 @@ export default function Hero() {
         p.style.strokeDashoffset = `${len}`;
       });
       const tl = gsap.timeline();
-      tl.to(svg, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0.1);
-      tl.to(traces, { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut", stagger: 0.05 }, 0.1);
+      tl.to(svg, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0.05);
+      tl.to(traces, { strokeDashoffset: 0, duration: 0.75, ease: "power2.inOut", stagger: 0.1 }, 0.3);
     }, sectionRef);
     return () => ctx.revert();
   }, []);

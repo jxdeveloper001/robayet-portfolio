@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Code2, Cpu, Megaphone, Sparkles, Terminal, Wifi } from "lucide-react";
-import { CircuitBoard, CircuitCorner, EyebrowPill, GearCluster, Reveal } from "./decor";
+import { CircuitBoard, CircuitCorner, Dots, EyebrowPill, Gear, GearCluster, Reveal, TraceStrip } from "./decor";
 
 /** V16 — the Experience section is gone (user order), and Skills is
  *  rebuilt as the hexagon infographic he sent ("Infographic Slide"),
@@ -33,7 +33,13 @@ import { CircuitBoard, CircuitCorner, EyebrowPill, GearCluster, Reveal } from ".
  *  can be read; then the dot takes over again. And the background
  *  gained a bit more mechanism — a slow gear cluster top-right and
  *  a panning circuit board bottom-left, very faint, behind the
- *  content. Reduced motion / phones: no orbit, manual only. */
+ *  content. Reduced motion / phones: no orbit, manual only.
+ *  V20 — MORE mechanism background, more VARIED types, all still
+ *  faint and behind the content (never over the text or nodes):
+ *  a single counter-rotating gear mid-left, a cyan dot grid
+ *  mid-right, a small gear mid-right lower down, and a trace strip
+ *  centred below the diagram. Different elements from the hero —
+ *  light, subtle bits, not the same-to-same. */
 
 const CARDS = [
   {
@@ -201,6 +207,24 @@ export default function Skills() {
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute bottom-2 left-2 hidden opacity-[0.05] lg:block">
         <CircuitBoard className="h-[280px] w-[280px]" />
+      </div>
+      {/* V20 — more mechanism background, varied types, very faint,
+          desktop only, behind the content: a single counter-rotating
+          gear mid-left, a cyan dot grid mid-right, a small gear
+          mid-right lower down, and a trace strip centred below the
+          diagram. All sit in empty margin space — never over the
+          heading, the hexagon, its labels, or the centre panel. */}
+      <div aria-hidden="true" className="pointer-events-none absolute top-[30%] left-3 hidden opacity-[0.05] lg:block">
+        <Gear spin="rev" className="h-[130px] w-[130px]" />
+      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute top-[24%] right-4 hidden opacity-[0.35] lg:block">
+        <Dots tone="cyan" className="h-[170px] w-[110px]" />
+      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute top-[52%] right-6 hidden opacity-[0.05] lg:block">
+        <Gear className="h-[120px] w-[120px]" />
+      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute bottom-3 left-1/2 hidden -translate-x-1/2 opacity-[0.07] lg:block">
+        <TraceStrip className="h-[60px] w-[240px]" />
       </div>
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">

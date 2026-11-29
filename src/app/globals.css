@@ -432,6 +432,22 @@ body {
 .led-blink {
   animation: led-blink 1.6s linear infinite;
 }
+/* V20 — dial needle sweep: the gauge needles rock gently ±26°
+   around 12 o'clock (transform-origin is set inline in px, in
+   view-box coords, like the other SVG spins). Duration/delay are
+   set inline per dial so the two needles stay out of phase. */
+@keyframes dial-sweep {
+  0%,
+  100% {
+    transform: rotate(-26deg);
+  }
+  50% {
+    transform: rotate(26deg);
+  }
+}
+.dial-needle {
+  animation: dial-sweep 3.2s ease-in-out infinite;
+}
 @keyframes glitch-flash {
   0% {
     opacity: 0.55;
@@ -786,10 +802,14 @@ body {
    dash-hidden (pathLength={1} in decor.tsx: dasharray 1 + offset 1
    puts the whole path in the dash gap), and the photo ring is
    opacity 0. GSAP (Hero.tsx) fades the svg in while the traces draw
-   one by one, and the ring glitches in at ~0.9s. The rules live
-   under no-preference so reduced motion still renders everything
-   whole, and the draw tween keeps its inline dash styles (no
-   clearProps) so this rule can't re-hide the traces after the draw. */
+   one by one, and the ring glitches in when the design is nearly
+   complete. The rules live under no-preference so reduced motion
+   still renders everything whole, and the draw tween keeps its
+   inline dash styles (no clearProps) so this rule can't re-hide
+   the traces after the draw.
+   V20 — the draw is slower and visibly staggered (0.75s per trace,
+   0.1s stagger, svg fade 0.25s, ring glitch-in ~1.65s); the boot
+   rules themselves are unchanged. */
 @media (prefers-reduced-motion: no-preference) {
   .hero-boot .circuit-glow {
     opacity: 0;
@@ -1068,6 +1088,7 @@ body {
   .svg-spin-med,
   .hero-spread-glitch,
   .led-blink,
+  .dial-needle,
   .glitching .glitch-flash,
   .glow-conic,
   .liquid-header::before,

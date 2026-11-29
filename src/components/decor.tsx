@@ -871,6 +871,55 @@ const SPREAD_RIGHT = [
   { y: 338, jogX: 920, jogDy: -24, tone: "#073BBD", w: 3.5 },
 ] as const;
 
+/* V20 — dial readout: a small circular gauge with tick marks, a
+   sweeping needle (.dial-needle, CSS) and a tiny label inside the
+   bottom half (the needle only sweeps the top ±26°, so the label
+   never collides with it). */
+function DialReadout({
+  cx, cy, r, label, dur, delay = "0s",
+}: {
+  cx: number; cy: number; r: number; label: string; dur: string; delay?: string;
+}) {
+  const ticks = [-60, -30, 0, 30, 60].map((deg) => {
+    const a = (deg * Math.PI) / 180;
+    return {
+      x1: cx + (r - 3) * Math.sin(a),
+      y1: cy - (r - 3) * Math.cos(a),
+      x2: cx + r * Math.sin(a),
+      y2: cy - r * Math.cos(a),
+      major: deg === 0,
+    };
+  });
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={r} fill="#ffffff" stroke="#073BBD" strokeWidth="2" />
+      <circle cx={cx} cy={cy} r={r - 6} fill="none" stroke="#16BCEB" strokeWidth="1.2" strokeDasharray="2 4" opacity="0.8" />
+      {ticks.map((t, i) => (
+        <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke="#073BBD" strokeWidth={t.major ? 2.4 : 1.6} strokeLinecap="round" />
+      ))}
+      <text x={cx} y={cy + r - 7} textAnchor="middle" fontSize="8" fontFamily="monospace" letterSpacing="1" fill="#073BBD" opacity="0.7">
+        {label}
+      </text>
+      <g className="dial-needle" style={{ transformOrigin: `${cx}px ${cy}px`, animationDuration: dur, animationDelay: delay } as CSSProperties}>
+        <line x1={cx} y1={cy} x2={cx} y2={cy - r + 6} stroke="#073BBD" strokeWidth="2.4" strokeLinecap="round" />
+      </g>
+      <circle cx={cx} cy={cy} r="3" fill="#073BBD" />
+      <circle cx={cx} cy={cy} r="1.2" fill="#ffffff" />
+    </g>
+  );
+}
+
+/* V20 — hex bolt / panel screw: a white hexagon with a cyan centre
+   dot, like a board mounting screw. */
+function HexBolt({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <polygon points={hexPoints(x, y, 8)} fill="#ffffff" stroke="#073BBD" strokeWidth="1.8" strokeLinejoin="round" />
+      <circle cx={x} cy={y} r="2.5" fill="#16BCEB" />
+    </g>
+  );
+}
+
 export function CircuitSpread({ className = "", glitching = false }: { className?: string; glitching?: boolean }) {
   // V8: the ring no longer lives here — it is the photo's own border
   // (PhotoRing, inside the float + glitch wrappers), so it floats and
@@ -1064,6 +1113,96 @@ export function CircuitSpread({ className = "", glitching = false }: { className
         <circle cx="1110" cy="220" r="3.5" />
         <circle cx="1124" cy="232" r="3.5" />
         <circle cx="1096" cy="232" r="3.5" />
+      </g>
+
+      {/* V20 — more unique mechanism detail, same JARVIS/blue-white
+          system. Everything sits in the side zones (x < 445 or
+          x > 755), clear of the centre photo ring and of the buses
+          it does not sit on. Nothing here replaces the V17 pack —
+          this adds to it: dial readouts, a meshing mini gear cluster,
+          hex bolts, data ribbons, bus labels, one more chip, and a
+          cable connector. */}
+      {/* dial readouts — gauges with sweeping needles */}
+      <DialReadout cx={390} cy={30} r={20} label="SYS" dur="3.2s" />
+      <DialReadout cx={820} cy={45} r={24} label="PWR" dur="3.8s" delay="0.6s" />
+      {/* mini gear cluster — two small gears meshing, bottom-left,
+          below the y=338 bus, left of the fan traces */}
+      <GearShape cx={330} cy={382} rTip={22} rRoot={17} teeth={7} gradId="spread-gear-grad" spinClass="svg-spin-slow" />
+      <GearShape cx={366} cy={366} rTip={20} rRoot={15} teeth={7} gradId="spread-gear-grad" spinClass="svg-spin-slow-rev" />
+      {/* hex bolts — panel screws in the four corners of the board */}
+      <HexBolt x={60} y={18} />
+      <HexBolt x={1140} y={18} />
+      <HexBolt x={60} y={402} />
+      <HexBolt x={1140} y={402} />
+      {/* data ribbons — three parallel traces each side */}
+      <g stroke="#073BBD" strokeWidth="1.6" strokeLinecap="round" opacity="0.85">
+        <line x1="64" y1="30" x2="160" y2="30" />
+        <line x1="64" y1="38" x2="160" y2="38" />
+        <line x1="64" y1="46" x2="160" y2="46" />
+      </g>
+      {[30, 38, 46].map((y) => (
+        <circle key={`rl${y}`} cx="160" cy={y} r="2.5" fill="#16BCEB" />
+      ))}
+      <g stroke="#16BCEB" strokeWidth="1.6" strokeLinecap="round" opacity="0.85">
+        <line x1="1060" y1="40" x2="1156" y2="40" />
+        <line x1="1060" y1="48" x2="1156" y2="48" />
+        <line x1="1060" y1="56" x2="1156" y2="56" />
+      </g>
+      {[40, 48, 56].map((y) => (
+        <circle key={`rr${y}`} cx="1060" cy={y} r="2.5" fill="#073BBD" />
+      ))}
+      {/* data-bus labels — mono type next to the buses */}
+      <text x="56" y="202" fontSize="11" fontFamily="monospace" letterSpacing="1.5" fill="#073BBD" opacity="0.65">
+        DATA·BUS
+      </text>
+      <text x="1060" y="205" fontSize="11" fontFamily="monospace" letterSpacing="1.5" fill="#073BBD" opacity="0.65">
+        PWR·5V
+      </text>
+      {/* one more chip, straddling the left y=210 bus (same pattern
+          as the other chips, which sit on their buses) */}
+      <Chip x={400} y={210} tone="#073BBD" />
+      {/* cable connector — socket with pins, bottom-right, below the
+          y=338 bus, left of the big gear */}
+      <g>
+        <rect x="790" y="378" width="52" height="20" rx="3" fill="#ffffff" stroke="#073BBD" strokeWidth="2" />
+        {[800, 812, 824, 836].map((x) => (
+          <line key={x} x1={x} y1="378" x2={x} y2="366" stroke="#073BBD" strokeWidth="2" />
+        ))}
+        <circle cx="796" cy="388" r="2.5" fill="#16BCEB" />
+        <circle cx="836" cy="388" r="2.5" fill="#16BCEB" />
+        <text x="850" y="392" fontSize="9" fontFamily="monospace" letterSpacing="1" fill="#073BBD" opacity="0.65">
+          J3
+        </text>
+      </g>
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  V20 — TRACE STRIP: a short horizontal run of parallel traces      */
+/*  with 45° jogs, end dots and vias — a faint background strip for   */
+/*  the Skills section (NOT the hero's buses: different geometry,     */
+/*  different scale, different job).                                  */
+/* ------------------------------------------------------------------ */
+export function TraceStrip({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 260 60" fill="none" aria-hidden="true" className={className}>
+      <path d="M8 14 H120 L134 28 H200 L214 14 H252" stroke="#073BBD" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M8 30 H80 L94 44 H170 L184 30 H252" stroke="#16BCEB" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M8 46 H190 L204 32 H252" stroke="#073BBD" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" opacity="0.8" />
+      <circle cx="8" cy="14" r="3.5" fill="#073BBD" />
+      <circle cx="252" cy="14" r="3.5" fill="#16BCEB" />
+      <circle cx="8" cy="30" r="3.5" fill="#16BCEB" />
+      <circle cx="252" cy="30" r="3.5" fill="#073BBD" />
+      <circle cx="8" cy="46" r="3" fill="#073BBD" />
+      <circle cx="252" cy="46" r="3" fill="#16BCEB" />
+      <g>
+        <circle cx="60" cy="30" r="5" fill="#ffffff" stroke="#073BBD" strokeWidth="1.6" />
+        <circle cx="60" cy="30" r="2" fill="#073BBD" />
+      </g>
+      <g>
+        <circle cx="200" cy="28" r="5" fill="#ffffff" stroke="#16BCEB" strokeWidth="1.6" />
+        <circle cx="200" cy="28" r="2" fill="#16BCEB" />
       </g>
     </svg>
   );

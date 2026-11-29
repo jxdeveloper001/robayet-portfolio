@@ -481,6 +481,62 @@ User order 2026-11-29 ~14:11, four things:
   width tween and the orbit all skip — everything renders whole and
   the panel is manual-only.
 
+## V20 — Hero animation back + visibly drawing, hero design more unique, Skills background more variety (2026-11-29)
+
+User order 2026-11-29 ~14:51, on a voice call: the V19 change took
+the animation OUT of the hero — the current one has no animation in
+it at all. Bring back the OLD animation, keep the no-flash rule
+(hidden first, then animate in; never visible → disappear → return);
+the hero section stays as it is; the Skills background gets MORE
+mechanism-type designs, many types, NOT same-to-same as the hero,
+light/subtle bits; and the hero DESIGN (not the animation) is to be
+made more unique and better, in detail. Take as much time as needed,
+no rush, but do it well.
+- **Hero entrance, old animation back — visibly drawing:** the V19
+  draw read as a plain fade-in, not a drawing: the 0.6s svg fade
+  masked it and the 0.05s stagger made all ten traces draw almost
+  together. The no-flash boot itself is UNCHANGED (CSS `.hero-boot`
+  hiding + `pathLength={1}` + no clearProps, same single draw, never
+  redraws) — only the timing changed: the svg now fades in FAST
+  (0.25s) so it is fully visible before the drawing starts, and the
+  traces draw SLOWER with a real stagger (0.75s each, 0.1s stagger,
+  first trace starts ~0.3s, last done ~1.95s) — each trace is seen
+  drawing in turn, a visible cascade. The ring glitches in at
+  ~1.65s (was 0.9s) when the design is nearly complete, same glitch
+  as a photo change, photo does NOT advance. Measured locally: the
+  ten traces start 919ms apart (first 2084ms, last 3003ms after
+  document start), all done by 3581ms, no redraw after done.
+- **Continuous animation, all running (measured, not eyeballed):**
+  the dial rings rotate, all four spread gears spin, the three
+  signal dots travel (38px in 700ms), both LEDs blink in opposite
+  phases (8/8 samples opposite, both values seen for both), the two
+  dial needles sweep, and the glitch + mechanism jolt fire every 5s
+  with the photo swapping mid-glitch (3 episodes in 12s, photo
+  cycling hero-2b → 3b → 1b, jolt class present in every glitch).
+  The word rotator still shows all three words with the smooth
+  stretch.
+- **Hero design, more unique (adds to the V17 pack, nothing
+  removed):** two dial readouts with sweeping needles (SYS
+  top-left, PWR top-right, out of phase); a meshing mini gear
+  cluster bottom-left (two small gears, opposite spins); four hex
+  bolts / panel screws in the board corners; data ribbons (three
+  parallel traces) on both sides; mono bus labels (DATA·BUS left,
+  PWR·5V right); one more chip straddling the left y=210 bus; a
+  cable connector (J3) with pins bottom-right. All in the side
+  zones (x < 445 or x > 755), clear of the photo ring — verified
+  in screenshots, no overlaps.
+- **Skills background, more variety (adds to the V19 pair, the
+  corners stay):** a single counter-rotating gear mid-left, a cyan
+  dot grid mid-right, a small gear mid-right lower down, and a new
+  `TraceStrip` component (three jogged traces + vias + end dots)
+  centred below the diagram. All very faint (0.05–0.07, dots
+  wrapper 0.35 over a faint pattern), desktop only, behind the
+  content — measured no overlap with the heading, the centre
+  panel, any node or any label; labels stay readable.
+- Reduced motion: the new dial-needle sweep is in the `animation:
+  none` list with the rest; the boot hiding, ring entrance glitch
+  and orbit still skip.
+
 ## V15 — Experience as the infographic cards + intro preloader removed (2026-11-29)
 
 User orders 2026-11-29 ~12:24 and ~12:25: the V14 checklist also did
