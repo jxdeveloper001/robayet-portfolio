@@ -316,7 +316,46 @@ Full rebuild (after his yes on the sample): Blur Fade-style GSAP
 section entrances, Hero Parallax for Projects, Decrypt headings,
 Sonar Grid accent, Lamp navy band where it fits.
 
-## V10 — the reel rebuild (LIVE target; in progress)
+## V11 — hero cleanup + About removed + oval header (2026-11-29)
+
+User order 2026-11-29 ~11:01, in his own words: remove the hero's moving
+dots (and their hover movement) and nothing else; the hero's transition
+must KEEP running even while hovering; shine the intro text periodically;
+add the small "Meet Robayet" heading + signature into the hero; +90px
+gap; delete the About section; make the header oval with hover effects.
+- Hero: ConstellationField REMOVED (import + usage gone; the file stays,
+  unused — like DecryptHeading/DecryptWord before deletion). Aurora wash,
+  circuit traces, ring slideshow, glitch, rotator and pointer parallax
+  all stay. The slideshow NO LONGER pauses on hover — `paused` state and
+  the mouseenter/mouseleave handlers are deleted; it still pauses
+  off-viewport and under reduced motion.
+- Intro block (below the pattern): mini h2 "Meet Robayet: Your Robotics
+  Partner." — same spans as the old About h2 (navy + royal), but
+  text-[15px] on mobile → text-2xl on desktop with whitespace-nowrap so
+  it stays on ONE line; centred. Intro paragraph has `.hero-intro-shine`
+  (globals.css): a white/cyan band sweeps across the text every 6s
+  (1.5s sweep, 4.5s rest) via background-position on a
+  background-clip:text gradient whose base is the same slate (#66758a) —
+  no layout change possible (no size/position properties animate).
+  Disabled under reduced motion. Buttons unchanged except "Explore My
+  Journey" now points to #experience (About is gone). The "- Robayet"
+  signature (font-hand, copied from About) sits centred below the
+  buttons. Whole intro block moved from mt-12 (48px) to mt-[138px]
+  (+90px gap from the pattern).
+- About section REMOVED from page.tsx; About link removed from
+  NAV_LINKS and from the Navbar's active-section observer. About.tsx
+  and ParticlePhoto.tsx are now unused files (kept in the repo).
+- Navbar is now a floating oval pill: the navy announcement strip stays
+  full-width; below it a centred `rounded-full` glass pill (max 1120px,
+  60px tall, ring + shadow that deepens on scroll). Desktop links hover
+  as pills (bg-royal/10) instead of the old underline; the logo mark
+  scales on hover; the mobile menu is a rounded-[24px] floating card.
+  Also fixed: the "Let's Connect" arrow's group-hover never fired
+  (the anchor was missing the `group` class).
+- Header total height is now 32 + 8 + 60 = 100px, so the hero's
+  pt-[104px] still clears it.
+
+## V10 — the reel rebuild (LIVE since 2026-11-29 ~09:50, commit 79b40f5e)
 
 User order 2026-11-29 ~04:45: watch his Instagram reel (kevin.snippet,
 "Top 3 UI Libraries to create Premium Animated Websites") and rebuild the

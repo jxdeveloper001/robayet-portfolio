@@ -6,14 +6,20 @@ import { ArrowRight, Mail } from "lucide-react";
 import gsap from "gsap";
 import { HERO_IMAGES } from "@/data/site";
 import { CircuitSpread, PhotoRing, Reveal, StaggerWords } from "./decor";
-import ConstellationField from "./ConstellationField";
 
-/** Hero — V10 (the reel rebuild): the V6–V8 core stays (ring slideshow
- *  + glitch + rotator + circuit pattern + his 3 photos), now inside the
- *  new system — the Kinetic Text Loader preloader plays first, then the
- *  traces draw in (gated on `robayet:ready`), the constellation field
- *  repels the cursor, and the whole spread drifts a few pixels toward
- *  the pointer. Decrypt is gone everywhere — the user didn't like it. */
+/** Hero — V11: the V6–V8 core stays (ring slideshow + glitch + rotator
+ *  + circuit pattern + his 3 photos) inside the V10 system (preloader,
+ *  traces drawn after `robayet:ready`, pointer parallax on the spread).
+ *  V11 changes, per the user: the constellation dots are GONE (he asked
+ *  for the moving dots + their hover movement removed, nothing else),
+ *  and the slideshow NO LONGER pauses on hover — the glitch transition
+ *  keeps running even while the cursor is over the ring. Below the
+ *  pattern, the intro block now opens with the small "Meet Robayet"
+ *  heading (same text as the old About h2, one line), the intro
+ *  paragraph has a periodic shine sweep, and the "- Robayet" signature
+ *  sits centred below the buttons. The intro block sits 90px further
+ *  from the pattern than before (mt-12 → mt-[138px]).
+ *  Decrypt is gone everywhere — the user didn't like it. */
 const ROTATE_WORDS = [
   { word: "Possibilities.", pill: "bg-royal text-white shadow-[0_14px_30px_rgba(7,59,189,0.35)]" },
   { word: "Robots.", pill: "bg-cyan-bright text-navy shadow-[0_14px_30px_rgba(22,188,235,0.4)]" },
@@ -34,9 +40,10 @@ const GLITCH_TOTAL_MS = 580;
  *  the side traces stay separate. Reuses the V3 glitch CSS
  *  (.glitching / .glitch-target / ghosts / .hero-slide / .glitch-bar
  *  / .glitch-scan). Floats gently in its normal state
- *  (anim-hero-float). Auto-advance pauses on hover and when the
- *  section leaves the viewport. Reduced motion: instant swap, no
- *  auto-advance, no glitch. */
+ *  (anim-hero-float). Auto-advance pauses when the section leaves
+ *  the viewport — but NEVER on hover (V11, user order: the transition
+ *  keeps running even while the cursor is over the ring).
+ *  Reduced motion: instant swap, no auto-advance, no glitch. */
 const INNER_BARS = [
   { top: "12%", h: 3, bg: "#16BCEB", dur: "0.58s" },
   { top: "30%", h: 2, bg: "#073BBD", dur: "0.5s" },
@@ -56,7 +63,6 @@ function RingSlideshow() {
   const [index, setIndex] = useState(0);
   const [ghostSrc, setGhostSrc] = useState<string | null>(null);
   const [glitching, setGlitching] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -102,16 +108,14 @@ function RingSlideshow() {
   }, [glitching, reducedMotion]);
 
   useEffect(() => {
-    if (paused || !inView || reducedMotion) return;
+    if (!inView || reducedMotion) return;
     const t = window.setInterval(advance, INTERVAL_MS);
     return () => window.clearInterval(t);
-  }, [paused, inView, reducedMotion, advance]);
+  }, [inView, reducedMotion, advance]);
 
   return (
     <div
       ref={frameRef}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
       role="region"
       aria-roledescription="carousel"
       aria-label="Photos of Md. Robayet Hossain at a robotics championship"
@@ -267,14 +271,13 @@ export default function Hero() {
 
   return (
     <section id="home" ref={sectionRef} className="relative overflow-hidden bg-white pt-[104px]">
-      {/* aurora wash + constellation particle field behind the pattern.
-          Both quiet, both blue/cyan, both rest under reduced motion. */}
+      {/* aurora wash behind the pattern. Quiet, blue/cyan, rests under
+          reduced motion. (V11: the constellation dots are removed.) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="anim-aurora absolute -top-32 left-[8%] h-[420px] w-[520px] rounded-full bg-cyan-bright/25 blur-[110px]" />
         <div className="anim-aurora-slow absolute top-40 right-[6%] h-[380px] w-[460px] rounded-full bg-royal/20 blur-[120px]" />
         <div className="anim-aurora absolute top-[420px] left-[38%] h-[300px] w-[380px] rounded-full bg-navy/10 blur-[100px]" />
       </div>
-      <ConstellationField className="pointer-events-none absolute inset-0 h-full w-full opacity-70" />
 
       <div className="relative mx-auto max-w-7xl px-5 pt-10 pb-16 sm:px-8 lg:pt-14 lg:pb-20">
         {/* soft halo ellipse above the headline, like the reference */}
@@ -312,33 +315,50 @@ export default function Hero() {
           </div>
         </Reveal>
 
-        {/* intro paragraph + buttons, below the pattern like the reference */}
-        <Reveal delay={220}>
-          <p className="mx-auto mt-12 max-w-2xl text-center text-[17px] leading-relaxed text-slate-text">
-            I&apos;m Md. Robayet Hossain, a student passionate about robotics, technology, and
-            computer science. I enjoy exploring innovative ideas, participating in robotics
-            competitions, and contributing to technology-driven communities.
-          </p>
-        </Reveal>
+        {/* V11 intro block — mini "Meet Robayet" heading (same text as
+            the old About h2, one line), shining intro paragraph, buttons,
+            and the "- Robayet" signature centred below. The whole block
+            sits 90px further from the pattern than before (was mt-12). */}
+        <div className="mt-[138px] text-center">
+          <Reveal>
+            <h2 className="font-display text-[15px] leading-tight font-extrabold tracking-tight whitespace-nowrap text-navy sm:text-xl lg:text-2xl">
+              Meet Robayet: Your <span className="text-royal">Robotics Partner.</span>
+            </h2>
+          </Reveal>
 
-        <Reveal delay={300}>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
-            <a
-              href="#about"
-              className="btn-press group inline-flex items-center gap-2 rounded-full bg-royal px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(7,59,189,0.35)] transition-all hover:-translate-y-0.5 hover:bg-navy hover:shadow-[0_16px_32px_rgba(7,28,73,0.4)]"
-            >
-              Explore My Journey
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </a>
-            <a
-              href="#contact"
-              className="btn-press inline-flex items-center gap-2 rounded-full border border-navy/20 bg-white px-7 py-3.5 text-sm font-semibold text-navy transition-all hover:-translate-y-0.5 hover:border-royal hover:text-royal hover:shadow-[0_12px_28px_rgba(7,28,73,0.12)]"
-            >
-              <Mail className="h-4 w-4" aria-hidden="true" />
-              Get In Touch
-            </a>
-          </div>
-        </Reveal>
+          <Reveal delay={100}>
+            <p className="hero-intro-shine mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed">
+              I&apos;m Md. Robayet Hossain, a student passionate about robotics, technology, and
+              computer science. I enjoy exploring innovative ideas, participating in robotics
+              competitions, and contributing to technology-driven communities.
+            </p>
+          </Reveal>
+
+          <Reveal delay={180}>
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+              <a
+                href="#experience"
+                className="btn-press group inline-flex items-center gap-2 rounded-full bg-royal px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(7,59,189,0.35)] transition-all hover:-translate-y-0.5 hover:bg-navy hover:shadow-[0_16px_32px_rgba(7,28,73,0.4)]"
+              >
+                Explore My Journey
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </a>
+              <a
+                href="#contact"
+                className="btn-press inline-flex items-center gap-2 rounded-full border border-navy/20 bg-white px-7 py-3.5 text-sm font-semibold text-navy transition-all hover:-translate-y-0.5 hover:border-royal hover:text-royal hover:shadow-[0_12px_28px_rgba(7,28,73,0.12)]"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                Get In Touch
+              </a>
+            </div>
+          </Reveal>
+
+          <Reveal delay={260}>
+            <p aria-hidden="true" className="mt-10 -rotate-1 font-hand text-[30px] font-semibold leading-none text-royal">
+              — Robayet
+            </p>
+          </Reveal>
+        </div>
       </div>
     </section>
   );

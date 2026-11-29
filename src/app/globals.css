@@ -753,6 +753,33 @@ body {
   }
 }
 
+/* V11 — hero intro shine: a light band sweeps across the intro text
+   every 6s, then rests. Pure background-position animation — the text
+   never moves, resizes, or reflows, so the layout can't shift.
+   The gradient's base is the same slate as the old text colour, so at
+   rest the paragraph looks exactly as before. */
+.hero-intro-shine {
+  background: linear-gradient(110deg, #66758a 40%, #ffffff 50%, #16bceb 54%, #66758a 62%);
+  background-size: 200% 100%;
+  background-position: 200% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: hero-shine 6s ease-in-out infinite;
+}
+@keyframes hero-shine {
+  0% {
+    background-position: 200% 0;
+  }
+  25% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -802,7 +829,8 @@ body {
   .dash-march,
   .trace-pulse,
   .svg-spin-med,
-  .glow-conic {
+  .glow-conic,
+  .hero-intro-shine {
     animation: none;
   }
   .stagger-word {
