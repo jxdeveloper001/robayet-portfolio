@@ -289,7 +289,7 @@ export default function Hero() {
         {/* centred headline — rotator kept, reference shows "Robots." */}
         <div className="text-center">
           <Reveal>
-            <h1 className="mx-auto mt-4 max-w-5xl font-display text-[44px] leading-[1.04] font-extrabold tracking-tight text-navy sm:text-6xl lg:text-[84px]">
+            <h1 className="mx-auto mt-4 max-w-5xl font-display text-[36px] leading-[1.04] font-extrabold tracking-tight text-navy sm:text-5xl lg:text-[68px]">
               <StaggerWords text="Exploring Technology." base={0} />
               <br />
               <span className="stagger-word" style={{ "--sw-delay": "110ms" } as CSSProperties}>
@@ -321,7 +321,7 @@ export default function Hero() {
             sits 90px further from the pattern than before (was mt-12). */}
         <div className="mt-[138px] text-center">
           <Reveal>
-            <h2 className="font-display text-[15px] leading-tight font-extrabold tracking-tight whitespace-nowrap text-navy sm:text-xl lg:text-2xl">
+            <h2 className="font-display text-[13px] leading-tight font-extrabold tracking-tight whitespace-nowrap text-navy sm:text-lg lg:text-xl">
               Meet Robayet: Your <span className="text-royal">Robotics Partner.</span>
             </h2>
           </Reveal>

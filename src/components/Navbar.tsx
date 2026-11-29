@@ -48,21 +48,22 @@ export default function Navbar() {
 
       {/* V11 — floating oval pill nav: centred, rounded-full, glassy;
           its shadow deepens once the page scrolls. The old full-width
-          bar is gone; links hover as pills, like the site's buttons. */}
+          bar is gone; links hover as pills, like the site's buttons.
+          V13 — the pill is LIQUID GLASS: a watery gradient, heavy blur
+          and a slow light sheen drifting across it (see .liquid-header
+          in globals.css); every hover in the header eases over 500ms. */}
       <div className="mx-auto mt-2 w-[min(1120px,calc(100%-1.5rem))]">
         <nav
-          className={`flex h-[60px] items-center justify-between rounded-full px-4 transition-all duration-300 sm:px-5 ${
-            scrolled
-              ? "bg-white/95 shadow-[0_12px_36px_rgba(7,28,73,0.16)] ring-1 ring-navy/10 backdrop-blur-md"
-              : "bg-white/85 shadow-[0_8px_28px_rgba(7,28,73,0.10)] ring-1 ring-navy/5 backdrop-blur-md"
+          className={`liquid-header relative flex h-[60px] items-center justify-between overflow-hidden rounded-full px-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-5 ${
+            scrolled ? "is-scrolled" : ""
           }`}
           aria-label="Main navigation"
         >
           <a href="#home" className="group flex items-center gap-3" aria-label="Robayet Hossain — home">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-royal font-display text-sm font-bold tracking-wider text-white transition-all duration-300 group-hover:scale-105 group-hover:bg-navy">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-royal font-display text-sm font-bold tracking-wider text-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:bg-navy">
               {SITE.monogram}
             </span>
-            <span className="font-display text-[15px] font-bold tracking-[0.14em] text-navy transition-colors duration-300 group-hover:text-royal">
+            <span className="font-display text-[15px] font-bold tracking-[0.14em] text-navy transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-royal">
               ROBAYET HOSSAIN
             </span>
           </a>
@@ -73,7 +74,7 @@ export default function Navbar() {
                 <a
                   href={l.href}
                   aria-current={active === l.href.slice(1) ? "true" : undefined}
-                  className={`rounded-full px-3.5 py-2 text-[13.5px] font-medium transition-all duration-300 ${
+                  className={`rounded-full px-3.5 py-2 text-[13.5px] font-medium transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.04] ${
                     active === l.href.slice(1)
                       ? "bg-royal/10 text-royal"
                       : "text-navy/70 hover:bg-royal/10 hover:text-royal"
@@ -88,17 +89,17 @@ export default function Navbar() {
           <div className="flex items-center gap-3">
             <a
               href="#contact"
-              className="btn-press group hidden items-center gap-1.5 rounded-full bg-royal px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_8px_20px_rgba(7,59,189,0.3)] transition-all hover:-translate-y-0.5 hover:bg-navy sm:inline-flex"
+              className="btn-press group hidden items-center gap-1.5 rounded-full bg-royal px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_8px_20px_rgba(7,59,189,0.3)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-navy sm:inline-flex"
             >
               Let&apos;s Connect
-              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
             </a>
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label={open ? "Close menu" : "Open menu"}
-              className="btn-press flex h-10 w-10 items-center justify-center rounded-full border border-navy/15 text-navy transition-colors hover:border-royal hover:text-royal lg:hidden"
+              className="btn-press flex h-10 w-10 items-center justify-center rounded-full border border-navy/15 text-navy transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-royal hover:text-royal lg:hidden"
             >
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -113,7 +114,7 @@ export default function Navbar() {
                   <a
                     href={l.href}
                     onClick={() => setOpen(false)}
-                    className={`block rounded-full px-3 py-2.5 text-[15px] font-medium transition-colors ${
+                    className={`block rounded-full px-3 py-2.5 text-[15px] font-medium transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       active === l.href.slice(1)
                         ? "bg-royal/10 text-royal"
                         : "text-navy/80 hover:bg-royal/10 hover:text-royal"

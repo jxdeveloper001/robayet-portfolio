@@ -2,18 +2,14 @@ import Image from "next/image";
 import { HERO_IMAGES, SITE } from "@/data/site";
 import { Reveal } from "./decor";
 
-/** My Journey — V12: the section is rebuilt as a clone of the user's
- *  skale reference ("How to Build Trust on Your Website") — recreated
- *  in code, never pasted as an image. Lined-paper background, centred
- *  headline on ONE line, five pinned notes in a zigzag joined by a
- *  dashed curve, and Robayet's photo + "Your robotics partner." at the
- *  end. Content, heading and colours are OURS: the same four steps from
- *  the CV (Join GCCRC → Media Secretary → Compete → Organizing
- *  Secretary), the same headline, navy/royal/cyan only — the reference's
- *  peach/blue/lavender tints and orange/blue/purple pins are mapped to
- *  royal/cyan/navy tints and pins. The old 4-column card grid, the
- *  DashedPath (which never drew) and the "Ready for the next challenge!"
- *  note are gone. */
+/** My Journey — V13: the section keeps the V12 pinned-notes clone
+ *  (zigzag cards, dashed curve, avatar sign-off), but the lined-paper
+ *  background is replaced by a robotics/mechanism HEXAGON pattern from
+ *  the user's image — blue hex outlines, light-blue filled hexagons
+ *  and small dots, drawn in code: a repeating SVG tile plus denser
+ *  hexagon clusters at the top-right and bottom-left corners, like the
+ *  reference. The uploaded image itself never enters the repo. The
+ *  V12 paper-lines background is gone. */
 const STEPS = [
   {
     no: "01",
@@ -76,8 +72,70 @@ function Pin({ color }: { color: string }) {
 export default function Experience() {
   return (
     <section id="experience" className="relative scroll-mt-20 overflow-hidden bg-white py-20 lg:py-28">
-      {/* lined notebook paper, like the reference — faint rules, whole section */}
-      <div aria-hidden="true" className="paper-lines pointer-events-none absolute inset-0" />
+      {/* V13 — hexagon robotics/mechanism background, from the user's
+          image, drawn in code: repeating tile + corner clusters. */}
+      <div aria-hidden="true" className="hex-pattern pointer-events-none absolute inset-0" />
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 right-0 hidden h-[300px] w-[420px] sm:block"
+        viewBox="0 0 420 300"
+        fill="none"
+      >
+        <polygon
+          points="395,110 347.5,192.3 252.5,192.3 205,110 252.5,27.7 347.5,27.7"
+          stroke="#073BBD"
+          strokeWidth="4"
+          opacity="0.55"
+        />
+        <polygon
+          points="250,190 215,250.6 145,250.6 110,190 145,129.4 215,129.4"
+          fill="#DDF7FF"
+          fillOpacity="0.6"
+          stroke="#073BBD"
+          strokeWidth="3.5"
+          opacity="0.6"
+        />
+        <polygon
+          points="395,230 367.5,277.6 312.5,277.6 285,230 312.5,182.4 367.5,182.4"
+          stroke="#071C49"
+          strokeWidth="3"
+          opacity="0.5"
+        />
+        <circle cx="300" cy="15" r="6" fill="#073BBD" opacity="0.8" />
+        <circle cx="205" cy="110" r="5" fill="#16BCEB" opacity="0.8" />
+        <circle cx="395" cy="230" r="6" fill="#073BBD" opacity="0.7" />
+        <circle cx="150" cy="262" r="5" fill="#073BBD" opacity="0.6" />
+      </svg>
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 left-0 hidden h-[260px] w-[360px] sm:block"
+        viewBox="0 0 360 260"
+        fill="none"
+      >
+        <polygon
+          points="190,130 150,199.3 70,199.3 30,130 70,60.7 150,60.7"
+          fill="#DDF7FF"
+          fillOpacity="0.55"
+          stroke="#073BBD"
+          strokeWidth="4"
+          opacity="0.55"
+        />
+        <polygon
+          points="295,90 267.5,137.6 212.5,137.6 185,90 212.5,42.4 267.5,42.4"
+          stroke="#16BCEB"
+          strokeWidth="3"
+          opacity="0.55"
+        />
+        <polygon
+          points="310,200 290,234.6 250,234.6 230,200 250,165.4 290,165.4"
+          stroke="#071C49"
+          strokeWidth="3"
+          opacity="0.5"
+        />
+        <circle cx="190" cy="130" r="6" fill="#073BBD" opacity="0.75" />
+        <circle cx="295" cy="90" r="5" fill="#16BCEB" opacity="0.8" />
+        <circle cx="110" cy="48" r="5" fill="#073BBD" opacity="0.6" />
+      </svg>
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         {/* header — monogram in the reference's logo slot, headline on ONE line, centred */}

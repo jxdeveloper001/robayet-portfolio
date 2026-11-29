@@ -316,6 +316,34 @@ Full rebuild (after his yes on the sample): Blur Fade-style GSAP
 section entrances, Hero Parallax for Projects, Decrypt headings,
 Sonar Grid accent, Lamp navy band where it fits.
 
+## V13 — TechStrip marquee + hexagon Experience bg + smaller hero + liquid header (2026-11-29)
+
+User order 2026-11-29 ~11:55, four changes at once:
+- **TechStrip marquee:** the five tools (Arduino, ESP32, Python, HTML,
+  Prompt Engineering) now slide in ONE line, right to left,
+  continuously — the track holds two identical copies so the -50%
+  loop is seamless (32s linear infinite), edges fade with a mask, wide
+  gaps (mx-10, lg:mx-16) between items. The heading "Technologies I
+  work with" now sits CENTRED above the line. The old static wrapped
+  row (heading on the left) is gone. Reduced motion stops the slide.
+- **Experience background:** the V12 lined paper is gone — the section
+  now has a robotics/mechanism HEXAGON background from the user's blue
+  hexagon image, drawn in code (the image never entered the repo): a
+  repeating SVG tile (.hex-pattern, 420×340: blue hex outlines,
+  light-blue filled hexagons, small dots) plus denser hexagon clusters
+  at the top-right and bottom-left corners, like the reference. The
+  pinned cards, headline and dashed curve are untouched.
+- **Hero headings smaller:** H1 44/60/84px → 36/48/68px; the mini
+  "Meet Robayet" h2 15/20/24px → 13/18/20px (still one line).
+- **Liquid header:** the oval pill is now liquid glass
+  (.liquid-header): watery white/cyan gradient, blur(18px)
+  saturate(1.5), glassy top highlight, and a slow light sheen drifting
+  across it (7s ease-in-out, ::before layer, reduced-motion off).
+  Scrolling deepens the shadow (.is-scrolled). Every header hover now
+  eases over 500ms (cubic-bezier(0.22,1,0.36,1)) — links, logo,
+  Let's Connect, hamburger, mobile links — with a gentle 1.04 scale on
+  the desktop links.
+
 ## V12 — Experience as the skale pinned-notes clone (2026-11-29)
 
 User order 2026-11-29 ~11:34, with his reference image (skale, "How to
