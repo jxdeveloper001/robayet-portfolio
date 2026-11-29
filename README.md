@@ -358,6 +358,43 @@ where it is, with cool unique animation.
   node overlapped the centre panel by 2px. Fixed: the outer div only
   positions (never animated); the pop-in is a plain CSS keyframe
   (.skill-node-pop) on an inner div driven by the same inView flag.
+
+## V17 — Hero mechanism rebuilt (JARVIS-style, not a copy) + system-error glitch (2026-11-29)
+
+User orders 2026-11-29 ~13:17 and ~13:18: the hero's robotic
+mechanism design (the circuit spread on both sides of the photo and
+inside the hero) should stay the same TYPE of structure but get more
+detailed, better and more unique — better animation, better structure,
+more kinds of things inside it, inspired by the JARVIS AI animation in
+Marvel comics/movies (never a same-to-same copy); the rings should
+rotate, and the side elements that don't rotate should get good
+animation of their own. And the glitch should get better in the same
+theme/style — like a system error: sudden, with shaking, and the
+mechanism design itself should shake/move a little too, with the
+effect on it.
+- **PhotoRing — dial rings that rotate:** the r=166 dashed ring now
+  spins slowly (46s), a new dotted r=172 ring counter-rotates (60s)
+  with two nodes orbiting on it, and a thin r=178 boundary ring frames
+  them. The existing r=158 spinning dashed arc (18s), the 24 ticks,
+  the main gradient ring and the 4 pulsing nodes are unchanged.
+- **CircuitSpread — detail pack, all in the side zones (x < 445 or
+  x > 755), clear of the centre photo ring:** two gears (slow,
+  opposite directions, via GearShape), two extra chips, two capacitors
+  (plates straddle the bus, white gap breaks the line), one diode,
+  four vias (donut circles), two ground symbols, two blinking status
+  LEDs (hard 50/50 blink, staggered), three signal dots travelling
+  along the buses (SMIL animateMotion, 7s/9s/11s, begin 2.5s so they
+  start after the trace draw-in), one extra resistor, and mirrored
+  clusters (hex-dot cluster left, dot triangle right).
+- **System-error glitch:** the glitch state now lives in Hero —
+  RingSlideshow reports each glitch and Hero passes it to the
+  CircuitSpread, which jolts for the same 580ms (spread-jolt: ±4px
+  translate + ±0.4° rotation around the spread centre + opacity
+  flicker). A cyan error flash fires on the photo at the glitch's
+  start (glitch-flash, screen blend, 0.55 → 0 in the first 15%). The
+  photo still swaps mid-glitch at 230ms and the 5s interval is
+  unchanged. Reduced motion: no glitch, no jolt, no blink, signal dots
+  hidden (SMIL ignores `animation: none`, so they get display: none).
   NEVER put a Reveal (or any transform animation) on an element that
   also carries a Tailwind translate class.
 

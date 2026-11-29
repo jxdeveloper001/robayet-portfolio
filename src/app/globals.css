@@ -380,6 +380,76 @@ body {
   animation: glitch-scan 0.58s linear both;
 }
 
+/* V17 — SYSTEM-ERROR GLITCH, part 2: the whole mechanism jolts with the
+   photo (same 580ms window), status LEDs blink, and a cyan flash fires
+   at the glitch's start. The spread jolt runs on the CircuitSpread svg
+   while Hero holds the `hero-spread-glitch` class on it; the class
+   toggles off between glitches, so the animation replays each time. */
+@keyframes spread-jolt {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  15% {
+    transform: translate(-4px, 2px) rotate(-0.4deg);
+    opacity: 0.8;
+  }
+  30% {
+    transform: translate(4px, -2px) rotate(0.4deg);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(-3px, -2px) rotate(0.3deg);
+    opacity: 0.85;
+  }
+  60% {
+    transform: translate(3px, 2px) rotate(-0.3deg);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(-2px, 1px) rotate(0.2deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+}
+.hero-spread-glitch {
+  animation: spread-jolt 0.58s linear both;
+  transform-origin: 600px 210px;
+}
+@keyframes led-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.15;
+  }
+}
+.led-blink {
+  animation: led-blink 1.6s linear infinite;
+}
+@keyframes glitch-flash {
+  0% {
+    opacity: 0.55;
+  }
+  15%,
+  100% {
+    opacity: 0;
+  }
+}
+.glitch-flash {
+  opacity: 0;
+  background: #16bceb;
+  mix-blend-mode: screen;
+}
+.glitching .glitch-flash {
+  animation: glitch-flash 0.58s linear both;
+}
+
 /* ============================================================
    HERO SLIDESHOW — glitch transition (no cross-dissolve)
    ============================================================ */
@@ -952,11 +1022,18 @@ body {
   .dash-march,
   .trace-pulse,
   .svg-spin-med,
+  .hero-spread-glitch,
+  .led-blink,
+  .glitching .glitch-flash,
   .glow-conic,
   .liquid-header::before,
   .tech-marquee-track,
   .hero-intro-shine {
     animation: none;
+  }
+  /* SMIL signal dots ignore `animation: none` — hide them outright. */
+  .signal-dot {
+    display: none;
   }
   .stagger-word {
     opacity: 1;

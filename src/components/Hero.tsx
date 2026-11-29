@@ -59,7 +59,7 @@ const OUTER_BARS = [
   { top: "82%", h: 4, bg: "#16BCEB", dur: "0.5s" },
 ] as const;
 
-function RingSlideshow() {
+function RingSlideshow({ onGlitchChange }: { onGlitchChange?: (g: boolean) => void }) {
   const [index, setIndex] = useState(0);
   const [ghostSrc, setGhostSrc] = useState<string | null>(null);
   const [glitching, setGlitching] = useState(false);
@@ -95,6 +95,7 @@ function RingSlideshow() {
     // start the glitch on the outgoing photo
     setGhostSrc(HERO_IMAGES[indexRef.current].src);
     setGlitching(true);
+    onGlitchChange?.(true);
     timers.current.push(
       window.setTimeout(() => {
         indexRef.current = next;
@@ -103,9 +104,10 @@ function RingSlideshow() {
       window.setTimeout(() => {
         setGlitching(false);
         setGhostSrc(null);
+        onGlitchChange?.(false);
       }, GLITCH_TOTAL_MS),
     );
-  }, [glitching, reducedMotion]);
+  }, [glitching, reducedMotion, onGlitchChange]);
 
   useEffect(() => {
     if (!inView || reducedMotion) return;
@@ -173,6 +175,8 @@ function RingSlideshow() {
 
             {/* scanlines + streak bars across the photo, only mid-glitch */}
             <div aria-hidden="true" className="glitch-scan pointer-events-none absolute inset-0" />
+            {/* V17 — sudden error flash at the glitch's start (cyan, screen blend) */}
+            <div aria-hidden="true" className="glitch-flash pointer-events-none absolute inset-0" />
             {INNER_BARS.map((b, i) => (
               <div
                 key={i}
@@ -200,6 +204,10 @@ function RingSlideshow() {
 
 export default function Hero() {
   const [wordIdx, setWordIdx] = useState(0);
+  // V17 — the glitch state lives here so the mechanism shakes WITH the
+  // photo: RingSlideshow reports each glitch, Hero passes it to the
+  // CircuitSpread, which jolts for the same 580ms (system-error shake).
+  const [glitching, setGlitching] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
   // Headline word rotator — pauses under reduced motion (static first word).
@@ -309,8 +317,8 @@ export default function Hero() {
         <Reveal delay={150} from="scale">
           <div className="hero-spread relative mx-auto mt-16 max-w-6xl overflow-hidden sm:overflow-visible lg:mt-24">
             <div className="relative left-1/2 w-[720px] -translate-x-1/2 sm:left-auto sm:w-full sm:translate-x-0">
-              <CircuitSpread className="circuit-glow h-auto w-full" />
-              <RingSlideshow />
+              <CircuitSpread className="circuit-glow h-auto w-full" glitching={glitching} />
+              <RingSlideshow onGlitchChange={setGlitching} />
             </div>
           </div>
         </Reveal>

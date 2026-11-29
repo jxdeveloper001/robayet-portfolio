@@ -793,7 +793,20 @@ export function PhotoRing({ className = "" }: { className?: string }) {
           <stop offset="100%" stopColor="#071C49" />
         </linearGradient>
       </defs>
-      <circle cx="180" cy="180" r="166" stroke="#16BCEB" strokeWidth="2" strokeDasharray="2 8" opacity="0.5" />
+      {/* V17 — JARVIS-style dial rings: the r=166 dashed ring now spins
+          slowly, a dotted r=172 ring counter-rotates with two nodes
+          orbiting on it, and a thin r=178 boundary ring frames them. */}
+      <circle cx="180" cy="180" r="178" stroke="#073BBD" strokeWidth="1" opacity="0.3" />
+      <g className="svg-spin-slow-rev" style={{ transformOrigin: "180px 180px" }}>
+        <circle cx="180" cy="180" r="172" stroke="#16BCEB" strokeWidth="1.6" strokeDasharray="1 10" strokeLinecap="round" opacity="0.8" />
+        <circle cx="352" cy="180" r="5" fill="#073BBD" />
+        <circle cx="352" cy="180" r="2" fill="#ffffff" />
+        <circle cx="8" cy="180" r="5" fill="#073BBD" />
+        <circle cx="8" cy="180" r="2" fill="#ffffff" />
+      </g>
+      <g className="svg-spin-slow" style={{ transformOrigin: "180px 180px" }}>
+        <circle cx="180" cy="180" r="166" stroke="#16BCEB" strokeWidth="2" strokeDasharray="2 8" opacity="0.5" />
+      </g>
       {ticks.map((t, i) => (
         <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke="#073BBD" strokeWidth={t.w} strokeLinecap="round" opacity="0.75" />
       ))}
@@ -858,12 +871,23 @@ const SPREAD_RIGHT = [
   { y: 338, jogX: 920, jogDy: -24, tone: "#073BBD", w: 3.5 },
 ] as const;
 
-export function CircuitSpread({ className = "" }: { className?: string }) {
+export function CircuitSpread({ className = "", glitching = false }: { className?: string; glitching?: boolean }) {
   // V8: the ring no longer lives here — it is the photo's own border
   // (PhotoRing, inside the float + glitch wrappers), so it floats and
   // glitches with the image. Only the side traces stay in this SVG.
+  // V17: `glitching` is set by Hero while the photo glitches — the
+  // whole mechanism jolts with it (system-error shake), and the spread
+  // gains the detail pack at the bottom (gears, chips, capacitors,
+  // diode, vias, grounds, LEDs, signal dots, resistor, clusters).
   return (
-    <svg viewBox="0 0 1200 420" fill="none" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 1200 420" fill="none" aria-hidden="true" className={`${className}${glitching ? " hero-spread-glitch" : ""}`}>
+      <defs>
+        <linearGradient id="spread-gear-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#16BCEB" />
+          <stop offset="55%" stopColor="#073BBD" />
+          <stop offset="100%" stopColor="#071C49" />
+        </linearGradient>
+      </defs>
       {/* buses — solid trace + flowing pulse overlay */}
       {SPREAD_LEFT.map((b, i) => {
         const d = busPath("l", b.y, b.jogX, b.jogDy);
@@ -941,6 +965,101 @@ export function CircuitSpread({ className = "" }: { className?: string }) {
         <circle cx="80" cy="86" r="3.5" />
         <circle cx="94" cy="98" r="3.5" />
         <circle cx="66" cy="98" r="3.5" />
+      </g>
+
+      {/* V17 — mechanism detail pack. Everything sits in the side zones
+          (x < 445 or x > 755), clear of the centre photo ring and of
+          the buses it does not sit on. */}
+      {/* gears — slow, opposite directions */}
+      <GearShape cx={120} cy={108} rTip={30} rRoot={24} teeth={8} gradId="spread-gear-grad" spinClass="svg-spin-slow" />
+      <GearShape cx={1080} cy={362} rTip={28} rRoot={22} teeth={8} gradId="spread-gear-grad" spinClass="svg-spin-slow-rev" />
+      {/* extra chips */}
+      <Chip x={210} y={120} tone="#073BBD" />
+      <Chip x={960} y={350} tone="#16BCEB" />
+      {/* capacitors — plates straddle the bus, the white gap breaks the line */}
+      <g>
+        <rect x="294" y="207" width="12" height="6" fill="#ffffff" />
+        <line x1="296" y1="202" x2="296" y2="218" stroke="#073BBD" strokeWidth="2.5" />
+        <line x1="304" y1="202" x2="304" y2="218" stroke="#073BBD" strokeWidth="2.5" />
+      </g>
+      <g>
+        <rect x="1044" y="137" width="12" height="6" fill="#ffffff" />
+        <line x1="1046" y1="132" x2="1046" y2="148" stroke="#16BCEB" strokeWidth="2.5" />
+        <line x1="1054" y1="132" x2="1054" y2="148" stroke="#16BCEB" strokeWidth="2.5" />
+      </g>
+      {/* diode on the left y=280 bus (the bus runs at y=260 there) */}
+      <g>
+        <polygon points="180,252 180,268 196,260" fill="#ffffff" stroke="#073BBD" strokeWidth="2" strokeLinejoin="round" />
+        <line x1="200" y1="252" x2="200" y2="268" stroke="#073BBD" strokeWidth="2.5" />
+      </g>
+      {/* vias — donut circles */}
+      {[[90, 300], [1110, 120], [150, 185], [1020, 240]].map(([x, y], i) => (
+        <g key={`via${i}`}>
+          <circle cx={x} cy={y} r="6" fill="#ffffff" stroke={i % 2 === 0 ? "#073BBD" : "#16BCEB"} strokeWidth="2" />
+          <circle cx={x} cy={y} r="2.5" fill={i % 2 === 0 ? "#073BBD" : "#16BCEB"} />
+        </g>
+      ))}
+      {/* ground symbols */}
+      <g stroke="#073BBD" strokeWidth="2" strokeLinecap="round">
+        <line x1="80" y1="58" x2="80" y2="64" />
+        <line x1="72" y1="66" x2="88" y2="66" />
+        <line x1="75" y1="72" x2="85" y2="72" />
+        <line x1="78" y1="78" x2="82" y2="78" />
+      </g>
+      <g stroke="#16BCEB" strokeWidth="2" strokeLinecap="round">
+        <line x1="1120" y1="302" x2="1120" y2="308" />
+        <line x1="1112" y1="310" x2="1128" y2="310" />
+        <line x1="1115" y1="316" x2="1125" y2="316" />
+        <line x1="1118" y1="322" x2="1122" y2="322" />
+      </g>
+      {/* blinking status LEDs */}
+      <g className="led-blink">
+        <circle cx="260" cy="140" r="5" fill="#16BCEB" />
+        <line x1="266" y1="134" x2="270" y2="130" stroke="#16BCEB" strokeWidth="2" strokeLinecap="round" />
+        <line x1="268" y1="141" x2="273" y2="141" stroke="#16BCEB" strokeWidth="2" strokeLinecap="round" />
+      </g>
+      <g className="led-blink" style={{ animationDelay: "0.8s" } as CSSProperties}>
+        <circle cx="900" cy="320" r="5" fill="#073BBD" />
+        <line x1="894" y1="314" x2="890" y2="310" stroke="#073BBD" strokeWidth="2" strokeLinecap="round" />
+        <line x1="892" y1="321" x2="887" y2="321" stroke="#073BBD" strokeWidth="2" strokeLinecap="round" />
+      </g>
+      {/* travelling signal dots — data packets on the buses */}
+      <g className="signal-dot">
+        <circle r="4" fill="#16BCEB">
+          <animateMotion dur="7s" begin="2.5s" repeatCount="indefinite" path="M40 360 L254 360 L280 338 L445 338" />
+        </circle>
+        <circle r="1.8" fill="#ffffff">
+          <animateMotion dur="7s" begin="2.5s" repeatCount="indefinite" path="M40 360 L254 360 L280 338 L445 338" />
+        </circle>
+      </g>
+      <g className="signal-dot">
+        <circle r="4" fill="#073BBD">
+          <animateMotion dur="9s" begin="2.5s" repeatCount="indefinite" path="M1160 314 L946 314 L920 338 L755 338" />
+        </circle>
+        <circle r="1.8" fill="#ffffff">
+          <animateMotion dur="9s" begin="2.5s" repeatCount="indefinite" path="M1160 314 L946 314 L920 338 L755 338" />
+        </circle>
+      </g>
+      <g className="signal-dot">
+        <circle r="4" fill="#16BCEB">
+          <animateMotion dur="11s" begin="2.5s" repeatCount="indefinite" path="M445 82 L300 82 L274 58 L40 58" />
+        </circle>
+        <circle r="1.8" fill="#ffffff">
+          <animateMotion dur="11s" begin="2.5s" repeatCount="indefinite" path="M445 82 L300 82 L274 58 L40 58" />
+        </circle>
+      </g>
+      {/* extra resistor on the right y=82 bus (the bus runs at y=102 there) */}
+      <polyline points="1000,102 1008,93 1016,111 1024,93 1032,111 1040,102" stroke="#16BCEB" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      {/* mirrored clusters: hex-dot cluster left, dot triangle right */}
+      <g stroke="#16BCEB" strokeWidth="1.6" opacity="0.8">
+        <polygon points="60,116 72,123 72,137 60,144 48,137 48,123" fill="none" />
+        <polygon points="86,134 96,140 96,150 86,156 76,150 76,140" fill="none" />
+        <circle cx="60" cy="130" r="2.5" fill="#073BBD" stroke="none" />
+      </g>
+      <g fill="#16BCEB" opacity="0.75">
+        <circle cx="1110" cy="220" r="3.5" />
+        <circle cx="1124" cy="232" r="3.5" />
+        <circle cx="1096" cy="232" r="3.5" />
       </g>
     </svg>
   );
