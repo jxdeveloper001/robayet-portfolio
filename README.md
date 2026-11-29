@@ -395,6 +395,46 @@ effect on it.
   photo still swaps mid-glitch at 230ms and the 5s interval is
   unchanged. Reduced motion: no glitch, no jolt, no blink, signal dots
   hidden (SMIL ignores `animation: none`, so they get display: none).
+
+## V18 — Hero photos replaced with the new blue-white portraits, cropped close (2026-11-29)
+
+User order 2026-11-29 ~13:48: show the three new images he sent
+(workspace/user/files/72244_3_o2pm.webp, 72243_4_b2gc.webp,
+72245_5_5knk.webp — the blue-and-white versions from the parallel
+edit, white background, face unchanged) in the hero instead of the
+three old ones, done properly so the face is clearly visible and not
+far away.
+- **The files are JPEGs, not WebP** (`file` reports JFIF) despite the
+  .webp names, so the crops are saved as .jpg. New filenames
+  (hero-1b/2b/3b.jpg, not overwriting hero-1/2/3.jpg) so the live
+  image optimizer cannot serve a stale cached copy of the old photos.
+- **Crops (PIL, 1100×1100 squares, quality 92):** head-and-shoulders,
+  centred on the face with ~100px white margin above the head — the
+  face is ~27% of the frame height (about 88px in the 323px hero
+  circle, up from ~50px), head intact, shoulders and suit in frame.
+  72244 (front three-quarter) → hero-1b, 72243 (profile) → hero-2b,
+  72245 (front, arms crossed) → hero-3b, in the order he sent them.
+  Nothing else about the photos was changed (no recolour, no face
+  edit). The old hero-1/2/3.jpg stay in the repo unused.
+- **HERO_IMAGES** in src/data/site.ts points at the new files; the
+  alts no longer claim a championship venue (the new photos are on
+  plain white). Uploaded to GitHub via the web UI (binaries cannot go
+  through push_files); the code change went through the snapshot push.
+- **One opening animation, merged (same order, 2026-11-29 ~13:51):**
+  the site used to open twice — the hero (headline, spread, intro)
+  arrived with GSAP Reveals, then the circuit traces drew themselves
+  a second time 2.5s later, because after the V15 preloader removal
+  nothing dispatches `robayet:ready` any more and the draw only ever
+  ran on its 2.5s fallback. Now the trace draw (the animation he
+  liked best — 1.5s, power2.inOut, stagger 0.06, delay 0.15,
+  unchanged) starts right on load as THE entrance, the dead
+  `robayet:ready` listener + fallback are gone, and the spread's
+  separate scale-in Reveal is removed — the ring + photo simply
+  render while the traces draw across them. Headline + intro Reveals
+  stay (same first wave). All normal effects untouched: rings/gears/
+  dots/LEDs keep spinning, travelling and blinking, the glitch +
+  jolt + flash keep firing every 5s, float/aurora/word-rotator/shine
+  unchanged.
   NEVER put a Reveal (or any transform animation) on an element that
   also carries a Tailwind translate class.
 

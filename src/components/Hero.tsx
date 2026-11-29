@@ -10,6 +10,9 @@ import { CircuitSpread, PhotoRing, Reveal, StaggerWords } from "./decor";
 /** Hero — V11: the V6–V8 core stays (ring slideshow + glitch + rotator
  *  + circuit pattern + his 3 photos) inside the V10 system (preloader,
  *  traces drawn after `robayet:ready`, pointer parallax on the spread).
+ *  V18: the preloader is gone, so the trace draw now starts on load as
+ *  the single merged opening animation — no second sweep, no separate
+ *  spread scale-in.
  *  V11 changes, per the user: the constellation dots are GONE (he asked
  *  for the moving dots + their hover movement removed, nothing else),
  *  and the slideshow NO LONGER pauses on hover — the glitch transition
@@ -217,44 +220,36 @@ export default function Hero() {
     return () => window.clearInterval(id);
   }, []);
 
-  // V10 — GSAP draws the circuit traces in once, but only after the
-  // preloader lifts (event `robayet:ready`), so the draw isn't spent
-  // behind the curtain. Fallback: start after 2.5s no matter what.
-  // Reduced motion: traces render whole.
+  // V18 — ONE opening animation, merged: the circuit traces draw in
+  // once, right on load, as THE hero entrance (the user liked this
+  // second animation best and wants it primary). The old flow drew
+  // them a second time 2.5s after load: after the preloader was
+  // removed in V15 nothing dispatches `robayet:ready` any more, so
+  // the draw only ever ran on the 2.5s fallback — a second opening
+  // sweep after the hero had already arrived. The spread's separate
+  // scale-in Reveal is gone too: the ring + photo simply render, and
+  // the trace draw is the mechanism's entrance. Draw itself unchanged
+  // (1.5s, power2.inOut, stagger 0.06, delay 0.15). Reduced motion:
+  // traces render whole.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let started = false;
-    let fallback: number | undefined;
-    let revert: (() => void) | undefined;
-    const start = () => {
-      if (started) return;
-      started = true;
-      const ctx = gsap.context(() => {
-        const traces = gsap.utils.toArray<SVGPathElement>(".circuit-trace");
-        traces.forEach((p) => {
-          const len = p.getTotalLength();
-          p.style.strokeDasharray = `${len}`;
-          p.style.strokeDashoffset = `${len}`;
-        });
-        gsap.to(traces, {
-          strokeDashoffset: 0,
-          duration: 1.5,
-          ease: "power2.inOut",
-          stagger: 0.06,
-          delay: 0.15,
-          clearProps: "strokeDasharray,strokeDashoffset",
-        });
-      }, sectionRef);
-      revert = () => ctx.revert();
-    };
-    const onReady = () => start();
-    window.addEventListener("robayet:ready", onReady);
-    fallback = window.setTimeout(() => start(), 2500);
-    return () => {
-      window.removeEventListener("robayet:ready", onReady);
-      window.clearTimeout(fallback);
-      revert?.();
-    };
+    const ctx = gsap.context(() => {
+      const traces = gsap.utils.toArray<SVGPathElement>(".circuit-trace");
+      traces.forEach((p) => {
+        const len = p.getTotalLength();
+        p.style.strokeDasharray = `${len}`;
+        p.style.strokeDashoffset = `${len}`;
+      });
+      gsap.to(traces, {
+        strokeDashoffset: 0,
+        duration: 1.5,
+        ease: "power2.inOut",
+        stagger: 0.06,
+        delay: 0.15,
+        clearProps: "strokeDasharray,strokeDashoffset",
+      });
+    }, sectionRef);
+    return () => ctx.revert();
   }, []);
 
   // V10 — pointer parallax on the circuit spread: the whole pattern
@@ -313,15 +308,16 @@ export default function Hero() {
           </Reveal>
         </div>
 
-        {/* circuit spread with the photo slideshow in the centre ring */}
-        <Reveal delay={150} from="scale">
-          <div className="hero-spread relative mx-auto mt-16 max-w-6xl overflow-hidden sm:overflow-visible lg:mt-24">
-            <div className="relative left-1/2 w-[720px] -translate-x-1/2 sm:left-auto sm:w-full sm:translate-x-0">
-              <CircuitSpread className="circuit-glow h-auto w-full" glitching={glitching} />
-              <RingSlideshow onGlitchChange={setGlitching} />
-            </div>
+        {/* circuit spread with the photo slideshow in the centre ring.
+            V18: no Reveal wrapper any more — the spread does not scale
+            in separately; the trace draw IS its entrance (one opening
+            animation, merged). */}
+        <div className="hero-spread relative mx-auto mt-16 max-w-6xl overflow-hidden sm:overflow-visible lg:mt-24">
+          <div className="relative left-1/2 w-[720px] -translate-x-1/2 sm:left-auto sm:w-full sm:translate-x-0">
+            <CircuitSpread className="circuit-glow h-auto w-full" glitching={glitching} />
+            <RingSlideshow onGlitchChange={setGlitching} />
           </div>
-        </Reveal>
+        </div>
 
         {/* V11 intro block — mini "Meet Robayet" heading (same text as
             the old About h2, one line), shining intro paragraph, buttons,

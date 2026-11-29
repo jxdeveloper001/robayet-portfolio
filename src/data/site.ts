@@ -29,9 +29,9 @@ export const NAV_LINKS = [
 ] as const;
 
 export const HERO_IMAGES = [
-  { src: "/hero/hero-1.jpg", alt: "Md. Robayet Hossain in a navy suit at a robotics championship venue" },
-  { src: "/hero/hero-2.jpg", alt: "Md. Robayet Hossain standing at a robotics championship venue" },
-  { src: "/hero/hero-3.jpg", alt: "Md. Robayet Hossain in profile at a robotics championship venue" },
+  { src: "/hero/hero-1b.jpg", alt: "Md. Robayet Hossain in a navy suit, front three-quarter view, on white" },
+  { src: "/hero/hero-2b.jpg", alt: "Md. Robayet Hossain in a navy suit, in profile, on white" },
+  { src: "/hero/hero-3b.jpg", alt: "Md. Robayet Hossain in a navy suit, arms crossed, on white" },
 ] as const;
 
 export const INFO_PANEL = [
