@@ -6,7 +6,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { NAV_LINKS, SITE } from "@/data/site";
 import { CircuitCorner, Dots, Reveal, Sparkle, WavyLines } from "./decor";
-import DecryptHeading from "./DecryptHeading";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -66,14 +65,11 @@ export default function Footer() {
       <div className="relative mx-auto max-w-7xl px-5 pt-20 pb-10 sm:px-8">
         {/* dark CTA — like the video's black footer block */}
         <Reveal className="text-center">
-          <DecryptHeading
-            className="mx-auto max-w-3xl font-display text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-5xl"
-            segments={[
-              { text: "Let's build something", br: true },
-              { text: "with " },
-              { text: "technology.", cls: "text-cyan-bright" },
-            ]}
-          />
+          <h2 className="mx-auto max-w-3xl font-display text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-5xl">
+            Let&apos;s build something
+            <br />
+            with <span className="text-cyan-bright">technology.</span>
+          </h2>
           <p className="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-white/65">
             Robotics, competitions, or an idea that needs a builder — my inbox is open.
           </p>

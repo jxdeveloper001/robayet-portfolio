@@ -3,7 +3,53 @@ import Image from "next/image";
 import { ArrowRight, Award, CalendarDays, MapPin, ShieldAlert } from "lucide-react";
 import { ACHIEVEMENTS, HERO_IMAGES, PROJECTS } from "@/data/site";
 import { CircuitRing, Dots, EyebrowPill, Gear, Parallax, Reveal, Sparkle, WavyLines } from "./decor";
-import DecryptHeading from "./DecryptHeading";
+import ExpandableBentoGrid, { type BentoItem } from "./ExpandableBentoGrid";
+
+/** V10 — the tilted pastel achievement cards are now a Vengeance UI
+ *  Expandable Bento Grid (the demo the reel showed): click a tile and
+ *  it morphs open into the full detail — points, venue, date, and the
+ *  verification note. Same facts, no new claims. */
+const BENTO_ITEMS: BentoItem[] = ACHIEVEMENTS.map((a) => ({
+  id: a.id,
+  title: a.event,
+  subtitle: `${a.category} · ${a.venue}`,
+  description: a.date,
+  icon: <Award className="h-7 w-7" aria-hidden="true" />,
+  content: (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap gap-x-6 gap-y-2 text-[13.5px] text-navy/70">
+        <span className="flex items-center gap-1.5">
+          <MapPin className="h-4 w-4 text-royal" aria-hidden="true" />
+          {a.venue}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <CalendarDays className="h-4 w-4 text-royal" aria-hidden="true" />
+          {a.date}
+        </span>
+      </div>
+      <ul className="space-y-2.5">
+        {a.points.map((pt) => (
+          <li key={pt} className="flex gap-2.5 text-[14.5px] leading-relaxed text-navy/85">
+            <span aria-hidden="true" className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-royal" />
+            {pt}
+          </li>
+        ))}
+      </ul>
+      <p className="border-t border-navy/10 pt-4 text-[12.5px] tracking-wide text-navy/50 uppercase">
+        Certificate scan — add when available
+      </p>
+      {a.verificationNote && (
+        <div className="flex gap-3 rounded-2xl border border-amber-400/50 bg-amber-100/70 p-4">
+          <ShieldAlert className="h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+          <p className="text-[13px] leading-relaxed text-amber-900/90">
+            <strong className="font-semibold">Result under verification. </strong>
+            {a.verificationNote}
+          </p>
+        </div>
+      )}
+    </div>
+  ),
+}));
 
 /** Testimonials-image layout: a white rounded panel with Robayet's own
  *  photos scattered across the top (hero shots + project images), a small
@@ -63,13 +109,11 @@ export default function Achievements() {
 
             <div className="relative">
               <EyebrowPill tone="cyan">Achievements</EyebrowPill>
-              <DecryptHeading
-                className="mx-auto mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-[44px]"
-                segments={[
-                  { text: "Learning Through", br: true },
-                  { text: "Competition.", cls: "text-slate-text/60" },
-                ]}
-              />
+              <h2 className="mx-auto mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-[44px]">
+                Learning Through
+                <br />
+                <span className="text-slate-text/60">Competition.</span>
+              </h2>
               <p className="mx-auto mt-5 max-w-md text-[16px] leading-relaxed text-slate-text">
                 National robotics competitions, taken part in as a member of Team GCCRC.
               </p>
@@ -84,62 +128,14 @@ export default function Achievements() {
           </div>
         </Reveal>
 
-        {/* Tilted pastel cards — unchanged */}
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {ACHIEVEMENTS.map((a, i) => (
-            <Reveal key={a.id} delay={i * 140} from="tilt" className="h-full">
-              <article
-                className={`group card-float-sm flex h-full flex-col rounded-[24px] p-7 transition-all duration-500 hover:-translate-y-2 hover:rotate-0 hover:shadow-[0_24px_50px_rgba(7,28,73,0.14)] sm:p-8 ${
-                  i === 0 ? "rotate-[-1.6deg] bg-lightcyan" : "rotate-[1.4deg] bg-[#EAF0FF] md:mt-10"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-royal shadow-[0_8px_20px_rgba(7,59,189,0.35)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-                    <Award className="h-6 w-6 text-white" aria-hidden="true" />
-                  </span>
-                  <span className="rounded-full border border-royal/25 bg-white/80 px-3 py-1.5 text-[11px] font-semibold tracking-[0.14em] text-royal uppercase">
-                    {a.category}
-                  </span>
-                </div>
-
-                <h3 className="mt-6 font-display text-[25px] leading-tight font-bold text-navy">{a.event}</h3>
-
-                <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[13.5px] text-navy/70">
-                  <span className="flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4 text-royal" aria-hidden="true" />
-                    {a.venue}
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <CalendarDays className="h-4 w-4 text-royal" aria-hidden="true" />
-                    {a.date}
-                  </span>
-                </div>
-
-                <ul className="mt-6 flex-1 space-y-2.5">
-                  {a.points.map((pt) => (
-                    <li key={pt} className="flex gap-2.5 text-[14.5px] leading-relaxed text-navy/85">
-                      <span aria-hidden="true" className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-royal" />
-                      {pt}
-                    </li>
-                  ))}
-                </ul>
-
-                <p className="mt-6 border-t border-navy/10 pt-4 text-[12.5px] tracking-wide text-navy/50 uppercase">
-                  Certificate scan — add when available
-                </p>
-
-                {a.verificationNote && (
-                  <div className="mt-5 flex gap-3 rounded-2xl border border-amber-400/50 bg-amber-100/70 p-4">
-                    <ShieldAlert className="h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
-                    <p className="text-[13px] leading-relaxed text-amber-900/90">
-                      <strong className="font-semibold">Result under verification. </strong>
-                      {a.verificationNote}
-                    </p>
-                  </div>
-                )}
-              </article>
-            </Reveal>
-          ))}
+        {/* V10 — expandable bento grid: click a tile for the full detail.
+            NOTE: the grid is deliberately NOT wrapped in <Reveal> — a
+            Reveal ancestor (GSAP inline transform + `will-change:
+            transform` in .reveal) becomes the containing block for
+            `position: fixed`, which would trap the modal below the fold
+            instead of centring it on the viewport. */}
+        <div className="mt-10">
+          <ExpandableBentoGrid items={BENTO_ITEMS} />
         </div>
       </div>
     </section>

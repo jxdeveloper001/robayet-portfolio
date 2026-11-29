@@ -7,7 +7,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PROJECTS } from "@/data/site";
 import { EyebrowPill, GearCluster, Parallax, Reveal, Sparkle } from "./decor";
-import DecryptHeading from "./DecryptHeading";
+import GlowBorderCard from "./GlowBorderCard";
+import { scrollToElement } from "@/lib/lenis";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -54,7 +55,8 @@ export default function Projects() {
       const id = (e as CustomEvent<string>).detail;
       if (PROJECTS.some((p) => p.id === id)) {
         setActiveId(id);
-        document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+        const el = document.getElementById("projects");
+        if (el) scrollToElement(el);
       }
     };
     window.addEventListener("open-project", onOpen);
@@ -75,13 +77,9 @@ export default function Projects() {
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <EyebrowPill tone="cyan">Projects</EyebrowPill>
-          <DecryptHeading
-            className="mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl"
-            segments={[
-              { text: "Explore my most " },
-              { text: "successful projects.", cls: "text-royal" },
-            ]}
-          />
+          <h2 className="mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
+            Explore my most <span className="text-royal">successful projects.</span>
+          </h2>
           <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-slate-text">
             Robotics experience showcases — competition participation and hands-on
             exposure, not claims of independently completed engineering projects.
@@ -92,6 +90,9 @@ export default function Projects() {
           {PROJECTS.map((p, i) => (
             <Reveal key={p.id} delay={i * 110} from="up" className="h-full">
               <div className="project-parallax h-full">
+              {/* V10 — Vengeance UI Glow Border Card: a rotating ocean-blue
+                  conic glow around each project card. */}
+              <GlowBorderCard radius={24} duration={5 + i}>
               <article className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-navy/10 bg-white transition-all duration-500 hover:-translate-y-2 hover:border-royal/30 hover:shadow-[0_24px_50px_rgba(7,28,73,0.13)]">
                 <div className="relative aspect-[3/2] overflow-hidden bg-offwhite">
                   <Image
@@ -125,6 +126,7 @@ export default function Projects() {
                   </button>
                 </div>
               </article>
+              </GlowBorderCard>
               </div>
             </Reveal>
           ))}

@@ -7,29 +7,13 @@ import gsap from "gsap";
 import { HERO_IMAGES } from "@/data/site";
 import { CircuitSpread, PhotoRing, Reveal, StaggerWords } from "./decor";
 import ConstellationField from "./ConstellationField";
-import DecryptWord from "./DecryptWord";
 
-/** Hero V6 — the user's circuit-spread reference, built in code:
- *  soft halo ellipse above a huge centred headline (word rotator kept —
- *  the reference shows "Robots." in the cyan pill), then the wide
- *  horizontal circuit spread with Robayet's photo in the centre ring,
- *  then the intro paragraph and the two buttons.
- *  V7: the ring holds a 3-photo slideshow (his 3 photos, one at a
- *  time, 5s apart) with a Spider-Verse glitch on the image AND the
- *  round container together, and a gentle float on the container.
- *  V8: the ring IS the photo's border (PhotoRing) — it floats and
- *  glitches with the image, side traces stay separate; the glitch is
- *  restyled to his video/image reference in blue / navy / black;
- *  photo + container + border slightly bigger (28% of the pattern).
- *  V9 SAMPLE (local only, not pushed yet): the redesign direction
- *  the user left to me — Particle Hero. The V8 hero core stays
- *  (ring slideshow + glitch + rotator + circuit pattern + his 3
- *  photos); around it: an aurora wash (21st.dev Aurora language),
- *  a constellation particle canvas (ThreeUI Constellation Field
- *  language, our own code), the rotating pill word decrypts in
- *  (21st.dev Decrypt Text language), and GSAP draws the circuit
- *  traces in once on load. Taste Skill rules applied: one effect in
- *  the hero, everything else quiet; reduced motion rests. */
+/** Hero — V10 (the reel rebuild): the V6–V8 core stays (ring slideshow
+ *  + glitch + rotator + circuit pattern + his 3 photos), now inside the
+ *  new system — the Kinetic Text Loader preloader plays first, then the
+ *  traces draw in (gated on `robayet:ready`), the constellation field
+ *  repels the cursor, and the whole spread drifts a few pixels toward
+ *  the pointer. Decrypt is gone everywhere — the user didn't like it. */
 const ROTATE_WORDS = [
   { word: "Possibilities.", pill: "bg-royal text-white shadow-[0_14px_30px_rgba(7,59,189,0.35)]" },
   { word: "Robots.", pill: "bg-cyan-bright text-navy shadow-[0_14px_30px_rgba(22,188,235,0.4)]" },
@@ -221,34 +205,70 @@ export default function Hero() {
     return () => window.clearInterval(id);
   }, []);
 
-  // V9 sample — GSAP draws the circuit traces in once on load
-  // (stroke-dashoffset, staggered). Reduced motion: traces render whole.
+  // V10 — GSAP draws the circuit traces in once, but only after the
+  // preloader lifts (event `robayet:ready`), so the draw isn't spent
+  // behind the curtain. Fallback: start after 2.5s no matter what.
+  // Reduced motion: traces render whole.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
-      const traces = gsap.utils.toArray<SVGPathElement>(".circuit-trace");
-      traces.forEach((p) => {
-        const len = p.getTotalLength();
-        p.style.strokeDasharray = `${len}`;
-        p.style.strokeDashoffset = `${len}`;
-      });
-      gsap.to(traces, {
-        strokeDashoffset: 0,
-        duration: 1.5,
-        ease: "power2.inOut",
-        stagger: 0.06,
-        delay: 0.15,
-        clearProps: "strokeDasharray,strokeDashoffset",
-      });
-    }, sectionRef);
-    return () => ctx.revert();
+    let started = false;
+    let fallback: number | undefined;
+    let revert: (() => void) | undefined;
+    const start = () => {
+      if (started) return;
+      started = true;
+      const ctx = gsap.context(() => {
+        const traces = gsap.utils.toArray<SVGPathElement>(".circuit-trace");
+        traces.forEach((p) => {
+          const len = p.getTotalLength();
+          p.style.strokeDasharray = `${len}`;
+          p.style.strokeDashoffset = `${len}`;
+        });
+        gsap.to(traces, {
+          strokeDashoffset: 0,
+          duration: 1.5,
+          ease: "power2.inOut",
+          stagger: 0.06,
+          delay: 0.15,
+          clearProps: "strokeDasharray,strokeDashoffset",
+        });
+      }, sectionRef);
+      revert = () => ctx.revert();
+    };
+    const onReady = () => start();
+    window.addEventListener("robayet:ready", onReady);
+    fallback = window.setTimeout(() => start(), 2500);
+    return () => {
+      window.removeEventListener("robayet:ready", onReady);
+      window.clearTimeout(fallback);
+      revert?.();
+    };
+  }, []);
+
+  // V10 — pointer parallax on the circuit spread: the whole pattern
+  // (ring + traces) drifts a few pixels toward the cursor. Mouse only.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    const el = sectionRef.current;
+    if (!el) return;
+    const target = el.querySelector<HTMLElement>(".hero-spread");
+    if (!target) return;
+    const xTo = gsap.quickTo(target, "x", { duration: 0.9, ease: "power3.out" });
+    const yTo = gsap.quickTo(target, "y", { duration: 0.9, ease: "power3.out" });
+    const onMove = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      xTo(((e.clientX - r.left) / r.width - 0.5) * 14);
+      yTo(((e.clientY - r.top) / r.height - 0.5) * 10);
+    };
+    el.addEventListener("pointermove", onMove);
+    return () => el.removeEventListener("pointermove", onMove);
   }, []);
 
   return (
     <section id="home" ref={sectionRef} className="relative overflow-hidden bg-white pt-[104px]">
-      {/* V9 sample — aurora wash + constellation particle field behind
-          the pattern. Both quiet, both blue/cyan, both rest under
-          reduced motion. */}
+      {/* aurora wash + constellation particle field behind the pattern.
+          Both quiet, both blue/cyan, both rest under reduced motion. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="anim-aurora absolute -top-32 left-[8%] h-[420px] w-[520px] rounded-full bg-cyan-bright/25 blur-[110px]" />
         <div className="anim-aurora-slow absolute top-40 right-[6%] h-[380px] w-[460px] rounded-full bg-royal/20 blur-[120px]" />
@@ -276,7 +296,7 @@ export default function Hero() {
                 key={wordIdx}
                 className={`word-roll inline-block -rotate-[1.5deg] rounded-2xl px-4 py-1 whitespace-nowrap ${ROTATE_WORDS[wordIdx].pill}`}
               >
-                <DecryptWord word={ROTATE_WORDS[wordIdx].word} />
+                {ROTATE_WORDS[wordIdx].word}
               </span>
             </h1>
           </Reveal>
@@ -284,7 +304,7 @@ export default function Hero() {
 
         {/* circuit spread with the photo slideshow in the centre ring */}
         <Reveal delay={150} from="scale">
-          <div className="relative mx-auto mt-10 max-w-6xl overflow-hidden sm:overflow-visible lg:mt-12">
+          <div className="hero-spread relative mx-auto mt-10 max-w-6xl overflow-hidden sm:overflow-visible lg:mt-12">
             <div className="relative left-1/2 w-[720px] -translate-x-1/2 sm:left-auto sm:w-full sm:translate-x-0">
               <CircuitSpread className="circuit-glow h-auto w-full" />
               <RingSlideshow />

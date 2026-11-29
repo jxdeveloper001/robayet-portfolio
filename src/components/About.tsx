@@ -1,4 +1,8 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { HERO_IMAGES } from "@/data/site";
 import {
   BotDoodle,
@@ -8,7 +12,10 @@ import {
   Sparkle,
   WavyLines,
 } from "./decor";
-import DecryptHeading from "./DecryptHeading";
+
+/** Vengeance UI's Interactive Particles, loaded lazily and desktop-only
+ *  (three.js is heavy; phones and reduced-motion users get the photo). */
+const ParticlePhoto = dynamic(() => import("./ParticlePhoto"), { ssr: false });
 
 /** About — Creatiwise "About us" structure, our content and colors:
  *  pill + big heading + one tight paragraph on the left; Robayet's own
@@ -19,6 +26,15 @@ import DecryptHeading from "./DecryptHeading";
 const SKILL_PILLS = ["Python", "HTML", "Arduino", "ESP32", "Prompt Engineering"];
 
 export default function About() {
+  const [particleOn, setParticleOn] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
+    const update = () => setParticleOn(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
   return (
     <section id="about" className="relative scroll-mt-20 overflow-hidden bg-white py-20 lg:py-28">
       {/* wavy-line motif from the reference, top-left corner */}
@@ -31,14 +47,11 @@ export default function About() {
           <div>
             <Reveal>
               <EyebrowPill tone="cyan">About Me</EyebrowPill>
-              <DecryptHeading
-                className="mt-6 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl"
-                segments={[
-                  { text: "Meet Robayet:", br: true },
-                  { text: "Your " },
-                  { text: "Robotics Partner.", cls: "text-royal" },
-                ]}
-              />
+              <h2 className="mt-6 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
+                Meet Robayet:
+                <br />
+                Your <span className="text-royal">Robotics Partner.</span>
+              </h2>
             </Reveal>
             <Reveal delay={100}>
               <p className="mt-6 max-w-xl text-[16.5px] leading-relaxed text-slate-text">
@@ -60,16 +73,28 @@ export default function About() {
             <div className="relative mx-auto max-w-[480px]">
               <Gear className="absolute -top-8 -left-8 hidden h-20 w-20 opacity-90 sm:block" spin="rev" />
               <BotDoodle className="absolute -right-4 -bottom-8 z-10 hidden h-20 w-20 -rotate-6 sm:block" />
-              <div className="relative overflow-hidden rounded-[28px] shadow-[0_24px_50px_rgba(7,28,73,0.16)]">
-                <Image
-                  src={HERO_IMAGES[0].src}
-                  alt={HERO_IMAGES[0].alt}
-                  width={960}
-                  height={1200}
-                  sizes="(max-width: 1024px) 100vw, 480px"
-                  className="aspect-[4/5] w-full object-cover"
-                />
+              {/* V10 — his photo as WebGL particles: move the cursor and
+                  the photo scatters and flows around it. Desktop only;
+                  phones and reduced motion get the plain photo. */}
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] bg-navy shadow-[0_24px_50px_rgba(7,28,73,0.16)]">
+                {particleOn ? (
+                  <ParticlePhoto src={HERO_IMAGES[0].src} className="h-full w-full" />
+                ) : (
+                  <Image
+                    src={HERO_IMAGES[0].src}
+                    alt={HERO_IMAGES[0].alt}
+                    width={960}
+                    height={1200}
+                    sizes="(max-width: 1024px) 100vw, 480px"
+                    className="aspect-[4/5] w-full object-cover"
+                  />
+                )}
               </div>
+              {particleOn && (
+                <p className="pointer-events-none absolute -bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-navy px-4 py-1.5 text-[11px] font-semibold whitespace-nowrap text-white shadow-lg">
+                  Move your cursor — the photo is made of particles
+                </p>
+              )}
               <div className="absolute -bottom-8 -left-4 w-36 rotate-[-5deg] overflow-hidden rounded-2xl border-4 border-white shadow-[0_16px_36px_rgba(7,28,73,0.22)] sm:-left-10 sm:w-44">
                 <Image
                   src={HERO_IMAGES[1].src}

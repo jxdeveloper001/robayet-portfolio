@@ -316,6 +316,66 @@ Full rebuild (after his yes on the sample): Blur Fade-style GSAP
 section entrances, Hero Parallax for Projects, Decrypt headings,
 Sonar Grid accent, Lamp navy band where it fits.
 
+## V10 — the reel rebuild (LIVE target; in progress)
+
+User order 2026-11-29 ~04:45: watch his Instagram reel (kevin.snippet,
+"Top 3 UI Libraries to create Premium Animated Websites") and rebuild the
+site with those libraries; the decrypt headings are REJECTED (he did not
+like the many-texts-then-final-text animation) — all decrypt removed, and
+the whole look/system may change.
+
+The reel's three libraries (no URLs in the video — links only by DM):
+- **AnimmasterLib** (animmasterlib.dev) — 300 PRO components (66 scroll,
+  26 hero, 20 mouse, 18 WebGL). PAID $4.99 PRO / $8 Premium one-time, no
+  free tier, delivered as a Google Drive folder. NOT bought (needs the
+  user's payment) — its scroll/mouse/WebGL patterns are rebuilt in our
+  own GSAP/WebGL code instead.
+- **SkiperUI** (skiper-ui.com) — 106+ shadcn-registry components, free set
+  + Premium $129 / Exclusive $549 one-time. Free use needs attribution.
+  Not installed in V10 — Vengeance UI covered the rebuild; Skiper stays
+  as the next source if a specific uncommon component is wanted.
+- **VengenceUI** (vengenceui.com — no "a" in Vengeance) — FREE, MIT,
+  GitHub Ashutoshx7/VengeanceUI, 80 components via shadcn registry JSONs
+  (raw.githubusercontent.com/.../public/r/<name>.json). Installed pieces
+  (adapted into our own files, navy/royal/cyan theme):
+  - Kinetic Text Loader → `Preloader.tsx` ("ROBAYET" + orbiting dot +
+    progress line, curtain lifts, fires `robayet:ready`)
+  - SmoothScroll (Lenis) → `SmoothScroll.tsx`, wired to GSAP ticker +
+    ScrollTrigger; anchor clicks go through Lenis; CSS
+    `scroll-behavior: smooth` removed (it fights Lenis)
+  - Glow Border Card → `GlowBorderCard.tsx` (ocean conic glow, CSS in
+    globals.css: @property --angle + .glow-conic) around Projects cards
+  - Expandable Bento Grid → `ExpandableBentoGrid.tsx` (Achievements;
+    demo "Visit" link removed, modal keeps points + verification note)
+  - Highlight Grid mechanism → fused into Skills cards (gliding colour
+    block behind the hovered card, deep-blue palette, parked on card 0)
+  - Animated Number → `AnimatedNumber.tsx` + CountUp (StatsStrip's two
+    integer stats roll up on scroll; "Top 20" / "4.50" stay plain — the
+    roller only handles integers)
+  - Interactive Particles (three.js + GSAP) → `ParticlePhoto.tsx`
+    (About photo sampled into GPU particles, cursor scatters them;
+    lazy-loaded, desktop + no-reduced-motion only, static photo else)
+  - Hero: traces now draw after the preloader lifts (`robayet:ready`,
+    2.5s fallback) + pointer parallax on the spread (±14/±10px)
+- Deps added: framer-motion, lenis, three, @types/three (dev), clsx,
+  tailwind-merge. `cn()` in src/lib/utils.ts; use-outside-click hook in
+  src/hooks/use-outside-click.ts.
+- Dead files: DecryptHeading.tsx + DecryptWord.tsx are unused now —
+  delete via GitHub web UI (snapshot-push cannot delete).
+- Fixes found in local verification: (1) a React #418 hydration error
+  from AnimatedNumber's <div> inside StatsStrip's <p> (invalid HTML —
+  the parser restructures it) — the value wrapper is a <div> now;
+  (2) the bento modal was trapped below the fold because a <Reveal>
+  ancestor (GSAP inline transform + `will-change: transform`) becomes
+  the containing block for `position: fixed` — the grid is NOT wrapped
+  in Reveal anymore; (3) raw scrollIntoView/scrollTo fights Lenis's
+  internal target — all in-code scrolling goes through
+  src/lib/lenis.ts `scrollToElement()` (SmoothScroll registers the
+  instance; Projects' open-project jump uses it).
+- Known pre-existing issue (not fixed, out of scope): the Experience
+  DashedPath connector line never draws — its CSS needs an ancestor
+  .reveal.is-visible and it has none.
+
 ## V9 FULL REBUILD — Particle Hero direction (2026-11-29, user said yes
 ## to the sample ~04:27, LOCAL ONLY until verified + pushed)
 

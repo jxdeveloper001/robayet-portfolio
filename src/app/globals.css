@@ -13,7 +13,8 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /* V10: Lenis (SmoothScroll) owns scrolling — CSS smooth scroll would
+     fight it, so it stays off. */
 }
 
 body {
@@ -710,6 +711,48 @@ body {
   animation: aurora-drift 26s ease-in-out infinite reverse;
 }
 
+/* ============================================================
+   V10 — Vengeance UI pieces (from the reel's libraries)
+   .glow-conic: rotating conic border for GlowBorderCard — needs the
+   @property registration below or the angle won't animate.
+   ktl-dotMove: the orbiting dot of the Kinetic Text Loader preloader.
+   ============================================================ */
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes glow-spin {
+  to {
+    --angle: 360deg;
+  }
+}
+.glow-conic {
+  background: conic-gradient(
+    from var(--angle),
+    var(--glow-color-1),
+    var(--glow-color-2),
+    var(--glow-color-3),
+    var(--glow-color-4),
+    var(--glow-color-5),
+    var(--glow-color-6),
+    var(--glow-color-7),
+    var(--glow-color-8),
+    var(--glow-color-9),
+    var(--glow-color-10)
+  );
+  animation: glow-spin var(--glow-animation-duration, 4s) linear infinite;
+}
+@keyframes ktl-dotMove {
+  0%,
+  100% {
+    transform: rotate(180deg) translate(-80px, -10px) rotate(-180deg);
+  }
+  50% {
+    transform: rotate(0deg) translate(-81px, 10px) rotate(0deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -758,7 +801,8 @@ body {
   .sparkle-float,
   .dash-march,
   .trace-pulse,
-  .svg-spin-med {
+  .svg-spin-med,
+  .glow-conic {
     animation: none;
   }
   .stagger-word {

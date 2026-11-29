@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2, Mail, Phone, Send } from "lucide-react";
 import { SITE } from "@/data/site";
 import { Blob, BotDoodle, CircuitRing, Dots, EyebrowPill, Gear, Parallax, Reveal, Sparkle } from "./decor";
-import DecryptHeading from "./DecryptHeading";
 import SonarGrid from "./SonarGrid";
 
 type Status = "idle" | "loading" | "success" | "error";
@@ -69,13 +68,9 @@ export default function Contact() {
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <EyebrowPill tone="cyan">Contact</EyebrowPill>
-          <DecryptHeading
-            className="mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl"
-            segments={[
-              { text: "Let's Connect & Create Something " },
-              { text: "Meaningful.", cls: "text-royal" },
-            ]}
-          />
+          <h2 className="mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
+            Let&apos;s Connect &amp; Create Something <span className="text-royal">Meaningful.</span>
+          </h2>
           <p className="mt-5 max-w-2xl text-[16.5px] leading-relaxed text-slate-text">
             Have an interesting idea, robotics-related opportunity, or a technology-focused
             project? I&apos;d be happy to connect.

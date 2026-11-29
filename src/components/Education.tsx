@@ -1,7 +1,6 @@
 import { GraduationCap } from "lucide-react";
 import { EDUCATION, LANGUAGES } from "@/data/site";
 import { CircuitCorner, EyebrowPill, Gear, Parallax, Reveal, Sparkle } from "./decor";
-import DecryptHeading from "./DecryptHeading";
 
 export default function Education() {
   return (
@@ -15,13 +14,9 @@ export default function Education() {
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <EyebrowPill tone="cyan">Education</EyebrowPill>
-          <DecryptHeading
-            className="mt-6 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl"
-            segments={[
-              { text: "My Academic " },
-              { text: "Journey.", cls: "text-royal" },
-            ]}
-          />
+          <h2 className="mt-6 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
+            My Academic <span className="text-royal">Journey.</span>
+          </h2>
         </Reveal>
 
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
