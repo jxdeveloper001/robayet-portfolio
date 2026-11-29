@@ -316,6 +316,51 @@ Full rebuild (after his yes on the sample): Blur Fade-style GSAP
 section entrances, Hero Parallax for Projects, Decrypt headings,
 Sonar Grid accent, Lamp navy band where it fits.
 
+## V16 — Experience removed + Skills as the hexagon infographic (2026-11-29)
+
+User orders 2026-11-29 ~12:45 and ~12:47: remove the Experience
+section; redesign Skills completely like the new "Infographic Slide"
+image (unique, cool, animation, our content + colours, hover grows the
+hovered node); and add more of the site's robotics/mechanism design
+properly, with no layout overlapping another and everything staying
+where it is, with cool unique animation.
+- **Experience REMOVED:** `<Experience />` is out of page.tsx, the
+  "Experience" link is out of NAV_LINKS and the Navbar observer, and
+  the hero ("Explore My Journey" → "Explore My Skills") and
+  Achievements ("See My Journey" → "See My Skills") buttons now point
+  to #skills. Experience.tsx stays in the repo unused (like About.tsx;
+  no delete tool in the MCP list). Nothing else moved.
+- **Skills (hexagon clone, code, never pasted):** six nodes in a
+  squashed pointy-top hexagon around a centre panel, on white — the
+  same six CARDS (title, text, level) and each node's own deep-blue
+  card colour; the image's black circles are NOT used. The centre
+  panel shows the active skill's icon + title + level + text; hovering
+  (or tapping) a node switches it with a soft fade. Hover: the node
+  grows to 125% with a white ring + deep shadow, its label title takes
+  the node's colour; the active node keeps a cyan ring. On phones the
+  hexagon becomes a stacked list (same content).
+- **Mechanism, added properly:** spoke traces from the centre to each
+  node, the hexagon edges draw themselves in on scroll (1.4s), a small
+  cyan dot orbits the hexagon forever (14s SMIL), and faint
+  circuit-corner artwork in the section corners (desktop only,
+  opacity 0.08, in empty space). All measured to clear each other —
+  nodes, centre panel and labels never overlap; the hero circuit spread
+  and every other section stay exactly where they were.
+- **Animation notes:** edge draw + centre swap + orbit are in
+  globals.css (.hex-edge, .skill-center-swap, .orbit-dot) with
+  reduced-motion rules (edges fully drawn, orbit hidden). Headless
+  Chrome cannot exercise hover, so the hover grow is proven by the
+  rules in the built CSS and the user checks it on his laptop.
+- **Node-position bug (found + fixed in verification):** the six nodes
+  were first wrapped in <Reveal>, but GSAP's inline transform replaces
+  Tailwind's translate — after settling the wrapper measured
+  matrix(1,0,0,1,-36,0), so every node sat 36px too low and the top
+  node overlapped the centre panel by 2px. Fixed: the outer div only
+  positions (never animated); the pop-in is a plain CSS keyframe
+  (.skill-node-pop) on an inner div driven by the same inView flag.
+  NEVER put a Reveal (or any transform animation) on an element that
+  also carries a Tailwind translate class.
+
 ## V15 — Experience as the infographic cards + intro preloader removed (2026-11-29)
 
 User orders 2026-11-29 ~12:24 and ~12:25: the V14 checklist also did

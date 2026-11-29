@@ -22,7 +22,6 @@ export const SITE = {
 
 export const NAV_LINKS = [
   { label: "Home", href: "#home" },
-  { label: "Experience", href: "#experience" },
   { label: "Skills", href: "#skills" },
   { label: "Projects", href: "#projects" },
   { label: "Achievements", href: "#achievements" },

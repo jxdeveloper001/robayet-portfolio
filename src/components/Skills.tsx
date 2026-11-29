@@ -1,26 +1,31 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Code2, Cpu, Megaphone, Sparkles, Terminal, Wifi } from "lucide-react";
-import {
-  BotDoodle,
-  CircuitBoard,
-  EyebrowPill,
-  GearCluster,
-  Parallax,
-  Reveal,
-  Sparkle,
-} from "./decor";
+import { CircuitCorner, EyebrowPill, Reveal } from "./decor";
 
-/** V10 — Vengeance UI's Highlight Grid mechanism, fused into the skill
- *  cards: one solid colour block glides behind whichever card the cursor
- *  is over, morphing its position and size (250ms ease), parked on the
- *  first card on mount. Each card has its own deep-blue accent so white
- *  text always reads. Cards keep their honest descriptions + levels. */
+/** V16 — the Experience section is gone (user order), and Skills is
+ *  rebuilt as the hexagon infographic he sent ("Infographic Slide"),
+ *  recreated in code, never pasted. Six nodes in a squashed pointy-top
+ *  hexagon around a centre panel, on white — our content (the same six
+ *  CARDS: title, text, level) and our colours (each node's own deep-blue
+ *  card colour; the image's black circles are NOT used).
+ *  Mechanism, added properly: thin spoke traces from the centre to each
+ *  node, the hexagon edges draw themselves in on scroll, a small cyan
+ *  dot orbits the hexagon forever, and faint circuit-corner artwork sits
+ *  in the section corners (desktop only, low opacity, never over the
+ *  content). Nothing moves: the section stays where it was, the heading
+ *  stays on top, and no layout overlaps another — the diagram, the
+ *  centre panel and the labels are all measured to clear each other.
+ *  Centre panel: the active skill's icon + title + level + text. Hover
+ *  (or tap) a node to switch it — the panel swaps with a soft fade.
+ *  Hover: the node grows (scale-125), gets a white ring + deep shadow,
+ *  and its label title takes the node's colour; the active node keeps a
+ *  cyan ring so the centre panel's skill is always visible. On phones
+ *  the hexagon becomes a stacked list (same content: circle + title +
+ *  level + text) — the diagram is desktop-only.
+ *  The V10 highlight grid and the navy band are gone. */
 
-/** What I Do — Creatiwise "What we do": a dark band (navy, our color)
- *  with a 3×2 grid of skill cards. Six cards, one line each, honest
- *  level labels — no percentage bars, no invented scores. */
 const CARDS = [
   {
     icon: Terminal,
@@ -66,141 +71,212 @@ const CARDS = [
   },
 ] as const;
 
+/* Hexagon vertices in a 1000x760 viewBox, centre (500, 380). `pos` is the
+   node's position as literal Tailwind classes (left/top %), `label` picks
+   which side its title + level sit on. */
+const VERTICES = [
+  { x: 500, y: 180, pos: "left-1/2 top-[23.7%]", label: "top" },
+  { x: 760, y: 280, pos: "left-[76%] top-[36.8%]", label: "right" },
+  { x: 760, y: 480, pos: "left-[76%] top-[63.2%]", label: "right" },
+  { x: 500, y: 580, pos: "left-1/2 top-[76.3%]", label: "bottom" },
+  { x: 240, y: 480, pos: "left-[24%] top-[63.2%]", label: "left" },
+  { x: 240, y: 280, pos: "left-[24%] top-[36.8%]", label: "left" },
+] as const;
+
+const LABEL_CLS: Record<string, string> = {
+  top: "absolute bottom-full left-1/2 mb-3 w-[200px] -translate-x-1/2 text-center",
+  bottom: "absolute top-full left-1/2 mt-3 w-[200px] -translate-x-1/2 text-center",
+  left: "absolute right-full top-1/2 mr-4 w-[160px] -translate-y-1/2 text-right",
+  right: "absolute left-full top-1/2 ml-4 w-[160px] -translate-y-1/2 text-left",
+};
+
+const HEX_POINTS = "500,180 760,280 760,480 500,580 240,480 240,280";
+
 export default function Skills() {
   const [active, setActive] = useState(0);
-  const [reduced, setReduced] = useState(false);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const highlightRef = useRef<HTMLDivElement>(null);
-  const cellRefs = useRef<Map<number, HTMLElement>>(new Map());
+  const [inView, setInView] = useState(false);
+  const diagramRef = useRef<HTMLDivElement>(null);
 
+  // Draw the hexagon edges + spokes when the diagram scrolls into view.
+  // Reduced motion: everything renders in its final state.
   useEffect(() => {
-    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setInView(true);
+      return;
+    }
+    const el = diagramRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
-  const moveTo = useCallback((gi: number) => {
-    const grid = gridRef.current;
-    const highlight = highlightRef.current;
-    const el = cellRefs.current.get(gi);
-    if (!grid || !highlight || !el) return;
-    const rect = el.getBoundingClientRect();
-    const crect = grid.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    highlight.style.opacity = "1";
-    highlight.style.transform = `translate(${rect.left - crect.left}px, ${rect.top - crect.top}px)`;
-    highlight.style.width = `${rect.width}px`;
-    highlight.style.height = `${rect.height}px`;
-    highlight.style.backgroundColor = CARDS[gi].color;
-  }, []);
-
-  // Park the highlight on the first card, keep it aligned on resize.
-  useEffect(() => {
-    if (reduced) return;
-    let rafId: number;
-    const update = () => {
-      const h = highlightRef.current;
-      if (h) h.style.transitionDuration = "0s";
-      moveTo(active);
-      rafId = requestAnimationFrame(() => {
-        if (highlightRef.current) highlightRef.current.style.transitionDuration = "250ms";
-      });
-    };
-    rafId = requestAnimationFrame(update);
-    let resizeRaf: number;
-    const onResize = () => {
-      cancelAnimationFrame(resizeRaf);
-      resizeRaf = requestAnimationFrame(() => moveTo(active));
-    };
-    const grid = gridRef.current;
-    const ro = grid ? new ResizeObserver(onResize) : null;
-    if (grid && ro) ro.observe(grid);
-    window.addEventListener("resize", onResize);
-    return () => {
-      cancelAnimationFrame(rafId);
-      cancelAnimationFrame(resizeRaf);
-      ro?.disconnect();
-      window.removeEventListener("resize", onResize);
-    };
-  }, [reduced, active, moveTo]);
+  const activeCard = CARDS[active];
+  const ActiveIcon = activeCard.icon;
 
   return (
-    <section id="skills" className="scroll-mt-20 bg-white py-10 lg:py-14">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        {/* navy band — the reference's black "What we do" block */}
-        <div className="relative overflow-hidden rounded-[32px] bg-navy px-6 py-14 text-white sm:px-10 lg:px-14 lg:py-20">
-          {/* mechanism artwork, drawn in code, inside the band */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.14]">
-            <CircuitBoard className="h-full w-full" />
+    <section id="skills" className="relative scroll-mt-20 overflow-hidden bg-white py-20 lg:py-28">
+      {/* mechanism corners — faint, desktop only, in empty space */}
+      <div aria-hidden="true" className="pointer-events-none absolute top-0 left-0 hidden opacity-[0.08] lg:block">
+        <CircuitCorner className="h-[180px] w-[180px]" />
+      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute right-0 bottom-0 hidden opacity-[0.08] lg:block">
+        <CircuitCorner flip className="h-[180px] w-[180px]" />
+      </div>
+
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+        <Reveal>
+          <div className="text-center">
+            <EyebrowPill tone="cyan">What I Do</EyebrowPill>
+            <h2 className="mx-auto mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
+              Skills that power <span className="text-royal">my robots.</span>
+            </h2>
+            <p className="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-slate-text">
+              What I work with today — stated plainly, with no percentage bars or
+              invented proficiency scores.
+            </p>
           </div>
-          <Parallax speed={-0.05} className="pointer-events-none absolute -top-16 -right-16 hidden w-[280px] opacity-30 lg:block">
-            <GearCluster className="h-auto w-full" />
-          </Parallax>
-          <BotDoodle className="pointer-events-none absolute bottom-8 left-8 hidden h-16 w-16 opacity-40 lg:block" />
-          <Sparkle float tone="white" className="absolute top-10 right-[38%] hidden h-5 w-5 lg:block" />
+        </Reveal>
 
-          <div className="relative">
-            <Reveal>
-              <EyebrowPill tone="cyan">What I Do</EyebrowPill>
-              <h2 className="mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight sm:text-5xl">
-                Skills that power <span className="text-cyan-bright">my robots.</span>
-              </h2>
-              <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-white/70">
-                What I work with today — stated plainly, with no percentage bars or
-                invented proficiency scores.
-              </p>
-            </Reveal>
-
-            <div ref={gridRef} className="relative mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {/* gliding highlight — Vengeance UI Highlight Grid */}
-              {!reduced && (
-                <div
-                  ref={highlightRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 left-0 z-0 rounded-[22px] opacity-0"
-                  style={{
-                    transitionProperty: "transform, width, height, background-color, opacity",
-                    transitionDuration: "250ms",
-                    transitionTimingFunction: "ease",
-                  }}
+        {/* hexagon diagram — desktop only */}
+        <div ref={diagramRef} className="relative mx-auto mt-14 hidden max-w-[860px] lg:block">
+          <div className="relative aspect-[1000/760] w-full">
+            <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1000 760" fill="none" aria-hidden="true">
+              {/* spokes: centre to each node */}
+              {VERTICES.map((v) => (
+                <line
+                  key={`spoke-${v.x}-${v.y}`}
+                  x1="500"
+                  y1="380"
+                  x2={v.x}
+                  y2={v.y}
+                  stroke="#CBD5E1"
+                  strokeWidth="1.5"
+                  style={{ opacity: inView ? 1 : 0, transition: "opacity 0.8s ease 0.5s" }}
                 />
-              )}
-              {CARDS.map((c, i) => {
-                const Icon = c.icon;
-                const isActive = !reduced && active === i;
-                return (
-                  <Reveal key={c.title} delay={i * 90} from="up" className="relative z-10 h-full">
-                    <div
-                      ref={(el) => {
-                        if (el) cellRefs.current.set(i, el);
-                        else cellRefs.current.delete(i);
-                      }}
-                      onMouseEnter={() => {
-                        setActive(i);
-                        moveTo(i);
-                      }}
-                      className={`group flex h-full flex-col rounded-[22px] border p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1.5 ${
-                        isActive
-                          ? "border-transparent bg-transparent"
-                          : reduced
-                            ? "border-white/12 bg-white/5 hover:border-cyan-bright/50 hover:bg-white/10"
-                            : "border-white/12 bg-transparent hover:border-white/25"
+              ))}
+              {/* hexagon edges — draw in on scroll */}
+              <polygon
+                points={HEX_POINTS}
+                pathLength={100}
+                className={inView ? "hex-edge hex-edge-draw" : "hex-edge"}
+                stroke="#94A3B8"
+                strokeWidth="2"
+                fill="none"
+              />
+              {/* orbiting dot on the hexagon path */}
+              <circle r="7" fill="#16BCEB" stroke="#fff" strokeWidth="2" className="orbit-dot">
+                <animateMotion dur="14s" repeatCount="indefinite" path={`M${HEX_POINTS.split(" ").join(" L")} Z`} />
+              </circle>
+            </svg>
+
+            {/* centre panel — the active skill's detail */}
+            <div className="absolute top-1/2 left-1/2 z-10 w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-[24px] bg-white p-5 text-center shadow-[0_20px_48px_rgba(7,28,73,0.14)] ring-1 ring-navy/8">
+              <div key={active} className="skill-center-swap">
+                <span
+                  className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl"
+                  style={{ backgroundColor: activeCard.color }}
+                >
+                  <ActiveIcon className="h-6 w-6 text-white" aria-hidden="true" />
+                </span>
+                <h3 className="mt-3 font-display text-[19px] leading-tight font-bold text-navy">{activeCard.title}</h3>
+                <span className="mt-2 inline-block rounded-full bg-navy/5 px-2.5 py-1 text-[11px] font-semibold text-navy/70">
+                  {activeCard.level}
+                </span>
+                <p className="mt-2 text-[13.5px] leading-relaxed text-slate-text">{activeCard.text}</p>
+              </div>
+            </div>
+
+            {/* the six nodes — NOTE: deliberately NOT wrapped in <Reveal>.
+                GSAP writes an inline `transform` that replaces Tailwind's
+                translate, so a Reveal here leaves the node 36px too low
+                (measured: wrapper transform matrix(1,0,0,1,-36,0) after
+                settling — the -50% Y translate is lost while X survives).
+                Instead the outer div only positions (never animated) and
+                the inner div pops in with a plain CSS keyframe driven by
+                the same inView flag as the hexagon edges. */}
+            {CARDS.map((c, i) => {
+              const Icon = c.icon;
+              const v = VERTICES[i];
+              return (
+                <div
+                  key={c.title}
+                  className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 ${v.pos}`}
+                >
+                  <div
+                    className={inView ? "skill-node-pop" : "opacity-0"}
+                    style={{ animationDelay: `${i * 110}ms` }}
+                  >
+                  <div
+                    className="group relative cursor-pointer"
+                    style={{ "--node-color": c.color } as CSSProperties}
+                    onMouseEnter={() => setActive(i)}
+                    onClick={() => setActive(i)}
+                  >
+                    <div className={`absolute ${LABEL_CLS[v.label]}`}>
+                      <p
+                        className={`font-display text-[15px] leading-tight font-bold transition-colors duration-300 group-hover:text-[var(--node-color)] ${
+                          active === i ? "text-[var(--node-color)]" : "text-navy"
+                        }`}
+                      >
+                        {c.title}
+                      </p>
+                      <p className="mt-0.5 text-[12.5px] font-medium text-slate-text/80">{c.level}</p>
+                    </div>
+                    <span
+                      className={`flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[var(--node-color)] text-white shadow-[0_10px_24px_rgba(7,28,73,0.25)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-125 group-hover:shadow-[0_18px_36px_rgba(7,28,73,0.35)] group-hover:ring-4 group-hover:ring-white ${
+                        active === i ? "ring-4 ring-cyan-bright/70" : ""
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <span className={`flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6 ${isActive ? "bg-white/15" : "bg-royal group-hover:bg-cyan-bright"}`}>
-                          <Icon className={`h-5 w-5 transition-colors ${isActive ? "text-white" : "text-white group-hover:text-navy"}`} aria-hidden="true" />
-                        </span>
-                        <span className="rounded-full border border-white/20 bg-white/8 px-2.5 py-1 text-[11px] font-semibold text-white/85">
-                          {c.level}
-                        </span>
-                      </div>
-                      <h3 className="mt-5 font-display text-[19px] font-bold">{c.title}</h3>
-                      <p className="mt-2 flex-1 text-[14px] leading-relaxed text-white/65">{c.text}</p>
-                    </div>
-                  </Reveal>
-                );
-              })}
-            </div>
+                      <Icon className="h-7 w-7" aria-hidden="true" />
+                    </span>
+                  </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
+        </div>
+
+        {/* stacked list — phones and tablets */}
+        <div className="mt-12 grid gap-4 lg:hidden">
+          {CARDS.map((c, i) => {
+            const Icon = c.icon;
+            return (
+              <Reveal key={c.title} delay={i * 80} from="up">
+                <div
+                  className="group flex cursor-pointer gap-4 rounded-[20px] bg-white p-5 shadow-[0_10px_28px_rgba(7,28,73,0.08)] ring-1 ring-navy/8"
+                  style={{ "--node-color": c.color } as CSSProperties}
+                  onClick={() => setActive(i)}
+                >
+                  <span
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--node-color)] text-white transition-transform duration-500 group-hover:scale-110 ${
+                      active === i ? "ring-4 ring-cyan-bright/60" : ""
+                    }`}
+                  >
+                    <Icon className="h-6 w-6" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-display text-[17px] font-bold text-navy">{c.title}</h3>
+                      <span className="rounded-full bg-navy/5 px-2 py-0.5 text-[11px] font-semibold text-navy/70">
+                        {c.level}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-slate-text">{c.text}</p>
+                  </div>
+                </div>
+              </Reveal>
+            );
+          })}
         </div>
       </div>
     </section>

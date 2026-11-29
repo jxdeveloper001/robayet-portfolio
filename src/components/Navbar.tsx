@@ -18,7 +18,7 @@ export default function Navbar() {
 
   // Active section indication via IntersectionObserver.
   useEffect(() => {
-    const ids = ["home", "experience", "projects", "achievements", "skills", "contact"];
+    const ids = ["home", "projects", "achievements", "skills", "contact"];
     const observer = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {

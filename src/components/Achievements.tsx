@@ -118,10 +118,10 @@ export default function Achievements() {
                 National robotics competitions, taken part in as a member of Team GCCRC.
               </p>
               <a
-                href="#experience"
+                href="#skills"
                 className="btn-black-pill group mt-8 inline-flex items-center gap-2 rounded-full bg-navy px-7 py-3.5 text-sm font-semibold text-white"
               >
-                See My Journey
+                See My Skills
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </a>
             </div>

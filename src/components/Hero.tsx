@@ -337,10 +337,10 @@ export default function Hero() {
           <Reveal delay={180}>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
               <a
-                href="#experience"
+                href="#skills"
                 className="btn-press group inline-flex items-center gap-2 rounded-full bg-royal px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(7,59,189,0.35)] transition-all hover:-translate-y-0.5 hover:bg-navy hover:shadow-[0_16px_32px_rgba(7,28,73,0.4)]"
               >
-                Explore My Journey
+                Explore My Skills
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </a>
               <a
