@@ -2,12 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
-/** V9 — Sonar Grid (21st.dev Sonar Grid language, built in our code):
- *  a quiet dot grid; moving the pointer (or tapping) sends expanding
- *  sonar rings out, and the dots a ring passes light up cyan. Used as
- *  the Contact section's background, low-key so the form stays the
- *  focus. Pauses off-viewport and when the tab is hidden; reduced
- *  motion renders one static grid and never loops. */
+/** Event-driven Sonar Grid: renders static dots cleanly at rest and stops
+ *  its requestAnimationFrame loop as soon as all active rings fade out. */
 export default function SonarGrid({ className = "" }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -16,6 +12,7 @@ export default function SonarGrid({ className = "" }: { className?: string }) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const GAP = 30;
@@ -29,21 +26,6 @@ export default function SonarGrid({ className = "" }: { className?: string }) {
     type Ring = { x: number; y: number; r: number };
     let rings: Ring[] = [];
     let dots: { x: number; y: number }[] = [];
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      w = rect.width;
-      h = rect.height;
-      canvas.width = Math.max(1, Math.round(w * dpr));
-      canvas.height = Math.max(1, Math.round(h * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      dots = [];
-      for (let x = GAP / 2; x < w; x += GAP) {
-        for (let y = GAP / 2; y < h; y += GAP) {
-          dots.push({ x, y });
-        }
-      }
-    };
 
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
@@ -71,34 +53,49 @@ export default function SonarGrid({ className = "" }: { className?: string }) {
       }
     };
 
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      w = rect.width;
+      h = rect.height;
+      canvas.width = Math.max(1, Math.round(w * dpr));
+      canvas.height = Math.max(1, Math.round(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dots = [];
+      for (let x = GAP / 2; x < w; x += GAP) {
+        for (let y = GAP / 2; y < h; y += GAP) {
+          dots.push({ x, y });
+        }
+      }
+      draw();
+    };
+
     const tick = () => {
       draw();
-      if (!reduced && inView && !document.hidden) {
+      if (!reduced && inView && !document.hidden && rings.length > 0) {
         raf = requestAnimationFrame(tick);
       } else {
         running = false;
       }
     };
+
     const start = () => {
-      if (running) return;
-      if (reduced) {
-        draw();
-        return;
-      }
-      if (!inView || document.hidden) return;
+      if (running || reduced || !inView || document.hidden || rings.length === 0) return;
       running = true;
       raf = requestAnimationFrame(tick);
     };
+
     const stop = () => {
       running = false;
       cancelAnimationFrame(raf);
     };
 
     const emit = (x: number, y: number) => {
+      if (reduced) return;
       rings.push({ x, y, r: 8 });
       if (rings.length > 6) rings.shift();
       start();
     };
+
     const onMove = (e: PointerEvent) => {
       const now = performance.now();
       if (now - lastEmit < 140) return;
@@ -106,6 +103,7 @@ export default function SonarGrid({ className = "" }: { className?: string }) {
       const rect = canvas.getBoundingClientRect();
       emit(e.clientX - rect.left, e.clientY - rect.top);
     };
+
     const onDown = (e: PointerEvent) => {
       lastEmit = performance.now();
       const rect = canvas.getBoundingClientRect();
@@ -121,17 +119,16 @@ export default function SonarGrid({ className = "" }: { className?: string }) {
       { threshold: 0 },
     );
     io.observe(canvas);
-    const ro = new ResizeObserver(() => {
-      resize();
-      if (reduced) draw();
-    });
+
+    const ro = new ResizeObserver(resize);
     ro.observe(canvas);
+
     const parent = canvas.parentElement;
     parent?.addEventListener("pointermove", onMove);
     parent?.addEventListener("pointerdown", onDown);
     document.addEventListener("visibilitychange", start);
     resize();
-    start();
+
     return () => {
       stop();
       io.disconnect();

@@ -1,12 +1,18 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CheckCircle2, Loader2, Mail, Phone, Send } from "lucide-react";
+import { CheckCircle2, ExternalLink, Mail, Send } from "lucide-react";
 import { SITE } from "@/data/site";
 import { Blob, BotDoodle, CircuitRing, Dots, EyebrowPill, Gear, Reveal, Sparkle } from "./decor";
 import SonarGrid from "./SonarGrid";
 
-type Status = "idle" | "loading" | "success" | "error";
+type Status = "idle" | "success" | "blocked";
+
+interface ComposeLinks {
+  gmail: string;
+  mailto: string;
+  signature: string;
+}
 
 export default function Contact() {
   const [name, setName] = useState("");
@@ -15,6 +21,25 @@ export default function Contact() {
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Status>("idle");
+  const [composeLinks, setComposeLinks] = useState<ComposeLinks | null>(null);
+
+  const currentSignature = `${name.trim()}\0${email.trim()}\0${subject.trim()}\0${message.trim()}`;
+  const isDuplicateSubmit = status === "success" && composeLinks?.signature === currentSignature;
+
+  const handleFieldChange = (
+    field: "name" | "email" | "subject" | "message",
+    value: string,
+    setter: (v: string) => void,
+  ) => {
+    setter(value);
+    if (status !== "idle") setStatus("idle");
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -28,215 +53,236 @@ export default function Contact() {
 
   const onSubmit = (ev: FormEvent) => {
     ev.preventDefault();
-    if (status === "loading") return;
+    if (isDuplicateSubmit) return;
     if (!validate()) return;
-    setStatus("loading");
-    // No backend is configured for this portfolio. The honest fallback:
-    // compose the message in the visitor's own email app via mailto.
-    const body = encodeURIComponent(
-      `Hi Robayet,\n\n${message.trim()}\n\n— ${name.trim()} (${email.trim()})`,
-    );
-    const href = `mailto:${SITE.email}?subject=${encodeURIComponent(
-      `[Portfolio] ${subject.trim()}`,
-    )}&body=${body}`;
-    window.setTimeout(() => {
-      window.location.href = href;
-      setStatus("success");
-    }, 700);
+
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const cleanSubject = subject.trim();
+    const cleanMessage = message.trim();
+
+    const bodyText = [
+      `Name: ${cleanName}`,
+      "",
+      `Email: ${cleanEmail}`,
+      "",
+      `Subject: ${cleanSubject}`,
+      "",
+      "Message:",
+      cleanMessage,
+    ].join("\n");
+
+    const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+      SITE.email,
+    )}&su=${encodeURIComponent(cleanSubject)}&body=${encodeURIComponent(bodyText)}`;
+
+    const mailto = `mailto:${SITE.email}?subject=${encodeURIComponent(
+      cleanSubject,
+    )}&body=${encodeURIComponent(bodyText)}`;
+
+    setComposeLinks({ gmail, mailto, signature: currentSignature });
+
+    const openedWindow = window.open(gmail, "_blank", "noopener,noreferrer");
+    setStatus(openedWindow ? "success" : "blocked");
   };
 
   const inputCls = (bad?: string) =>
-    `w-full rounded-full border bg-white px-5 py-3.5 text-[15px] text-navy placeholder:text-slate-text/60 focus:outline-none focus:ring-2 focus:ring-royal/40 ${
+    `w-full rounded-full border bg-white px-5 py-3.5 text-[15px] text-navy placeholder:text-slate-text/60 transition-colors focus:outline-none focus:ring-2 focus:ring-royal/40 ${
       bad ? "border-red-500" : "border-navy/15 focus:border-royal"
     }`;
 
   return (
     <section id="contact" className="relative scroll-mt-20 overflow-hidden bg-white py-20 lg:py-28">
-      {/* V9 — sonar grid background (21st.dev Sonar Grid language):
-          pointer/tap sends rings out, dots light up as a ring passes. */}
       <SonarGrid className="pointer-events-none absolute inset-0 h-full w-full opacity-60" />
-      {/* circuit-ring artwork, drawn in code, floating + glowing beside the form — V4: lighter.
-          V22 — it stays put: the Parallax wrapper is gone, so it no
-          longer drifts from its place while scrolling. */}
-      <div className="absolute -left-16 top-24 hidden w-[260px] opacity-60 lg:block">
+      <div className="pointer-events-none absolute -left-16 top-24 hidden w-[260px] opacity-60 lg:block">
         <CircuitRing className="h-auto w-full" />
       </div>
-      <Blob className="absolute -right-20 -bottom-16 h-72 w-72 opacity-70" />
-      <Dots className="absolute top-12 right-8 hidden h-24 w-32 lg:block" />
-      <Gear className="pointer-events-none absolute right-[38%] bottom-10 hidden h-24 w-24 opacity-40 lg:block" spin="rev" />
-      <Sparkle float className="absolute top-16 right-[30%] hidden h-6 w-6 lg:block" />
+      <Blob className="pointer-events-none absolute -right-20 -bottom-16 h-72 w-72 opacity-70" />
+      <Dots className="pointer-events-none absolute top-12 right-8 hidden h-24 w-32 lg:block" />
+      <Gear className="pointer-events-none absolute right-[16%] bottom-12 hidden h-24 w-24 opacity-40 lg:block" spin="rev" />
+      <Sparkle float className="pointer-events-none absolute top-16 right-[24%] hidden h-6 w-6 lg:block" />
       <BotDoodle className="pointer-events-none absolute top-28 right-8 hidden h-16 w-16 rotate-6 opacity-70 lg:block" />
 
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="relative mx-auto max-w-4xl px-5 sm:px-8">
         <Reveal>
-          <EyebrowPill tone="cyan">Contact</EyebrowPill>
-          <h2 className="mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
-            Let&apos;s Connect &amp; Create Something <span className="text-royal">Meaningful.</span>
-          </h2>
-          <p className="mt-5 max-w-2xl text-[16.5px] leading-relaxed text-slate-text">
-            Have an interesting idea, robotics-related opportunity, or a technology-focused
-            project? I&apos;d be happy to connect.
-          </p>
+          <div className="mx-auto max-w-2xl text-center">
+            <EyebrowPill tone="cyan">Contact</EyebrowPill>
+            <h2 className="mt-6 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
+              Let&apos;s Connect &amp; Create Something <span className="text-royal">Meaningful.</span>
+            </h2>
+            <p className="mx-auto mt-5 max-w-xl text-[16.5px] leading-relaxed text-slate-text">
+              Have an interesting idea, robotics-related opportunity, or a technology-focused
+              project? I&apos;d be happy to connect.
+            </p>
+          </div>
         </Reveal>
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-          {/* Direct contact */}
-          <Reveal className="h-full" from="left">
-            <div className="flex h-full flex-col gap-4">
-              <a
-                href={`mailto:${SITE.email}`}
-                className="group flex items-center gap-4 rounded-[20px] border border-navy/10 bg-white p-5 shadow-[0_8px_24px_rgba(7,28,73,0.06)] transition-all hover:-translate-y-1 hover:border-royal/50 hover:shadow-[0_16px_36px_rgba(7,28,73,0.12)]"
-              >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-lightcyan transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6 group-hover:bg-royal">
-                  <Mail className="h-5 w-5 text-royal transition-colors group-hover:text-white" aria-hidden="true" />
-                </span>
-                <span>
-                  <span className="block text-[11px] font-bold tracking-[0.18em] text-slate-text uppercase">Email</span>
-                  <span className="mt-0.5 block text-[15px] font-semibold break-all text-navy">{SITE.email}</span>
-                </span>
-              </a>
-              <a
-                href={SITE.phoneHref}
-                className="group flex items-center gap-4 rounded-[20px] border border-navy/10 bg-white p-5 shadow-[0_8px_24px_rgba(7,28,73,0.06)] transition-all hover:-translate-y-1 hover:border-royal/50 hover:shadow-[0_16px_36px_rgba(7,28,73,0.12)]"
-              >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-lightcyan transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6 group-hover:bg-royal">
-                  <Phone className="h-5 w-5 text-royal transition-colors group-hover:text-white" aria-hidden="true" />
-                </span>
-                <span>
-                  <span className="block text-[11px] font-bold tracking-[0.18em] text-slate-text uppercase">Phone</span>
-                  <span className="mt-0.5 block text-[15px] font-semibold text-navy">{SITE.phone}</span>
-                </span>
-              </a>
-              <div className="tech-grid flex-1 rounded-[20px] border border-navy/10 bg-navy p-6 text-white">
-                <p className="font-mono text-[10px] tracking-[0.28em] text-cyan-bright uppercase">
-                  // response
-                </p>
-                <p className="mt-3 text-[14.5px] leading-relaxed text-white/80">
-                  Messages sent through the form open in your own email app — there is no
-                  server inbox behind this site yet. For the fastest reply, email directly.
-                </p>
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Form */}
-          <Reveal delay={120} from="right">
-            <form onSubmit={onSubmit} noValidate className="card-float rounded-[28px] border border-navy/8 bg-white p-6 sm:p-8">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="contact-name" className="mb-1.5 block text-[13px] font-semibold text-navy">
-                    Name *
-                  </label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    autoComplete="name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name"
-                    className={inputCls(errors.name)}
-                    aria-invalid={!!errors.name}
-                    aria-describedby={errors.name ? "err-name" : undefined}
-                  />
-                  {errors.name && (
-                    <p id="err-name" className="mt-1.5 text-[12.5px] text-red-600">{errors.name}</p>
-                  )}
-                </div>
-                <div>
-                  <label htmlFor="contact-email" className="mb-1.5 block text-[13px] font-semibold text-navy">
-                    Email *
-                  </label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className={inputCls(errors.email)}
-                    aria-invalid={!!errors.email}
-                    aria-describedby={errors.email ? "err-email" : undefined}
-                  />
-                  {errors.email && (
-                    <p id="err-email" className="mt-1.5 text-[12.5px] text-red-600">{errors.email}</p>
-                  )}
-                </div>
-              </div>
-              <div className="mt-5">
-                <label htmlFor="contact-subject" className="mb-1.5 block text-[13px] font-semibold text-navy">
-                  Subject *
+        <Reveal delay={100}>
+          <form
+            onSubmit={onSubmit}
+            noValidate
+            className="card-float mx-auto mt-10 max-w-2xl rounded-[28px] border border-navy/8 bg-white p-6 sm:mt-12 sm:p-8 lg:p-10"
+          >
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="contact-name" className="mb-1.5 block text-[13px] font-semibold text-navy">
+                  Name *
                 </label>
                 <input
-                  id="contact-subject"
+                  id="contact-name"
                   type="text"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Robotics collaboration, competition, idea…"
-                  className={inputCls(errors.subject)}
-                  aria-invalid={!!errors.subject}
-                  aria-describedby={errors.subject ? "err-subject" : undefined}
+                  autoComplete="name"
+                  required
+                  value={name}
+                  onChange={(e) => handleFieldChange("name", e.target.value, setName)}
+                  placeholder="Your name"
+                  className={inputCls(errors.name)}
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? "err-name" : undefined}
                 />
-                {errors.subject && (
-                  <p id="err-subject" className="mt-1.5 text-[12.5px] text-red-600">{errors.subject}</p>
+                {errors.name && (
+                  <p id="err-name" className="mt-1.5 text-[12.5px] text-red-600">{errors.name}</p>
                 )}
               </div>
-              <div className="mt-5">
-                <label htmlFor="contact-message" className="mb-1.5 block text-[13px] font-semibold text-navy">
-                  Message *
+              <div>
+                <label htmlFor="contact-email" className="mb-1.5 block text-[13px] font-semibold text-navy">
+                  Email *
                 </label>
-                <textarea
-                  id="contact-message"
-                  rows={5}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Tell Robayet about your idea or opportunity…"
-                  className={`${inputCls(errors.message)} resize-y !rounded-[20px]`}
-                  aria-invalid={!!errors.message}
-                  aria-describedby={errors.message ? "err-message" : undefined}
+                <input
+                  id="contact-email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => handleFieldChange("email", e.target.value, setEmail)}
+                  placeholder="you@example.com"
+                  className={inputCls(errors.email)}
+                  aria-invalid={!!errors.email}
+                  aria-describedby={errors.email ? "err-email" : undefined}
                 />
-                {errors.message && (
-                  <p id="err-message" className="mt-1.5 text-[12.5px] text-red-600">{errors.message}</p>
+                {errors.email && (
+                  <p id="err-email" className="mt-1.5 text-[12.5px] text-red-600">{errors.email}</p>
                 )}
               </div>
+            </div>
 
+            <div className="mt-5">
+              <label htmlFor="contact-subject" className="mb-1.5 block text-[13px] font-semibold text-navy">
+                Subject *
+              </label>
+              <input
+                id="contact-subject"
+                type="text"
+                required
+                value={subject}
+                onChange={(e) => handleFieldChange("subject", e.target.value, setSubject)}
+                placeholder="Robotics collaboration, competition, idea…"
+                className={inputCls(errors.subject)}
+                aria-invalid={!!errors.subject}
+                aria-describedby={errors.subject ? "err-subject" : undefined}
+              />
+              {errors.subject && (
+                <p id="err-subject" className="mt-1.5 text-[12.5px] text-red-600">{errors.subject}</p>
+              )}
+            </div>
+
+            <div className="mt-5">
+              <label htmlFor="contact-message" className="mb-1.5 block text-[13px] font-semibold text-navy">
+                Message *
+              </label>
+              <textarea
+                id="contact-message"
+                rows={5}
+                required
+                value={message}
+                onChange={(e) => handleFieldChange("message", e.target.value, setMessage)}
+                placeholder="Tell Robayet about your idea or opportunity…"
+                className={`${inputCls(errors.message)} resize-y !rounded-[20px]`}
+                aria-invalid={!!errors.message}
+                aria-describedby={errors.message ? "err-message" : undefined}
+              />
+              {errors.message && (
+                <p id="err-message" className="mt-1.5 text-[12.5px] text-red-600">{errors.message}</p>
+              )}
+            </div>
+
+            <div className="mt-7 flex justify-center">
               <button
                 type="submit"
-                disabled={status === "loading"}
-                className="btn-press mt-6 inline-flex items-center gap-2 rounded-full bg-royal px-8 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(7,59,189,0.35)] transition-all hover:-translate-y-0.5 hover:bg-navy disabled:cursor-wait disabled:opacity-70"
+                disabled={isDuplicateSubmit}
+                className="btn-press inline-flex cursor-pointer items-center gap-2 rounded-full bg-royal px-8 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(7,59,189,0.32)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-navy disabled:cursor-default disabled:bg-navy/75 disabled:hover:translate-y-0"
               >
-                {status === "loading" ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    Opening your email app…
-                  </>
-                ) : (
-                  <>
-                    <Send className="h-4 w-4" aria-hidden="true" />
-                    Send Message
-                  </>
-                )}
+                <Send className="h-4 w-4" aria-hidden="true" />
+                {isDuplicateSubmit ? "Opened in Gmail" : "Send Message"}
               </button>
+            </div>
 
-              {status === "success" && (
-                <p role="status" className="mt-5 flex items-start gap-2.5 rounded-2xl border border-royal/30 bg-lightcyan p-4 text-[14px] leading-relaxed text-navy">
+            {status === "success" && composeLinks && (
+              <div
+                role="status"
+                className="mt-6 rounded-2xl border border-royal/25 bg-lightcyan/70 p-4 text-[13.5px] leading-relaxed text-navy"
+              >
+                <div className="flex items-start gap-2.5">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-royal" aria-hidden="true" />
-                  Your email app should now be open with the message ready to send. If it
-                  didn&apos;t open, email Robayet directly at {SITE.email}.
+                  <div>
+                    <p>
+                      Your email draft has been opened in Gmail in a new tab. Please review the
+                      details and click <strong>Send</strong> inside Gmail to complete your message.
+                    </p>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-4 text-[12.5px] font-semibold">
+                      <a
+                        href={composeLinks.gmail}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-royal transition-colors hover:text-navy"
+                      >
+                        Open Gmail again
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                      <a
+                        href={composeLinks.mailto}
+                        className="inline-flex items-center gap-1 text-slate-text transition-colors hover:text-navy"
+                      >
+                        <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                        Use default mail app instead
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {status === "blocked" && composeLinks && (
+              <div
+                role="status"
+                className="mt-6 rounded-2xl border border-royal/30 bg-offwhite p-4 text-[13.5px] leading-relaxed text-navy"
+              >
+                <p>
+                  Your browser blocked the new tab popup. Open your prefilled draft directly below
+                  and click <strong>Send</strong> inside Gmail to deliver your message:
                 </p>
-              )}
-              {status === "error" && (
-                <p role="alert" className="mt-5 border border-red-300 bg-red-50 p-4 text-[14px] text-red-700">
-                  Something went wrong opening your email app. Please email Robayet directly at{" "}
-                  {SITE.email}.
-                </p>
-              )}
-              <p className="mt-4 text-[12.5px] leading-relaxed text-slate-text">
-                This form has no backend — it composes an email in your own mail app instead of
-                pretending a message was sent.
-              </p>
-            </form>
-          </Reveal>
-        </div>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <a
+                    href={composeLinks.gmail}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-press inline-flex items-center gap-1.5 rounded-full bg-royal px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-navy"
+                  >
+                    Open Gmail Compose
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={composeLinks.mailto}
+                    className="btn-press inline-flex items-center gap-1.5 rounded-full border border-navy/15 bg-white px-4 py-2 text-[12.5px] font-semibold text-navy transition-colors hover:border-royal hover:text-royal"
+                  >
+                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                    Open default email app
+                  </a>
+                </div>
+              </div>
+            )}
+          </form>
+        </Reveal>
       </div>
     </section>
   );

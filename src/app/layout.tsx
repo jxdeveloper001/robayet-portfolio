@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo, Caveat, Inter } from "next/font/google";
+import { Archivo, Caveat, IBM_Plex_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 
@@ -18,11 +18,20 @@ const body = Inter({
 });
 
 /** Handwritten accent (Roman's "Welcome to my corner" video): used for
- *  one small handwritten note in the hero and the About signature only. */
+ *  the About/Hero signature. */
 const hand = Caveat({
   subsets: ["latin"],
   variable: "--font-hand",
   weight: ["500", "600", "700"],
+  display: "swap",
+});
+
+/** Scoped strictly to .hero-mech telemetry labels so the locked new hero
+ *  mechanism retains its exact visual rendering. */
+const heroMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  variable: "--font-hero-mono",
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -41,7 +50,7 @@ export const metadata: Metadata = {
 export default function RootLayout(props: LayoutProps<"/">) {
   const { children } = props;
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${hand.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable} ${hand.variable} ${heroMono.variable}`}>
       <body className="antialiased">
         <SmoothScroll>{children}</SmoothScroll>
       </body>

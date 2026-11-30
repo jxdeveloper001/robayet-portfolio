@@ -4,10 +4,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import gsap from "gsap";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
-/** Vengeance UI's Animated Number — each digit rolls through a 0–9 strip
- *  when the value changes, like a scoreboard. Plus CountUp: counts 0 → the
- *  target once the element scrolls into view (GSAP-driven). */
 function AnimatedNumber({ value, className }: { value: number; className?: string }) {
   return (
     <div className={cn("flex items-center", className)}>
@@ -29,7 +27,10 @@ function SingleNumberHolder({ value, index }: { value: string; index: number }) 
   const notANumber = index === 0 && isNaN(Number.parseInt(value));
 
   useEffect(() => {
-    if (containerRef.current) setHeight(getComputedStyle(containerRef.current).height);
+    const id = requestAnimationFrame(() => {
+      if (containerRef.current) setHeight(getComputedStyle(containerRef.current).height);
+    });
+    return () => cancelAnimationFrame(id);
   }, []);
 
   return (
@@ -55,15 +56,22 @@ function RenderStrip({ eleHeight, value }: { eleHeight: string | null; value: st
   const heightInNumber = Number.parseInt(eleHeight?.replace("px", "") || "48");
   const pos = heightInNumber;
   const negative = heightInNumber * -1;
+  const [dir, setDir] = useState(0);
   const prev = useRef(value);
-  const currentVal = parseInt(value);
-  const prevVal = parseInt(prev.current);
-  const diff = prevVal - currentVal;
-  const dir = currentVal > prevVal ? pos * diff * -1 : negative * diff;
 
   useEffect(() => {
-    prev.current = value;
-  }, [value]);
+    const currentVal = parseInt(value);
+    const prevVal = parseInt(prev.current);
+    const diff = prevVal - currentVal;
+    const computedDir = currentVal > prevVal ? pos * diff * -1 : negative * diff;
+    const id = requestAnimationFrame(() => {
+      setDir(computedDir);
+      prev.current = value;
+    });
+    return () => cancelAnimationFrame(id);
+  }, [value, pos, negative]);
+
+  const currentVal = parseInt(value);
 
   return (
     <AnimatePresence mode="wait">
@@ -104,17 +112,15 @@ export function CountUp({
   duration?: number;
   className?: string;
 }) {
+  const reducedMotion = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
   const [n, setN] = useState(0);
   const started = useRef(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setN(value);
-      return;
-    }
+    if (!el || reducedMotion) return;
+
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !started.current) {
@@ -127,11 +133,11 @@ export function CountUp({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [value, duration]);
+  }, [value, duration, reducedMotion]);
 
   return (
     <span ref={ref} className={className}>
-      <AnimatedNumber value={n} />
+      <AnimatedNumber value={reducedMotion ? value : n} />
     </span>
   );
 }

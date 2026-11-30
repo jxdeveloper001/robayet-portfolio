@@ -3,22 +3,19 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Vengeance UI's Glow Border Card — a CSS-only rotating conic glow
- *  around any content. Adapted: the card is a fluid wrapper (width 100%,
- *  height auto) instead of a fixed square, the `ocean` preset is the
- *  default so the glow stays in Robayet's blues, and the rotating conic
- *  itself lives in globals.css (.glow-conic + @property --angle). */
-const PRESETS: Record<string, string[]> = {
-  ocean: ["#006699", "#1177aa", "#2288bb", "#3399cc", "#44aadd", "#55bbee", "#66ccff", "#44bbee", "#2299cc", "#006699"],
-  aurora: ["#00ff87", "#22ffaa", "#44ffcc", "#60efff", "#88ddff", "#bb99ff", "#dd77ee", "#ff68f0", "#ff55cc", "#00ff87"],
+const PRESETS: Record<string, string> = {
+  ocean: "linear-gradient(135deg, rgba(22,188,235,0.45) 0%, rgba(7,59,189,0.28) 50%, rgba(22,188,235,0.45) 100%)",
+  aurora: "linear-gradient(135deg, rgba(0,255,135,0.4) 0%, rgba(96,239,255,0.35) 50%, rgba(187,153,255,0.4) 100%)",
 };
 
+/**
+ * Lightweight GPU-friendly luminous border wrapper (avoids per-frame
+ * CSS @property --angle + blur(9px) filter repaints across scrolling marquees).
+ */
 export function GlowBorderCard({
   children,
   className,
-  colors,
   preset = "ocean",
-  duration = 5,
   radius = 24,
   glowOpacity = 0.9,
 }: {
@@ -30,19 +27,20 @@ export function GlowBorderCard({
   radius?: number;
   glowOpacity?: number;
 }) {
-  const list = colors ?? PRESETS[preset] ?? PRESETS.ocean;
-  const colorVars: Record<string, string> = {};
-  for (let i = 0; i < 10; i++) colorVars[`--glow-color-${i + 1}`] = list[i % list.length];
+  const bg = PRESETS[preset] ?? PRESETS.ocean;
 
   return (
     <div
-      className={cn("relative h-full w-full", className)}
-      style={{ "--glow-animation-duration": `${duration}s`, borderRadius: radius, ...colorVars } as CSSProperties}
+      className={cn(
+        "relative h-full w-full shadow-[0_10px_28px_rgba(22,188,235,0.14),0_4px_12px_rgba(7,28,73,0.06)]",
+        className,
+      )}
+      style={{ borderRadius: radius }}
     >
       <div
         aria-hidden="true"
-        className="glow-conic absolute -inset-[3px] rounded-[inherit]"
-        style={{ filter: "blur(9px)", opacity: glowOpacity }}
+        className="pointer-events-none absolute -inset-[1.5px] rounded-[inherit]"
+        style={{ background: bg, opacity: glowOpacity } as CSSProperties}
       />
       <div className="relative h-full w-full overflow-hidden rounded-[inherit] bg-white">{children}</div>
     </div>
