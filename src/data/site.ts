@@ -82,10 +82,11 @@ export const PROJECTS = [
     title: "Fire Fighting Robot",
     category: "Robotics Competition",
     image: "/projects/fire-fighting.jpg",
-    imageAlt: "Temporary image of a robot — replace with the real fire-fighting robot photo",
+    imageAlt: "A lineup of Robo Soccer robots on the floor at the National Robotics Championship 2026",
+    imagePosition: "center",
     text: "Robotics competition experience involving a fire-fighting robot as part of Team GCCRC.",
     detail:
-      "Robayet took part in a fire-fighting robot competition as a member of Team GCCRC. Detailed build notes and photos have not been published yet — this entry describes the competition experience, not an independently completed engineering project.",
+      "Robayet took part in a fire-fighting robot competition as a member of Team GCCRC. Detailed build notes have not been published yet — this entry describes the competition experience, not an independently completed engineering project.",
   },
   {
     id: "line-following",
@@ -93,10 +94,11 @@ export const PROJECTS = [
     title: "Line Following Robot",
     category: "Robotics · Embedded Systems",
     image: "/projects/line-following.jpg",
-    imageAlt: "Temporary image of a circuit board — replace with the real line-following robot photo",
+    imageAlt: "Close-up of Robo Soccer robots, including the MINI CIRC X bot, at the National Robotics Championship 2026",
+    imagePosition: "center",
     text: "Practical exposure to line-following robotics and competition-based robot development.",
     detail:
-      "Practical exposure to line-following robotics through competition-based robot development, including Arduino- and ESP32-based development exposure. Detailed build notes and photos have not been published yet.",
+      "Practical exposure to line-following robotics through competition-based robot development, including Arduino- and ESP32-based development exposure. Detailed build notes have not been published yet.",
   },
   {
     id: "robo-soccer",
@@ -104,10 +106,11 @@ export const PROJECTS = [
     title: "Robo Soccer Robot",
     category: "National Robotics Championship 2026",
     image: "/projects/robo-soccer.jpg",
-    imageAlt: "Temporary image of technology work — replace with the real Robo Soccer robot photo",
+    imageAlt: "Robayet Hossain (left) with a teammate in front of the NRC National Robotics Championship backdrop",
+    imagePosition: "center 18%",
     text: "Participation in Robo Soccer activities as part of the National Robotics Championship 2026.",
     detail:
-      "Robayet participated in Robo Soccer at the National Robotics Championship (NRC) 2026 at IUBAT. The Robo Soccer team reached the Top 20, as reported by the participant. Detailed build notes and photos have not been published yet.",
+      "Robayet participated in Robo Soccer at the National Robotics Championship (NRC) 2026 at IUBAT. The Robo Soccer team reached the Top 20, as reported by the participant. Detailed build notes have not been published yet.",
   },
 ] as const;
 

@@ -78,7 +78,7 @@ export default function Achievements() {
   const [selected, setSelected] = useState<AchievementCardData | null>(null);
 
   return (
-    <section id="achievements" className="relative scroll-mt-20 overflow-hidden bg-offwhite/60 py-20 lg:py-28">
+    <section id="achievements" className="relative scroll-mt-20 overflow-hidden bg-offwhite/60 py-[110px] lg:py-[142px]">
       <Dots className="absolute top-10 left-6 hidden h-24 w-32 lg:block" />
       <WavyLines className="pointer-events-none absolute top-6 right-0 hidden w-[340px] opacity-[0.14] lg:block" />
       <Sparkle float className="absolute top-20 right-[12%] hidden h-6 w-6 lg:block" />

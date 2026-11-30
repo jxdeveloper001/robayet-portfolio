@@ -41,7 +41,7 @@ export default function TechStrip() {
     <section
       ref={sectionRef}
       aria-label="Technologies Robayet works with"
-      className="relative overflow-hidden border-y border-navy/6 bg-white py-10 sm:py-12"
+      className="relative overflow-hidden border-y border-navy/6 bg-white py-[70px] sm:py-[78px]"
     >
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="text-center">

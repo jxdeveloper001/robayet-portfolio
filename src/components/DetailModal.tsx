@@ -113,9 +113,9 @@ export default function DetailModal({
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-navy/8 bg-white px-6 pt-5 pb-4 sm:px-8 sm:pt-7 sm:pb-5">
           <div className="min-w-0">
             {eyebrow && (
-              <p className="text-[11px] font-bold tracking-[0.2em] text-royal uppercase">{eyebrow}</p>
+              <p className="text-[11px] font-semibold tracking-[0.2em] text-royal uppercase">{eyebrow}</p>
             )}
-            <h3 id={titleId} className="mt-1.5 font-display text-xl leading-tight font-bold text-navy sm:text-2xl">
+            <h3 id={titleId} className="mt-1.5 font-display text-xl leading-tight font-semibold text-navy sm:text-2xl">
               {title}
             </h3>
           </div>

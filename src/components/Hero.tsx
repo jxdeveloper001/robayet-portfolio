@@ -13,7 +13,7 @@ export default function Hero() {
         <div className="anim-aurora absolute top-[420px] left-[38%] h-[300px] w-[380px] rounded-full bg-navy/10 blur-[100px]" />
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-4 pt-4 pb-16 sm:px-8 lg:pt-6 lg:pb-20">
+      <div className="relative mx-auto max-w-7xl px-4 pt-4 pb-[94px] sm:px-8 lg:pt-6 lg:pb-[110px]">
         {/* soft halo ellipse above the headline */}
         <div
           aria-hidden="true"

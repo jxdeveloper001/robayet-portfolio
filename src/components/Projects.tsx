@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { PROJECTS } from "@/data/site";
-import { GearCluster, Reveal, Sparkle } from "./decor";
+import { GearCluster, ImageFrameCorners, Reveal, Sparkle } from "./decor";
 import DetailModal from "./DetailModal";
 import { scrollToElement } from "@/lib/lenis";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -167,8 +167,10 @@ export default function Projects() {
               alt={p.imageAlt}
               fill
               sizes="(max-width: 640px) 285px, (max-width: 1024px) 335px, 365px"
+              style={{ objectPosition: p.imagePosition }}
               className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.045]"
             />
+            <ImageFrameCorners />
           </div>
           <div className="border-t border-navy/8 px-6 py-5">
             <h3 className="font-display text-[18px] leading-snug font-bold tracking-tight text-navy transition-colors duration-300 group-hover:text-royal">
@@ -185,7 +187,7 @@ export default function Projects() {
   };
 
   return (
-    <section ref={sectionRef} id="projects" className="relative scroll-mt-20 overflow-hidden bg-white py-24 lg:py-32">
+    <section ref={sectionRef} id="projects" className="relative scroll-mt-20 overflow-hidden bg-white py-[126px] lg:py-[158px]">
       <div className="pointer-events-none absolute -top-16 -right-16 hidden w-[260px] opacity-70 lg:block">
         <GearCluster className="h-auto w-full" />
       </div>
@@ -206,13 +208,13 @@ export default function Projects() {
         </Reveal>
 
         {reducedMotion ? (
-          <Reveal delay={80} className="mt-12 lg:mt-14">
+          <Reveal delay={80} className="mt-20 lg:mt-[88px]">
             <div className="grid gap-8 md:grid-cols-3">
               {PROJECTS.map((p, idx) => renderCard(p, "static", idx, false))}
             </div>
           </Reveal>
         ) : (
-          <Reveal delay={80} className="mt-12 lg:mt-14">
+          <Reveal delay={80} className="mt-20 lg:mt-[88px]">
             <div
               ref={viewportRef}
               onPointerEnter={handlePointerEnter}
@@ -245,7 +247,15 @@ export default function Projects() {
         media={
           active && (
             <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-offwhite ring-1 ring-navy/10">
-              <Image src={active.image} alt={active.imageAlt} fill sizes="560px" className="object-cover" />
+              <Image
+                src={active.image}
+                alt={active.imageAlt}
+                fill
+                sizes="560px"
+                style={{ objectPosition: active.imagePosition }}
+                className="object-cover"
+              />
+              <ImageFrameCorners />
               <span className="absolute right-3 bottom-3 font-display text-3xl font-bold text-white/90 drop-shadow-[0_1px_6px_rgba(7,28,73,0.65)]">
                 {active.no}
               </span>
@@ -256,21 +266,21 @@ export default function Projects() {
         {active && (
           <div className="space-y-4">
             <div>
-              <p className="text-[11px] font-bold tracking-[0.18em] text-royal/80 uppercase">Overview</p>
-              <p className="mt-1.5 text-[15px] font-medium leading-relaxed text-navy/90">{active.text}</p>
+              <p className="text-[11px] font-semibold tracking-[0.18em] text-royal/80 uppercase">Overview</p>
+              <p className="mt-1.5 text-[15px] leading-relaxed text-navy/90">{active.text}</p>
             </div>
             <div>
-              <p className="text-[11px] font-bold tracking-[0.18em] text-royal/80 uppercase">Experience Details</p>
+              <p className="text-[11px] font-semibold tracking-[0.18em] text-royal/80 uppercase">Experience Details</p>
               <p className="mt-1.5 text-[15px] leading-relaxed text-slate-text">{active.detail}</p>
             </div>
             {PROJECT_TAGS[active.id] && (
               <div>
-                <p className="text-[11px] font-bold tracking-[0.18em] text-royal/80 uppercase">Focus &amp; Technologies</p>
+                <p className="text-[11px] font-semibold tracking-[0.18em] text-royal/80 uppercase">Focus &amp; Technologies</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {PROJECT_TAGS[active.id].map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full bg-lightcyan px-3 py-1 text-[12px] font-semibold text-royal"
+                      className="rounded-full bg-lightcyan px-3 py-1 text-[12px] font-medium text-royal"
                     >
                       {tag}
                     </span>
@@ -278,13 +288,6 @@ export default function Projects() {
                 </div>
               </div>
             )}
-            <p className="border-t border-navy/10 pt-4 text-[12.5px] leading-relaxed text-slate-text/80">
-              Project photos shown here are temporary placeholders. Replace the image in
-              <code className="mx-1 rounded bg-offwhite px-1.5 py-0.5 font-mono text-[12px] text-royal">
-                /public/projects/{active.id}.jpg
-              </code>
-              to update this showcase.
-            </p>
           </div>
         )}
       </DetailModal>

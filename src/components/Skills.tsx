@@ -486,7 +486,7 @@ export default function Skills() {
   const outerCount = Math.floor(N_CHAIN_LINKS / 2);
 
   return (
-    <section id="skills" className="relative scroll-mt-20 overflow-hidden bg-white py-24 lg:py-36">
+    <section id="skills" className="relative scroll-mt-20 overflow-hidden bg-white py-[126px] lg:py-[174px]">
       <div aria-hidden="true" className="pointer-events-none absolute top-0 left-0 hidden opacity-[0.08] lg:block">
         <CircuitCorner className="h-[180px] w-[180px]" />
       </div>

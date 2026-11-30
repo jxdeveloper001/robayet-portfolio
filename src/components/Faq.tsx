@@ -27,7 +27,7 @@ export default function Faq() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="relative scroll-mt-20 overflow-hidden bg-white py-14 lg:py-20">
+    <section id="faq" className="relative scroll-mt-20 overflow-hidden bg-white py-[86px] lg:py-[110px]">
       <WavyLines className="pointer-events-none absolute top-8 left-0 hidden w-[320px] opacity-[0.14] lg:block" />
       <Sparkle float className="absolute top-20 right-[10%] hidden h-6 w-6 lg:block" />
       <Gear className="pointer-events-none absolute -right-8 bottom-16 hidden h-28 w-28 opacity-40 lg:block" />

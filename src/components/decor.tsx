@@ -606,6 +606,20 @@ export function CircuitFrameCorner({ className = "" }: { className?: string }) {
   );
 }
 
+/** Thin mechanism corner brackets for project images — a light viewfinder-style
+ *  frame that sits on the image border without covering the photo. */
+export function ImageFrameCorners({ className = "" }: { className?: string }) {
+  return (
+    <span aria-hidden="true" className={`pointer-events-none absolute inset-0 ${className}`}>
+      <span className="absolute top-2.5 left-2.5 h-4 w-4 border-t border-l border-royal/70" />
+      <span className="absolute top-2.5 right-2.5 h-4 w-4 border-t border-r border-royal/70" />
+      <span className="absolute bottom-2.5 left-2.5 h-4 w-4 border-b border-l border-royal/70" />
+      <span className="absolute right-2.5 bottom-2.5 h-4 w-4 border-r border-b border-royal/70" />
+      <span className="absolute top-[11px] right-[11px] h-1.5 w-1.5 rounded-full bg-cyan-bright" />
+    </span>
+  );
+}
+
 export function CoordLabel({ text, className = "" }: { text: string; className?: string }) {
   return (
     <span

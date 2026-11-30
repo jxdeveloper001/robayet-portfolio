@@ -91,7 +91,7 @@ export default function Contact() {
     }`;
 
   return (
-    <section id="contact" className="relative scroll-mt-20 overflow-hidden bg-white py-20 lg:py-28">
+    <section id="contact" className="relative scroll-mt-20 overflow-hidden bg-white py-[110px] lg:py-[142px]">
       <div className="pointer-events-none absolute -left-16 top-24 hidden w-[260px] opacity-60 lg:block">
         <CircuitRing className="h-auto w-full" />
       </div>
