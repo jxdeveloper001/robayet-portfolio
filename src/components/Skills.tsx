@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Code2, Cpu, Megaphone, Sparkles, Terminal, Wifi } from "lucide-react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { CircuitBoard, CircuitCorner, Dots, EyebrowPill, Gear, GearCluster, Reveal, TraceStrip } from "./decor";
+import { CircuitBoard, CircuitCorner, Dots, Gear, GearCluster, Reveal, TraceStrip } from "./decor";
 
 const CARDS = [
   {
@@ -515,8 +515,7 @@ export default function Skills() {
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <div className="text-center">
-            <EyebrowPill tone="cyan">What I Do</EyebrowPill>
-            <h2 className="mx-auto mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
+            <h2 className="mx-auto max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
               Skills that power <span className="text-royal">my robots.</span>
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-slate-text">

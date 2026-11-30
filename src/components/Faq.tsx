@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { EyebrowPill, Gear, Reveal, Sparkle, StaggerWords, WavyLines } from "./decor";
+import { Gear, Reveal, Sparkle, StaggerWords, WavyLines } from "./decor";
 
 const FAQS = [
   {
@@ -33,8 +33,7 @@ export default function Faq() {
       <Gear className="pointer-events-none absolute -right-8 bottom-16 hidden h-28 w-28 opacity-40 lg:block" />
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="text-center">
-          <EyebrowPill tone="cyan">FAQ</EyebrowPill>
-          <h2 className="mx-auto mt-5 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
+          <h2 className="mx-auto max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
             <StaggerWords text="Have more questions" base={0} />
             <br />
             about <span className="text-royal">Robayet?</span>

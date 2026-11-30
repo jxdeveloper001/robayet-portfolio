@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { MapPin } from "lucide-react";
-import { CircuitRing, Dots, EyebrowPill, Gear, Reveal, Sparkle, WavyLines } from "./decor";
+import { CircuitRing, Dots, Gear, Reveal, Sparkle, WavyLines } from "./decor";
 import DetailModal from "./DetailModal";
 
 interface AchievementCardData {
@@ -101,8 +101,7 @@ export default function Achievements() {
 
               {/* CENTER: Exact preserved heading and description */}
               <div className="order-1 self-center text-center sm:col-span-2 lg:order-2 lg:col-span-1">
-                <EyebrowPill tone="cyan">Achievements</EyebrowPill>
-                <h2 className="mx-auto mt-6 max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-[44px]">
+                <h2 className="mx-auto max-w-2xl font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-[44px]">
                   Learning Through
                   <br />
                   <span className="text-slate-text/60">Competition.</span>

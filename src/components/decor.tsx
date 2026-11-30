@@ -523,6 +523,89 @@ export function CircuitCorner({ className = "", flip = false }: { className?: st
   );
 }
 
+/** Corner circuit frame — rebuilt in code from the user's sent reference image:
+ *  a concentric-ring node with a segmented outer arc, traces with 45° jogs,
+ *  chevron hatches and end dots, in the site's royal/cyan tones. Used as a
+ *  frame print peeking out from behind the contact form card. */
+export function CircuitFrameCorner({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 200 200" fill="none" aria-hidden="true" className={className}>
+      {/* node: segmented royal arc (top half, away from the card) + cyan quarter */}
+      <circle
+        cx="58"
+        cy="58"
+        r="30"
+        stroke="#073BBD"
+        strokeWidth="4"
+        strokeDasharray="94 94"
+        strokeLinecap="round"
+        transform="rotate(180 58 58)"
+      />
+      <circle
+        cx="58"
+        cy="58"
+        r="30"
+        stroke="#16BCEB"
+        strokeWidth="4"
+        strokeDasharray="47 141"
+        strokeLinecap="round"
+        transform="rotate(270 58 58)"
+      />
+      <circle cx="58" cy="58" r="22" stroke="#16BCEB" strokeWidth="1.5" />
+      <circle cx="58" cy="58" r="14" stroke="#071C49" strokeWidth="1.5" />
+      <circle cx="58" cy="58" r="9" fill="#FFFFFF" stroke="#16BCEB" strokeWidth="1.5" />
+      <circle cx="58" cy="58" r="5" fill="#16BCEB" />
+      {/* horizontal traces (right of the node) */}
+      <path
+        d="M 78 34 H 138 L 150 46 H 192"
+        stroke="#073BBD"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M 88 58 H 192" stroke="#073BBD" strokeWidth="2" strokeLinecap="round" />
+      <path
+        d="M 78 76 H 138 L 150 64 H 192"
+        stroke="#16BCEB"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* chevron hatches on the top trace */}
+      <path
+        d="M 104 30 L 110 38 M 114 30 L 120 38 M 124 30 L 130 38"
+        stroke="#16BCEB"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      {/* vertical traces (below the node) */}
+      <path
+        d="M 34 78 V 138 L 46 150 V 192"
+        stroke="#073BBD"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M 58 88 V 192" stroke="#073BBD" strokeWidth="2" strokeLinecap="round" />
+      <path
+        d="M 76 78 V 138 L 64 150 V 192"
+        stroke="#16BCEB"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="34" cy="120" r="2" fill="#073BBD" />
+      {/* end dots */}
+      <circle cx="192" cy="46" r="3.5" fill="#073BBD" />
+      <circle cx="192" cy="58" r="3.5" fill="#073BBD" />
+      <circle cx="192" cy="64" r="3.5" fill="#16BCEB" />
+      <circle cx="46" cy="192" r="3.5" fill="#073BBD" />
+      <circle cx="58" cy="192" r="3.5" fill="#073BBD" />
+      <circle cx="64" cy="192" r="3.5" fill="#16BCEB" />
+    </svg>
+  );
+}
+
 export function CoordLabel({ text, className = "" }: { text: string; className?: string }) {
   return (
     <span

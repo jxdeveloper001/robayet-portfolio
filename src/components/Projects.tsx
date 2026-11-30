@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { PROJECTS } from "@/data/site";
-import { EyebrowPill, GearCluster, Reveal, Sparkle } from "./decor";
+import { GearCluster, Reveal, Sparkle } from "./decor";
 import DetailModal from "./DetailModal";
 import { scrollToElement } from "@/lib/lenis";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -196,8 +196,7 @@ export default function Projects() {
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <EyebrowPill tone="cyan">Projects</EyebrowPill>
-          <h2 className="mt-5 font-display text-3xl leading-[1.1] font-extrabold tracking-tight text-navy sm:text-[38px] lg:text-[42px]">
+          <h2 className="font-display text-3xl leading-[1.1] font-extrabold tracking-tight text-navy sm:text-[38px] lg:text-[42px]">
             Explore my most <span className="text-royal">successful projects.</span>
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-slate-text">

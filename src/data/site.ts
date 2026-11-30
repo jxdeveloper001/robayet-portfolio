@@ -15,9 +15,15 @@ export const SITE = {
   phoneHref: "tel:+8801944298075",
   institution: "Gazipur Cantonment College",
   educationLine: "HSC Science — Expected 2027",
-  // Social links are intentionally absent: no URLs were supplied.
-  // Add them here and they will appear in the footer/contact.
-  socials: [] as { label: string; href: string }[],
+  // Social links supplied by the user 2026-11-30; rendered in the footer.
+  socials: [
+    {
+      label: "LinkedIn",
+      href: "https://www.linkedin.com/in/md-robayet-hossain-013b443b5?utm_source=share_via&utm_content=profile&utm_medium=member_android&original_referer=https%3A%2F%2Fl.instagram.com%2F&fbclid=PAT01DUAV6Gf9leHRuA2FlbQIxMABwZG9mAnNydGMGYXBwX2lkDzU2NzA2NzM0MzM1MjQyNwABpyX2gNhGQSq2u3744nxg2awU4mUCa2CyPr2h95ZQoRuj58yDKMgQVCDBfKEq_aem_cowniNOBKvbQdwJuPGxsqw",
+    },
+    { label: "Facebook", href: "https://www.facebook.com/share/1ADkZbxRZr/" },
+    { label: "Instagram", href: "https://www.instagram.com/robayet.jpg?knvt=bnhuY3RkbzYyaGQy" },
+  ] as { label: string; href: string }[],
 } as const;
 
 export const NAV_LINKS = [

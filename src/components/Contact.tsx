@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, ExternalLink, Mail, Send } from "lucide-react";
 import { SITE } from "@/data/site";
-import { Blob, BotDoodle, CircuitRing, Dots, EyebrowPill, Gear, Reveal, Sparkle } from "./decor";
+import { Blob, BotDoodle, CircuitFrameCorner, CircuitRing, Dots, Gear, Reveal, Sparkle } from "./decor";
 
 type Status = "idle" | "success" | "blocked";
 
@@ -104,8 +104,7 @@ export default function Contact() {
       <div className="relative mx-auto max-w-4xl px-5 sm:px-8">
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
-            <EyebrowPill tone="cyan">Contact</EyebrowPill>
-            <h2 className="mt-6 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
+            <h2 className="font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-navy sm:text-5xl">
               Let&apos;s Connect &amp; Create Something <span className="text-royal">Meaningful.</span>
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-[16.5px] leading-relaxed text-slate-text">
@@ -116,11 +115,14 @@ export default function Contact() {
         </Reveal>
 
         <Reveal delay={100}>
-          <form
-            onSubmit={onSubmit}
-            noValidate
-            className="mx-auto mt-10 max-w-2xl rounded-[28px] border border-navy/8 bg-white p-6 shadow-[0_30px_70px_rgba(7,28,73,0.20),0_6px_18px_rgba(7,28,73,0.10)] sm:mt-12 sm:p-8 lg:p-10"
-          >
+          <div className="relative mx-auto mt-10 max-w-2xl sm:mt-12">
+            <CircuitFrameCorner className="pointer-events-none absolute -top-11 -left-11 w-[150px] sm:-top-[52px] sm:-left-[52px] sm:w-[180px]" />
+            <CircuitFrameCorner className="pointer-events-none absolute -right-11 -bottom-11 w-[150px] rotate-180 sm:-right-[52px] sm:-bottom-[52px] sm:w-[180px]" />
+            <form
+              onSubmit={onSubmit}
+              noValidate
+              className="relative z-10 rounded-[28px] border border-navy/8 bg-white p-6 shadow-[0_30px_70px_rgba(7,28,73,0.20),0_6px_18px_rgba(7,28,73,0.10)] sm:p-8 lg:p-10"
+            >
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
                 <label htmlFor="contact-name" className="mb-1.5 block text-[13px] font-semibold text-navy">
@@ -280,6 +282,7 @@ export default function Contact() {
               </div>
             )}
           </form>
+          </div>
         </Reveal>
       </div>
     </section>

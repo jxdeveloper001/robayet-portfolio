@@ -40,15 +40,12 @@ export default function TechStrip() {
   return (
     <section
       ref={sectionRef}
-      aria-label="Technologist — Technologies Robayet works with"
+      aria-label="Technologies Robayet works with"
       className="relative overflow-hidden border-y border-navy/6 bg-white py-10 sm:py-12"
     >
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="text-center">
-          <p className="font-mono text-[10.5px] font-semibold tracking-[0.26em] text-royal uppercase">
-            Technologist
-          </p>
-          <p className="mt-2 font-display text-[21px] leading-snug font-bold text-navy sm:text-[23px]">
+          <p className="font-display text-[21px] leading-snug font-bold text-navy sm:text-[23px]">
             Technologies I work with
           </p>
         </Reveal>
