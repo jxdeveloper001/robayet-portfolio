@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
-import { NAV_LINKS, SITE } from "@/data/site";
+import { NAV_LINKS } from "@/data/site";
 
 const SECTION_IDS = ["home", "skills", "projects", "achievements", "contact"] as const;
 type SectionId = (typeof SECTION_IDS)[number];
@@ -334,12 +334,9 @@ export default function Navbar() {
           <a
             href="#home"
             onClick={() => handleNavClick("home")}
-            className="group relative z-10 flex shrink-0 items-center gap-2.5"
+            className="group relative z-10 flex shrink-0 items-center"
             aria-label="Robayet Hossain — home"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-royal font-display text-[13px] font-bold tracking-wider text-white shadow-[0_4px_10px_rgba(7,59,189,0.28)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:bg-navy">
-              {SITE.monogram}
-            </span>
             <span className="font-display text-[13.5px] font-bold tracking-[0.13em] whitespace-nowrap text-navy transition-colors duration-300 group-hover:text-royal">
               ROBAYET HOSSAIN
             </span>
