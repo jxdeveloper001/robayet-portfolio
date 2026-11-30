@@ -5,9 +5,10 @@ import { Code2, Cpu, Keyboard, Megaphone, Wifi } from "lucide-react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { CircuitBoard, CircuitCorner, Dots, Gear, GearCluster, PythonLogo, Reveal, TraceStrip } from "./decor";
 
-/** Real Python logo on a white chip — the logo's own blue would wash out
- *  inside the dark cogwell / coloured centre card, so it gets a white disc
- *  (like an app icon) while the mark itself stays the official two-snake logo. */
+/** Real Python logo in white, so it matches the other white skill icons.
+ *  No chip: the mark sits directly in the dark cogwell like every other
+ *  icon, and the thin dark gap between the two snakes keeps it readable
+ *  as Python. */
 function PythonLogoIcon({
   className = "",
   "aria-hidden": ariaHidden,
@@ -15,14 +16,7 @@ function PythonLogoIcon({
   className?: string;
   "aria-hidden"?: boolean | "true" | "false";
 }) {
-  return (
-    <span
-      className={`flex items-center justify-center rounded-full bg-white shadow-[inset_0_1px_2px_rgba(7,28,73,0.28)] ${className}`}
-      aria-hidden={ariaHidden}
-    >
-      <PythonLogo className="h-[72%] w-[72%]" />
-    </span>
-  );
+  return <PythonLogo white className={className} aria-hidden={ariaHidden} />;
 }
 
 const CARDS = [
