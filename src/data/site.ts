@@ -95,7 +95,7 @@ export const PROJECTS = [
     category: "Robotics · Embedded Systems",
     image: "/projects/line-following.jpg",
     imageAlt: "A white 3D-printed line-following robot frame with an Arduino board, held in hand",
-    imagePosition: "center 25%",
+    imagePosition: "center",
     text: "Practical exposure to line-following robotics and competition-based robot development.",
     detail:
       "Practical exposure to line-following robotics through competition-based robot development, including Arduino- and ESP32-based development exposure. Detailed build notes have not been published yet.",
