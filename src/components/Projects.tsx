@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { PROJECTS } from "@/data/site";
-import { GearCluster, ImageFrameCorners, Reveal, Sparkle } from "./decor";
+import { GearCluster, ImageFrameCorners, Reveal } from "./decor";
 import DetailModal from "./DetailModal";
 import { scrollToElement } from "@/lib/lenis";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -194,7 +194,6 @@ export default function Projects() {
       <div className="pointer-events-none absolute -bottom-20 -left-20 hidden w-[220px] opacity-60 lg:block">
         <GearCluster className="h-auto w-full" />
       </div>
-      <Sparkle float className="pointer-events-none absolute top-24 right-[18%] hidden h-6 w-6 lg:block" />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="mx-auto max-w-2xl text-center">

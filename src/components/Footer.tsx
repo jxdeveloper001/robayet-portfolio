@@ -37,10 +37,7 @@ export default function Footer() {
       <div className="relative mx-auto max-w-7xl px-5 pt-12 pb-8 sm:px-8 lg:pt-14 lg:pb-10">
         <div className="grid gap-10 md:grid-cols-[1.2fr_1fr_1fr]">
           <div>
-            <a href="#home" className="inline-flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-royal font-display text-sm font-bold tracking-wider text-white">
-                {SITE.monogram}
-              </span>
+            <a href="#home" className="inline-flex items-center">
               <span className="font-display text-[15px] font-bold tracking-[0.14em]">ROBAYET HOSSAIN</span>
             </a>
             <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-white/60">

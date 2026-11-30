@@ -11,7 +11,6 @@ import StatsStrip from "@/components/StatsStrip";
 const Skills = dynamic(() => import("@/components/Skills"));
 const Projects = dynamic(() => import("@/components/Projects"));
 const Achievements = dynamic(() => import("@/components/Achievements"));
-const Faq = dynamic(() => import("@/components/Faq"));
 const Contact = dynamic(() => import("@/components/Contact"));
 const Footer = dynamic(() => import("@/components/Footer"));
 
@@ -26,7 +25,6 @@ export default function Home() {
         <Skills />
         <Projects />
         <Achievements />
-        <Faq />
         <Contact />
       </main>
       <Footer />

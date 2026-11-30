@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, ExternalLink, Mail, Send } from "lucide-react";
 import { SITE } from "@/data/site";
-import { Blob, BotDoodle, CircuitFrameCorner, CircuitRing, Dots, Gear, Reveal, Sparkle } from "./decor";
+import { Blob, CircuitFrameCorner, CircuitRing, Dots, Gear, Reveal } from "./decor";
 
 type Status = "idle" | "success" | "blocked";
 
@@ -98,8 +98,6 @@ export default function Contact() {
       <Blob className="pointer-events-none absolute -right-20 -bottom-16 h-72 w-72 opacity-70" />
       <Dots className="pointer-events-none absolute top-12 right-8 hidden h-24 w-32 lg:block" />
       <Gear className="pointer-events-none absolute right-[16%] bottom-12 hidden h-24 w-24 opacity-40 lg:block" spin="rev" />
-      <Sparkle float className="pointer-events-none absolute top-16 right-[24%] hidden h-6 w-6 lg:block" />
-      <BotDoodle className="pointer-events-none absolute top-28 right-8 hidden h-16 w-16 rotate-6 opacity-70 lg:block" />
 
       <div className="relative mx-auto max-w-4xl px-5 sm:px-8">
         <Reveal>

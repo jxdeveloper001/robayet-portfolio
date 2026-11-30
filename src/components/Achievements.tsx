@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { MapPin } from "lucide-react";
-import { CircuitRing, Dots, Gear, Reveal, Sparkle, WavyLines } from "./decor";
+import { CircuitRing, Dots, Gear, Reveal, WavyLines } from "./decor";
 import DetailModal from "./DetailModal";
 
 interface AchievementCardData {
@@ -81,7 +81,6 @@ export default function Achievements() {
     <section id="achievements" className="relative scroll-mt-20 overflow-hidden bg-offwhite/60 py-[110px] lg:py-[142px]">
       <Dots className="absolute top-10 left-6 hidden h-24 w-32 lg:block" />
       <WavyLines className="pointer-events-none absolute top-6 right-0 hidden w-[340px] opacity-[0.14] lg:block" />
-      <Sparkle float className="absolute top-20 right-[12%] hidden h-6 w-6 lg:block" />
       <Gear className="pointer-events-none absolute -left-8 bottom-40 hidden h-24 w-24 opacity-50 lg:block" spin="rev" />
       <div className="absolute -right-14 bottom-8 hidden w-[280px] opacity-60 lg:block">
         <CircuitRing className="h-auto w-full" />
