@@ -118,7 +118,7 @@ export default function MechanicalLabHeading() {
   return (
     <div
       ref={rootRef}
-      className={`mech-heading mx-auto mt-2 w-full max-w-[360px] sm:max-w-[580px] lg:max-w-[760px] xl:max-w-[810px] ${
+      className={`mech-heading mx-auto w-full max-w-[360px] sm:max-w-[580px] lg:max-w-[760px] xl:max-w-[810px] ${
         paused ? "mech-heading-paused" : ""
       }`}
     >

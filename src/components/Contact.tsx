@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { CheckCircle2, ExternalLink, Mail, Send } from "lucide-react";
 import { SITE } from "@/data/site";
 import { Blob, BotDoodle, CircuitRing, Dots, EyebrowPill, Gear, Reveal, Sparkle } from "./decor";
-import SonarGrid from "./SonarGrid";
 
 type Status = "idle" | "success" | "blocked";
 
@@ -93,7 +92,6 @@ export default function Contact() {
 
   return (
     <section id="contact" className="relative scroll-mt-20 overflow-hidden bg-white py-20 lg:py-28">
-      <SonarGrid className="pointer-events-none absolute inset-0 h-full w-full opacity-60" />
       <div className="pointer-events-none absolute -left-16 top-24 hidden w-[260px] opacity-60 lg:block">
         <CircuitRing className="h-auto w-full" />
       </div>
@@ -121,7 +119,7 @@ export default function Contact() {
           <form
             onSubmit={onSubmit}
             noValidate
-            className="card-float mx-auto mt-10 max-w-2xl rounded-[28px] border border-navy/8 bg-white p-6 sm:mt-12 sm:p-8 lg:p-10"
+            className="mx-auto mt-10 max-w-2xl rounded-[28px] border border-navy/8 bg-white p-6 shadow-[0_30px_70px_rgba(7,28,73,0.20),0_6px_18px_rgba(7,28,73,0.10)] sm:mt-12 sm:p-8 lg:p-10"
           >
             <div className="grid gap-5 sm:grid-cols-2">
               <div>

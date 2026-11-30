@@ -13,11 +13,11 @@ export default function Hero() {
         <div className="anim-aurora absolute top-[420px] left-[38%] h-[300px] w-[380px] rounded-full bg-navy/10 blur-[100px]" />
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-4 pt-9 pb-16 sm:px-8 lg:pt-12 lg:pb-20">
+      <div className="relative mx-auto max-w-7xl px-4 pt-4 pb-16 sm:px-8 lg:pt-6 lg:pb-20">
         {/* soft halo ellipse above the headline */}
         <div
           aria-hidden="true"
-          className="boot-wash mx-auto h-12 w-[min(880px,84vw)] rounded-[100%] bg-lightcyan blur-2xl sm:h-14"
+          className="boot-wash mx-auto h-8 w-[min(880px,84vw)] rounded-[100%] bg-lightcyan blur-2xl sm:h-10"
         />
 
         {/* Custom mechanical engineering heading: EXPLORE MY LAB */}
@@ -26,7 +26,7 @@ export default function Hero() {
         </div>
 
         {/* LOCKED HERO MECHANISM — preserved visually & structurally, with coordinated power-on entrance */}
-        <div className="relative mx-auto mt-9 max-w-7xl lg:mt-16">
+        <div className="relative mx-auto mt-4 max-w-7xl lg:mt-8">
           <HeroMechanism />
         </div>
 
