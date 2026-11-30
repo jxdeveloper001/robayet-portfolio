@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bot, Cpu, Code2, Sparkles } from "lucide-react";
-import { Reveal } from "./decor";
+import { Bot, Cpu, Code2, Keyboard } from "lucide-react";
+import { PythonLogo, Reveal } from "./decor";
 
 const TECH = [
   { icon: Bot, label: "Arduino" },
   { icon: Cpu, label: "ESP32" },
-  { icon: Code2, label: "Python" },
+  { icon: PythonLogo, label: "Python" },
   { icon: Code2, label: "HTML" },
-  { icon: Sparkles, label: "Prompt Engineering" },
+  { icon: Keyboard, label: "Prompt Engineering" },
 ] as const;
 
 export default function TechStrip() {

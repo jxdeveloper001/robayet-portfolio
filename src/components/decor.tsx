@@ -657,6 +657,35 @@ export function Sparkle({
   );
 }
 
+/**
+ * Real Python logo — the official two-snake mark (blue #3776AB + yellow
+ * #FFD43B, white eyes), paths taken from the official Python-logo-notext.svg.
+ * Bare mark, no background: callers put it on a white chip when the surface
+ * behind it is dark (see Skills' PythonLogoIcon).
+ */
+export function PythonLogo({
+  className = "",
+  "aria-hidden": ariaHidden,
+}: {
+  className?: string;
+  "aria-hidden"?: boolean | "true" | "false";
+}) {
+  return (
+    <svg viewBox="0 0 110 110" aria-hidden={ariaHidden} className={className}>
+      <path
+        fill="#3776AB"
+        d="M55.023-0.077c-25.971,0-26.25,10.081-26.25,12.156c0,3.148,0,12.594,0,12.594h26.75v3.781c0,0-27.852,0-37.375,0c-7.949,0-17.938,4.833-17.938,26.25c0,19.673,7.792,27.281,15.656,27.281c2.335,0,9.344,0,9.344,0s0-9.765,0-13.125c0-5.491,2.721-15.656,15.406-15.656c15.91,0,19.971,0,26.531,0c3.902,0,14.906-1.696,14.906-14.406c0-13.452,0-17.89,0-24.219C82.054,11.426,81.515-0.077,55.023-0.077z"
+      />
+      <circle cx="40.273" cy="13.205" r="4.813" fill="#ffffff" />
+      <path
+        fill="#FFD43B"
+        d="M55.397,109.923c25.959,0,26.282-10.271,26.282-12.156c0-3.148,0-12.594,0-12.594H54.897v-3.781c0,0,28.032,0,37.375,0c8.009,0,17.938-4.954,17.938-26.25c0-23.322-10.538-27.281-15.656-27.281c-2.336,0-9.344,0-9.344,0s0,10.216,0,13.125c0,5.491-2.631,15.656-15.406,15.656c-15.91,0-19.476,0-26.532,0c-3.892,0-14.906,1.896-14.906,14.406c0,14.475,0,18.265,0,24.219C28.366,100.497,31.562,109.923,55.397,109.923z"
+      />
+      <circle cx="70.148" cy="96.641" r="4.813" fill="#ffffff" />
+    </svg>
+  );
+}
+
 export function WavyLines({
   className = "",
   tone = "#071C49",

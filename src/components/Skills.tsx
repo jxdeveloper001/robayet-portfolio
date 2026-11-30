@@ -1,13 +1,33 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Code2, Cpu, Megaphone, Sparkles, Terminal, Wifi } from "lucide-react";
+import { Code2, Cpu, Keyboard, Megaphone, Wifi } from "lucide-react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { CircuitBoard, CircuitCorner, Dots, Gear, GearCluster, Reveal, TraceStrip } from "./decor";
+import { CircuitBoard, CircuitCorner, Dots, Gear, GearCluster, PythonLogo, Reveal, TraceStrip } from "./decor";
+
+/** Real Python logo on a white chip — the logo's own blue would wash out
+ *  inside the dark cogwell / coloured centre card, so it gets a white disc
+ *  (like an app icon) while the mark itself stays the official two-snake logo. */
+function PythonLogoIcon({
+  className = "",
+  "aria-hidden": ariaHidden,
+}: {
+  className?: string;
+  "aria-hidden"?: boolean | "true" | "false";
+}) {
+  return (
+    <span
+      className={`flex items-center justify-center rounded-full bg-white shadow-[inset_0_1px_2px_rgba(7,28,73,0.28)] ${className}`}
+      aria-hidden={ariaHidden}
+    >
+      <PythonLogo className="h-[72%] w-[72%]" />
+    </span>
+  );
+}
 
 const CARDS = [
   {
-    icon: Terminal,
+    icon: PythonLogoIcon,
     title: "Python",
     text: "My first programming language — the basics, used in club work.",
     level: "Basic",
@@ -43,7 +63,7 @@ const CARDS = [
     deep: "#172554",
   },
   {
-    icon: Sparkles,
+    icon: Keyboard,
     title: "Prompt Engineering",
     text: "User-provided experience — no proficiency claimed.",
     level: "Experience",
