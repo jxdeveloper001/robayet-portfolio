@@ -82,7 +82,7 @@ export const PROJECTS = [
     title: "Fire Fighting Robot",
     category: "Robotics Competition",
     image: "/projects/fire-fighting.jpg",
-    imageAlt: "A lineup of Robo Soccer robots on the floor at the National Robotics Championship 2026",
+    imageAlt: "A fire-fighting robot with yellow wheels and a water tank on a desk",
     imagePosition: "center",
     text: "Robotics competition experience involving a fire-fighting robot as part of Team GCCRC.",
     detail:
@@ -94,8 +94,8 @@ export const PROJECTS = [
     title: "Line Following Robot",
     category: "Robotics · Embedded Systems",
     image: "/projects/line-following.jpg",
-    imageAlt: "Close-up of Robo Soccer robots, including the MINI CIRC X bot, at the National Robotics Championship 2026",
-    imagePosition: "center",
+    imageAlt: "A white 3D-printed line-following robot frame with an Arduino board, held in hand",
+    imagePosition: "center 25%",
     text: "Practical exposure to line-following robotics and competition-based robot development.",
     detail:
       "Practical exposure to line-following robotics through competition-based robot development, including Arduino- and ESP32-based development exposure. Detailed build notes have not been published yet.",
@@ -106,8 +106,8 @@ export const PROJECTS = [
     title: "Robo Soccer Robot",
     category: "National Robotics Championship 2026",
     image: "/projects/robo-soccer.jpg",
-    imageAlt: "Robayet Hossain (left) with a teammate in front of the NRC National Robotics Championship backdrop",
-    imagePosition: "center 18%",
+    imageAlt: "A lineup of Robo Soccer robots on the floor at the National Robotics Championship 2026",
+    imagePosition: "center",
     text: "Participation in Robo Soccer activities as part of the National Robotics Championship 2026.",
     detail:
       "Robayet participated in Robo Soccer at the National Robotics Championship (NRC) 2026 at IUBAT. The Robo Soccer team reached the Top 20, as reported by the participant. Detailed build notes have not been published yet.",
