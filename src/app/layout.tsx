@@ -6,7 +6,7 @@ import SmoothScroll from "@/components/SmoothScroll";
 const display = Archivo({
   subsets: ["latin"],
   variable: "--font-display",
-  weight: ["500", "600", "700", "800", "900"],
+  weight: ["600", "700", "800"],
   display: "swap",
 });
 
@@ -22,7 +22,7 @@ const body = Inter({
 const hand = Caveat({
   subsets: ["latin"],
   variable: "--font-hand",
-  weight: ["500", "600", "700"],
+  weight: ["600"],
   display: "swap",
 });
 
@@ -31,7 +31,7 @@ const hand = Caveat({
 const heroMono = IBM_Plex_Mono({
   subsets: ["latin"],
   variable: "--font-hero-mono",
-  weight: ["400", "500", "600"],
+  weight: ["400"],
   display: "swap",
 });
 

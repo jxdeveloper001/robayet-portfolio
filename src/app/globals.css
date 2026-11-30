@@ -824,6 +824,17 @@ footer {
     inset 0 0 18px rgba(255, 255, 255, 0.45);
 }
 
+/* Perf: the fixed nav's backdrop-filter is re-blurred on every scroll frame,
+ * which is the most expensive paint on phone GPUs. On small screens keep the
+ * frosted look with a cheaper blur only — desktop keeps the full liquid glass. */
+@media (max-width: 768px) {
+  .liquid-header,
+  .liquid-header.is-scrolled {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
+
 /* White frosted segmented navigation track + raised Liquid Glass active capsule */
 .liquid-nav-track {
   background: linear-gradient(

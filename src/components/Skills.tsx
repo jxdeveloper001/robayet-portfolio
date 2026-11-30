@@ -406,8 +406,11 @@ export default function Skills() {
     }
   }, []);
 
-  // Pre-sample chain path LUT & initialize native SVGTransform handles once on mount
+  // Pre-sample chain path LUT & initialize native SVGTransform handles once on mount.
+  // Desktop only: the diagram is display:none below lg and its loop never runs
+  // there, so skip the 3k+ geometry calls on phones.
   useEffect(() => {
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
     const svgRoot = svgRootRef.current;
     const chainPath = chainPathRef.current;
     if (!svgRoot || !chainPath) return;
