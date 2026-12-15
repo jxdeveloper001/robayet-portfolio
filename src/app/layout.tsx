@@ -39,9 +39,9 @@ const SITE_URL = "https://robayet-info.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Md. Robayet Hossain — Robotics • Technology • Innovation",
+  title: "Robayet Hossain — Robotics • Technology • Innovation",
   description:
-    "Personal portfolio of Md. Robayet Hossain, a student passionate about robotics, technology, and computer science — Organizing Secretary of Gazipur Cantonment College Robotics Club (GCCRC), participant in the NWPGCL BUET Robo Carnival and the National Robotics Championship 2026.",
+    "Personal portfolio of Robayet Hossain, a student passionate about robotics, technology, and computer science — Organizing Secretary of Gazipur Cantonment College Robotics Club (GCCRC), participant in the NWPGCL BUET Robo Carnival and the National Robotics Championship 2026.",
   keywords: [
     "Robayet",
     "Robayet Hossain",
@@ -52,8 +52,8 @@ export const metadata: Metadata = {
     "GCCRC",
     "robotics portfolio Bangladesh",
   ],
-  authors: [{ name: "Md. Robayet Hossain", url: SITE_URL }],
-  creator: "Md. Robayet Hossain",
+  authors: [{ name: "Robayet Hossain", url: SITE_URL }],
+  creator: "Robayet Hossain",
   alternates: {
     canonical: "/",
   },
@@ -61,24 +61,24 @@ export const metadata: Metadata = {
     google: "gtp5hgC__1F3HTnhTCAKiB8ADTVM_MfczI00Xw3D7V4",
   },
   openGraph: {
-    title: "Md. Robayet Hossain — Robotics • Technology • Innovation",
+    title: "Robayet Hossain — Robotics • Technology • Innovation",
     description:
       "Exploring Technology. Building Possibilities. Student, robotics enthusiast, and Organizing Secretary of GCCRC.",
     type: "profile",
     url: SITE_URL,
-    siteName: "Md. Robayet Hossain",
+    siteName: "Robayet Hossain",
     images: [
       {
         url: "/hero/hero-1b.jpg",
-        alt: "Md. Robayet Hossain",
+        alt: "Robayet Hossain",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Md. Robayet Hossain — Robotics • Technology • Innovation",
+    title: "Robayet Hossain — Robotics • Technology • Innovation",
     description:
-      "Personal portfolio of Md. Robayet Hossain — robotics, technology, and computer science.",
+      "Personal portfolio of Robayet Hossain — robotics, technology, and computer science.",
     images: ["/hero/hero-1b.jpg"],
   },
   robots: {
@@ -101,8 +101,8 @@ const structuredData = {
     {
       "@type": "Person",
       "@id": `${SITE_URL}/#person`,
-      name: "Md. Robayet Hossain",
-      alternateName: ["Robayet Hossain", "Robayet"],
+      name: "Robayet Hossain",
+      alternateName: ["Md. Robayet Hossain", "Robayet"],
       url: SITE_URL,
       image: `${SITE_URL}/hero/hero-1b.jpg`,
       email: "robayatratul@gmail.com",
@@ -132,8 +132,8 @@ const structuredData = {
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
-      name: "Md. Robayet Hossain",
-      alternateName: "Robayet Hossain",
+      name: "Robayet Hossain",
+      alternateName: "Md. Robayet Hossain",
       url: SITE_URL,
       about: { "@id": `${SITE_URL}/#person` },
     },
@@ -141,7 +141,7 @@ const structuredData = {
       "@type": "ProfilePage",
       "@id": `${SITE_URL}/#profilepage`,
       url: SITE_URL,
-      name: "Md. Robayet Hossain — Robotics • Technology • Innovation",
+      name: "Robayet Hossain — Robotics • Technology • Innovation",
       mainEntity: { "@id": `${SITE_URL}/#person` },
     },
   ],
